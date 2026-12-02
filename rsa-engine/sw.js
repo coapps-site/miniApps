@@ -1,7 +1,8 @@
-const CACHE_NAME = 'rsa-engine-v2';
+const CACHE_NAME = 'rsa-engine-v3';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './complex.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
