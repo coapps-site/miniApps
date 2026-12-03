@@ -19,6 +19,8 @@
 
     <!-- Client-Side PDF Generator -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Client-Side DOCX Generator -->
+    <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js"></script>
 
     <style>
         :root {
@@ -852,6 +854,7 @@
     </div>
 
     <button id="pdfExportBtn" class="action-btn" style="display:none; background-color:#16a34a; margin-top:20px;" onclick="exportToPDF()">EXPORT COMPLETE 4-PAGE PDF REPORT</button>
+    <button id="docxExportBtn" class="action-btn" style="display:none; background-color:#2563eb; margin-top:10px;" onclick="exportToDocx()">EXPORT REPORT AS .DOCX</button>
 </main>
 
 <script>
@@ -1086,6 +1089,7 @@
     function resetReportView() {
         document.getElementById("reportExportArea").classList.remove("active");
         document.getElementById("pdfExportBtn").style.display = "none";
+        document.getElementById("docxExportBtn").style.display = "none";
         const overallBanner = document.getElementById("overallBanner");
         overallBanner.style.display = "none";
         document.getElementById("recommendationsBox").style.display = "none";
@@ -1457,9 +1461,10 @@
             });
         }
 
-        // Display Export Preview & Button
+        // Display Export Preview & Buttons
         document.getElementById('reportExportArea').classList.add('active');
         document.getElementById('pdfExportBtn').style.display = 'block';
+        document.getElementById('docxExportBtn').style.display = 'block';
     }
 
     function setParamRow(prefix, valStr, limitStr, isPass) {
@@ -1484,6 +1489,100 @@
         };
 
         html2pdf().set(opt).from(element).save();
+    }
+
+    // Builds a genuine .docx (Open XML) file client-side from the same data already on the
+    // report page — the results matrix, recommendations, input summary and formula sheet —
+    // using the docx.js library. Diagrams (SVG) are PDF-only; this covers the text/table content.
+    async function exportToDocx() {
+        if (!document.getElementById('reportExportArea').classList.contains('active')) {
+            alert('Run the full analysis first to generate a report, then export.');
+            return;
+        }
+        if (typeof docx === 'undefined') {
+            alert('The .docx export library failed to load (check your internet connection) and could not run.');
+            return;
+        }
+        try {
+            const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ShadingType } = docx;
+            const cellText = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
+
+            function makeCell(text, opts = {}) {
+                return new TableCell({
+                    shading: opts.header ? { fill: '12384B', type: ShadingType.CLEAR, color: 'auto' } : undefined,
+                    children: [new Paragraph({ children: [new TextRun({ text, bold: !!opts.header, color: opts.header ? 'FFFFFF' : undefined, size: 18 })] })]
+                });
+            }
+            function tableFromRows(headerCells, rows) {
+                const headerRow = new TableRow({ children: headerCells.map(h => makeCell(h, { header: true })) });
+                const bodyRows = rows.map(r => new TableRow({ children: r.map(c => makeCell(c)) }));
+                return new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [headerRow, ...bodyRows] });
+            }
+
+            const roomId = cellText(document.getElementById('rptRoomId'));
+            const roomDesc = cellText(document.getElementById('rptRoomDesc'));
+            const roomDims = cellText(document.getElementById('rptRoomDims'));
+            const supportCond = cellText(document.getElementById('rptSupportCond'));
+            const overallText = cellText(document.getElementById('overallBanner'));
+            const overallPass = overallText.includes('ACCEPTABLE');
+
+            const resultsRows = Array.from(document.querySelectorAll('#reportExportArea .results-table tbody tr'))
+                .map(tr => Array.from(tr.children).map(cellText));
+            const formulaRows = Array.from(document.querySelectorAll('#reportExportArea .formula-table tbody tr'))
+                .map(tr => Array.from(tr.children).map(cellText));
+            const recommendations = Array.from(document.querySelectorAll('#recommendationsList li')).map(cellText);
+
+            const inputSections = INPUT_SUMMARY_SECTIONS.map((section, i) => {
+                const fields = typeof section.fields === 'function' ? section.fields() : section.fields;
+                const rows = fields.filter(f => !f.showIf || f.showIf()).map(f => [
+                    f.label, fieldDisplayValue(f).replace(/<[^>]*>/g, '')
+                ]);
+                return { title: `INPUT-${i + 1}: ${section.title}`, rows };
+            });
+
+            const children = [
+                new Paragraph({ text: 'ROOM STRUCTURAL ANALYSIS (RSA) REPORT', heading: HeadingLevel.TITLE }),
+                new Paragraph({ children: [new TextRun({ text: 'Comprehensive Cleanroom Structural & Dynamic Verification Report', italics: true })] }),
+                new Paragraph({ text: '' }),
+                new Paragraph({ children: [new TextRun({ text: `ROOM ID: ${roomId}    DESC: ${roomDesc}`, bold: true })] }),
+                new Paragraph({ text: `DIMENSIONS: ${roomDims}` }),
+                new Paragraph({ text: `SUPPORT: ${supportCond}` }),
+                new Paragraph({ text: '' }),
+                new Paragraph({ children: [new TextRun({ text: overallText, bold: true, color: overallPass ? '15803D' : '991B1B' })] }),
+                new Paragraph({ text: '' }),
+                new Paragraph({ text: 'Results Matrix', heading: HeadingLevel.HEADING_1 }),
+                tableFromRows(['#', 'Analysis Parameter', 'Calculated Demand', 'Acceptance Criterion', 'Status'], resultsRows),
+                new Paragraph({ text: '' })
+            ];
+
+            if (recommendations.length) {
+                children.push(new Paragraph({ text: 'Recommendations', heading: HeadingLevel.HEADING_1 }));
+                recommendations.forEach(rec => children.push(new Paragraph({ text: rec, bullet: { level: 0 } })));
+                children.push(new Paragraph({ text: '' }));
+            }
+
+            children.push(new Paragraph({ text: 'Input Parameters Summary', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }));
+            inputSections.forEach(sec => {
+                children.push(new Paragraph({ text: sec.title, heading: HeadingLevel.HEADING_2 }));
+                children.push(tableFromRows(['Parameter', 'Value'], sec.rows));
+                children.push(new Paragraph({ text: '' }));
+            });
+
+            children.push(new Paragraph({ text: 'Formula Reference Sheet', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }));
+            children.push(tableFromRows(['#', 'Analysis Parameter', 'Formula', 'Acceptance Criterion'], formulaRows));
+
+            const doc = new Document({ sections: [{ children }] });
+            const blob = await Packer.toBlob(doc);
+            const link = Object.assign(document.createElement('a'), {
+                href: URL.createObjectURL(blob),
+                download: 'RSA_Report_' + (roomId || 'room').replace(/[^a-zA-Z0-9]+/g, '_') + '.docx'
+            });
+            link.click();
+            URL.revokeObjectURL(link.href);
+        } catch (err) {
+            console.error('DOCX export failed:', err);
+            alert('DOCX export failed: ' + err.message);
+        }
     }
 </script>
 
