@@ -597,6 +597,7 @@
                     <input type="number" id="equipmentPoint" step="5" value="25.0">
                 </div>
             </div>
+            <p class="hint">Walkover Live Load L<sub>L</sub> is a <strong>load capacity rating only</strong>, confirming the ceiling can structurally bear occasional maintenance foot traffic &mdash; it is not a safe-access certification. Walking on this ceiling is not advisable unless specific fall arrest and edge protection arrangements (e.g. anchor points, guardrails, harnesses per site safety procedure) are in place for whoever accesses it.</p>
         </div>
 
         <button class="action-btn" onclick="runCompleteAnalysis()">RUN FULL ANALYSIS & GENERATE RSA REPORT</button>
@@ -621,7 +622,7 @@
 
             <div class="narrative-box">
                 This report checks whether the walls, ceiling and support posts in this room can safely
-                withstand wind/air pressure, everyday foot traffic on the ceiling, temperature changes
+                withstand wind/air pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes
                 and vibration &mdash; based on 19 separate structural and dynamic checks. The Results Matrix
                 on the following page gives the full technical detail behind this summary.
             </div>
@@ -1359,7 +1360,7 @@
         const L_L_limit = 100.0; 
         const p8_pass = L_L >= L_L_limit;
         setParamRow('p8', L_L.toFixed(1) + " kg/m²", ">= " + L_L_limit.toFixed(1) + " kg/m² Specified", p8_pass);
-        if (!p8_pass) { recommendations.push("Walkover live load capacity is below standard 100 kg/m² requirement."); allChecksAcceptable = false; }
+        if (!p8_pass) { recommendations.push("Walkover live load capacity is below standard 100 kg/m² requirement. Note: this is a load capacity check only; walking on the ceiling is not advisable without specific fall arrest and edge protection arrangements regardless of this result."); allChecksAcceptable = false; }
 
         const q_panels = 11.5; 
         const q_tot = q_panels + q_mep + I2 + L_L; 
@@ -1553,7 +1554,7 @@
         p5: { pass: 'Panel doesn’t bow excessively from the temperature difference across it.', fail: 'Panel may bow too much from the temperature difference — reduce the difference or increase panel thickness.' },
         p6: { pass: 'Panel stays rigid enough under wind/air pressure, without excess sag.', fail: 'Panel deflects too much under wind/air pressure — increase panel rigidity (thicker core/facing).' },
         p7: { pass: 'Combined bowing and sag together stay within serviceable limits.', fail: 'Combined bowing and sag exceed the serviceability limit — address the thermal and pressure deflection items above.' },
-        p8: { pass: 'Ceiling is rated for safe walk-over access by maintenance staff.', fail: 'Ceiling isn’t rated for safe walk-over access — increase the declared load rating.' },
+        p8: { pass: 'Ceiling has adequate load capacity for occasional maintenance foot traffic — this is a structural rating only, not a safe-access certification; walking on the ceiling is not advisable without specific fall arrest and edge protection arrangements in place.', fail: 'Ceiling does not have adequate load capacity for maintenance foot traffic — increase the declared load rating. Even once this check passes, walking on the ceiling remains not advisable without specific fall arrest and edge protection arrangements in place.' },
         p9: { pass: 'Total ceiling weight (panels, services, people) is within the allowable limit.', fail: 'Total ceiling weight exceeds the allowable limit — reduce service loads or upgrade truss capacity.' },
         p10: { pass: 'Ceiling won’t feel bouncy or vibrate noticeably underfoot.', fail: 'Ceiling may feel bouncy or vibrate — reduce truss spacing or stiffen the ceiling.' },
         p11: { pass: 'Each wall post comfortably carries its share of the ceiling weight.', fail: 'Wall posts are overloaded from above — reduce post or truss spacing.' },
@@ -1687,7 +1688,7 @@
             children.push(new Paragraph({ text: 'Executive Summary', heading: HeadingLevel.HEADING_1 }));
             children.push(new Paragraph({ children: [new TextRun({ text: execVerdictText, bold: true, color: execPass ? '15803D' : '991B1B' })] }));
             children.push(new Paragraph({ text: '' }));
-            children.push(new Paragraph({ text: 'This report checks whether the walls, ceiling and support posts in this room can safely withstand wind/air pressure, everyday foot traffic on the ceiling, temperature changes and vibration — based on 19 separate structural and dynamic checks. The Results Matrix further in this document gives the full technical detail behind this summary.' }));
+            children.push(new Paragraph({ text: 'This report checks whether the walls, ceiling and support posts in this room can safely withstand wind/air pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes and vibration — based on 19 separate structural and dynamic checks. The Results Matrix further in this document gives the full technical detail behind this summary.' }));
             children.push(new Paragraph({ text: '' }));
             if (execPass) {
                 children.push(new Paragraph({ text: 'All 19 checks passed with an adequate safety margin — this design is safe to proceed as specified.' }));
