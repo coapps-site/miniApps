@@ -280,7 +280,7 @@
         <div>
             <small>SANDWICH PANEL &middot; MULLION &amp; FASTENER &middot; STRUCTURAL VERIFICATION</small>
             <h2>Complex arrangement &mdash;<br>any footprint, 18+ criteria.</h2>
-            <p>Define the room as a free-form polygon (bay windows, splays, any irregular plan) and get the same panel bending, core shear, thermal bowing, deflection, ceiling load, natural frequency, mullion buckling and fastener checks, with a complete 4-page technical report.</p>
+            <p>Define the room as a free-form polygon (bay windows, splays, any irregular plan) and get the same panel bending, core shear, thermal bowing, deflection, ceiling load, natural frequency, mullion buckling and fastener checks, with a complete 5-page technical report.</p>
         </div>
         <div class="hero-badge">
             <svg viewBox="0 0 220 220" width="180" height="180" role="img" aria-label="18+ verification checks">
@@ -635,6 +635,41 @@
 
     <!-- REPORT EXPORT PREVIEW -->
     <div id="reportExportArea" class="pdf-preview">
+        <!-- PAGE 0: EXECUTIVE SUMMARY (plain-language) -->
+        <div id="execSummarySheet">
+            <div class="report-header">
+                <h2>EXECUTIVE SUMMARY</h2>
+                <p>Plain-language overview for non-specialist reviewers &mdash; see following pages for full technical detail</p>
+                <div class="room-meta-banner">
+                    <div>ROOM ID: <span id="execRoomId">RM-101</span></div>
+                    <div>DESC: <span id="execRoomDesc">ISO Class 7 Cleanroom Buffer Area</span></div>
+                    <div>DIMENSIONS: <span id="execRoomDims">6.00m x 4.00m x 3.50m (24.0 m&sup2;)</span></div>
+                    <div>SUPPORT: <span id="execSupportCond">Simple Span (pin&ndash;pin)</span></div>
+                </div>
+            </div>
+
+            <div id="execVerdictBanner" class="overall-status-banner">ALL 19 STRUCTURAL CHECKS PASS</div>
+
+            <div class="narrative-box">
+                This report checks whether the walls, ceiling and support posts in this room can safely
+                withstand wind/air pressure, everyday foot traffic on the ceiling, temperature changes
+                and vibration &mdash; based on 19 separate structural and dynamic checks. The Results Matrix
+                on the following page gives the full technical detail behind this summary.
+            </div>
+
+            <div id="execAllClearBox" class="narrative-box" style="display:none; border-left-color:#287552;">
+                <strong>No action needed.</strong> Every check passed with an adequate safety margin &mdash;
+                this design is safe to proceed as specified.
+            </div>
+
+            <div id="execFailuresBox" class="recommendations-box" style="display:none;">
+                <strong><span id="execFailuresCount">0</span> of 19 checks need attention, in plain terms:</strong>
+                <ul id="execFailuresList" style="margin: 4px 0 0 16px; padding: 0;"></ul>
+            </div>
+        </div>
+
+        <div class="page-break"></div>
+
         <!-- PAGE 1: RSA REPORT MATRIX -->
         <div id="rsaReportSheet">
             <div class="report-header">
@@ -653,33 +688,34 @@
             <table class="results-table">
                 <thead>
                     <tr>
-                        <th style="width: 5%;">#</th>
-                        <th style="width: 32%;">Analysis Parameter</th>
-                        <th style="width: 20%;">Calculated Demand</th>
-                        <th style="width: 28%;">Acceptance Criterion</th>
-                        <th style="width: 15%;">Status</th>
+                        <th style="width: 4%;">#</th>
+                        <th style="width: 20%;">Analysis Parameter</th>
+                        <th style="width: 13%;">Calculated Demand</th>
+                        <th style="width: 18%;">Acceptance Criterion</th>
+                        <th style="width: 10%;">Status</th>
+                        <th style="width: 35%;">What This Means</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr><td>1</td><td>Panel Bending Moment (M<sub>act</sub>)</td><td id="p1_val">-</td><td id="p1_lim">-</td><td id="p1_stat">-</td></tr>
-                    <tr><td>2</td><td>Facing Direct Bending Stress (σ<sub>f</sub>)</td><td id="p2_val">-</td><td id="p2_lim">-</td><td id="p2_stat">-</td></tr>
-                    <tr><td>3</td><td>Core Shear Stress (τ<sub>max</sub>)</td><td id="p3_val">-</td><td id="p3_lim">-</td><td id="p3_stat">-</td></tr>
-                    <tr><td>4</td><td>Facing Wrinkling Stress (σ<sub>w</sub>)</td><td id="p4_val">-</td><td id="p4_lim">-</td><td id="p4_stat">-</td></tr>
-                    <tr><td>5</td><td>Thermal Bowing Deflection (δ<sub>th</sub>)</td><td id="p5_val">-</td><td id="p5_lim">-</td><td id="p5_stat">-</td></tr>
-                    <tr><td>6</td><td>Pressure Elastic Deflection (δ<sub>pr</sub>)</td><td id="p6_val">-</td><td id="p6_lim">-</td><td id="p6_stat">-</td></tr>
-                    <tr><td>7</td><td>Total Combined Deflection (δ<sub>tot</sub>)</td><td id="p7_val">-</td><td id="p7_lim">-</td><td id="p7_stat">-</td></tr>
-                    <tr><td>8</td><td>Walkover Live Load Rating (L<sub>L</sub>)</td><td id="p8_val">-</td><td id="p8_lim">-</td><td id="p8_stat">-</td></tr>
-                    <tr><td>9</td><td>Total Overhead Ceiling Load (q<sub>tot</sub>)</td><td id="p9_val">-</td><td id="p9_lim">-</td><td id="p9_stat">-</td></tr>
-                    <tr><td>10</td><td>Ceiling Natural Frequency (f<sub>n</sub>)</td><td id="p10_val">-</td><td id="p10_lim">-</td><td id="p10_stat">-</td></tr>
-                    <tr><td>11</td><td>Mullion Post Axial Force (P<sub>ax</sub>)</td><td id="p11_val">-</td><td id="p11_lim">-</td><td id="p11_stat">-</td></tr>
-                    <tr><td>12</td><td>Mullion Post Buckling (P<sub>crit</sub>)</td><td id="p12_val">-</td><td id="p12_lim">-</td><td id="p12_stat">-</td></tr>
-                    <tr><td>13</td><td>Post Pressure Bending (M<sub>post</sub>)</td><td id="p13_val">-</td><td id="p13_lim">-</td><td id="p13_stat">-</td></tr>
-                    <tr><td>14</td><td>Post Interaction Ratio</td><td id="p14_val">-</td><td id="p14_lim">-</td><td id="p14_stat">-</td></tr>
-                    <tr><td>15</td><td>Base Fastener Shear (V<sub>act</sub>)</td><td id="p15_val">-</td><td id="p15_lim">-</td><td id="p15_stat">-</td></tr>
-                    <tr><td>16</td><td>Door Opening Lintel Moment</td><td id="p16_val">-</td><td id="p16_lim">-</td><td id="p16_stat">-</td></tr>
-                    <tr><td>17</td><td>Services Allocation Limit (I<sub>2</sub>)</td><td id="p17_val">-</td><td id="p17_lim">-</td><td id="p17_stat">-</td></tr>
-                    <tr><td>18</td><td>Truss Span &amp; Top Suspended Support</td><td id="p18_val">-</td><td id="p18_lim">-</td><td id="p18_stat">-</td></tr>
-                    <tr><td>19</td><td>Top Fastener Shear (V<sub>act,top</sub>)</td><td id="p19_val">-</td><td id="p19_lim">-</td><td id="p19_stat">-</td></tr>
+                    <tr><td>1</td><td>Panel Bending Moment (M<sub>act</sub>)</td><td id="p1_val">-</td><td id="p1_lim">-</td><td id="p1_stat">-</td><td id="p1_plain">-</td></tr>
+                    <tr><td>2</td><td>Facing Direct Bending Stress (σ<sub>f</sub>)</td><td id="p2_val">-</td><td id="p2_lim">-</td><td id="p2_stat">-</td><td id="p2_plain">-</td></tr>
+                    <tr><td>3</td><td>Core Shear Stress (τ<sub>max</sub>)</td><td id="p3_val">-</td><td id="p3_lim">-</td><td id="p3_stat">-</td><td id="p3_plain">-</td></tr>
+                    <tr><td>4</td><td>Facing Wrinkling Stress (σ<sub>w</sub>)</td><td id="p4_val">-</td><td id="p4_lim">-</td><td id="p4_stat">-</td><td id="p4_plain">-</td></tr>
+                    <tr><td>5</td><td>Thermal Bowing Deflection (δ<sub>th</sub>)</td><td id="p5_val">-</td><td id="p5_lim">-</td><td id="p5_stat">-</td><td id="p5_plain">-</td></tr>
+                    <tr><td>6</td><td>Pressure Elastic Deflection (δ<sub>pr</sub>)</td><td id="p6_val">-</td><td id="p6_lim">-</td><td id="p6_stat">-</td><td id="p6_plain">-</td></tr>
+                    <tr><td>7</td><td>Total Combined Deflection (δ<sub>tot</sub>)</td><td id="p7_val">-</td><td id="p7_lim">-</td><td id="p7_stat">-</td><td id="p7_plain">-</td></tr>
+                    <tr><td>8</td><td>Walkover Live Load Rating (L<sub>L</sub>)</td><td id="p8_val">-</td><td id="p8_lim">-</td><td id="p8_stat">-</td><td id="p8_plain">-</td></tr>
+                    <tr><td>9</td><td>Total Overhead Ceiling Load (q<sub>tot</sub>)</td><td id="p9_val">-</td><td id="p9_lim">-</td><td id="p9_stat">-</td><td id="p9_plain">-</td></tr>
+                    <tr><td>10</td><td>Ceiling Natural Frequency (f<sub>n</sub>)</td><td id="p10_val">-</td><td id="p10_lim">-</td><td id="p10_stat">-</td><td id="p10_plain">-</td></tr>
+                    <tr><td>11</td><td>Mullion Post Axial Force (P<sub>ax</sub>)</td><td id="p11_val">-</td><td id="p11_lim">-</td><td id="p11_stat">-</td><td id="p11_plain">-</td></tr>
+                    <tr><td>12</td><td>Mullion Post Buckling (P<sub>crit</sub>)</td><td id="p12_val">-</td><td id="p12_lim">-</td><td id="p12_stat">-</td><td id="p12_plain">-</td></tr>
+                    <tr><td>13</td><td>Post Pressure Bending (M<sub>post</sub>)</td><td id="p13_val">-</td><td id="p13_lim">-</td><td id="p13_stat">-</td><td id="p13_plain">-</td></tr>
+                    <tr><td>14</td><td>Post Interaction Ratio</td><td id="p14_val">-</td><td id="p14_lim">-</td><td id="p14_stat">-</td><td id="p14_plain">-</td></tr>
+                    <tr><td>15</td><td>Base Fastener Shear (V<sub>act</sub>)</td><td id="p15_val">-</td><td id="p15_lim">-</td><td id="p15_stat">-</td><td id="p15_plain">-</td></tr>
+                    <tr><td>16</td><td>Door Opening Lintel Moment</td><td id="p16_val">-</td><td id="p16_lim">-</td><td id="p16_stat">-</td><td id="p16_plain">-</td></tr>
+                    <tr><td>17</td><td>Services Allocation Limit (I<sub>2</sub>)</td><td id="p17_val">-</td><td id="p17_lim">-</td><td id="p17_stat">-</td><td id="p17_plain">-</td></tr>
+                    <tr><td>18</td><td>Truss Span &amp; Top Suspended Support</td><td id="p18_val">-</td><td id="p18_lim">-</td><td id="p18_stat">-</td><td id="p18_plain">-</td></tr>
+                    <tr><td>19</td><td>Top Fastener Shear (V<sub>act,top</sub>)</td><td id="p19_val">-</td><td id="p19_lim">-</td><td id="p19_stat">-</td><td id="p19_plain">-</td></tr>
                 </tbody>
             </table>
         </div>
@@ -852,7 +888,7 @@
         </div>
     </div>
 
-    <button id="pdfExportBtn" class="action-btn" style="display:none; background-color:#16a34a; margin-top:20px;" onclick="exportToPDF()">EXPORT COMPLETE 4-PAGE PDF REPORT</button>
+    <button id="pdfExportBtn" class="action-btn" style="display:none; background-color:#16a34a; margin-top:20px;" onclick="exportToPDF()">EXPORT COMPLETE 5-PAGE PDF REPORT</button>
     <button id="docxExportBtn" class="action-btn" style="display:none; background-color:#2563eb; margin-top:10px;" onclick="exportToDocx()">EXPORT REPORT AS .DOCX</button>
 </main>
 
@@ -1230,6 +1266,9 @@
         const overallBanner = document.getElementById("overallBanner");
         overallBanner.style.display = "none";
         document.getElementById("recommendationsBox").style.display = "none";
+        document.getElementById("execVerdictBanner").style.display = "none";
+        document.getElementById("execAllClearBox").style.display = "none";
+        document.getElementById("execFailuresBox").style.display = "none";
     }
 
     function newProject() {
@@ -1318,6 +1357,8 @@
     });
 
     function runCompleteAnalysis() {
+        plainFailures = [];
+
         // Read Room Metadata
         const roomId = document.getElementById('roomId').value || "RM-101";
         const roomDesc = document.getElementById('roomDesc').value || "Cleanroom Area";
@@ -1372,10 +1413,13 @@
         document.getElementById('rptRoomId').innerText = roomId;
         document.getElementById('rptRoomId2').innerText = roomId;
         document.getElementById('rptRoomId3').innerText = roomId;
+        document.getElementById('execRoomId').innerText = roomId;
         document.getElementById('rptRoomDesc').innerText = roomDesc;
         document.getElementById('rptRoomDesc2').innerText = roomDesc;
+        document.getElementById('execRoomDesc').innerText = roomDesc;
         document.getElementById('rptRoomDims').innerText =
             `${vertices.length}-vertex polygon, bounding box ${L_r.toFixed(2)}m x ${W_r.toFixed(2)}m x ${H_r.toFixed(2)}m, perimeter ${roomPerimeter.toFixed(2)}m (${roomArea.toFixed(1)} m² net)`;
+        document.getElementById('execRoomDims').innerText = document.getElementById('rptRoomDims').innerText;
 
         // Polygon footprint plan-view diagram
         document.getElementById('diagIsoArea').textContent = roomArea.toFixed(1);
@@ -1395,6 +1439,7 @@
         const L = coef.useBraceSpacing && Number.isFinite(braceSpacing) ? braceSpacing : H_r; // Wall panel / post span (m)
         const SUPPORT_LABELS = { simple: 'Simple Span (pin–pin)', continuous: 'Continuous (multi-span)', cantilever: 'Cantilever (fixed–free)', braced: 'Braced (' + L.toFixed(2) + 'm effective span)' };
         document.getElementById('rptSupportCond').innerText = SUPPORT_LABELS[supportCondition] || SUPPORT_LABELS.simple;
+        document.getElementById('execSupportCond').innerText = SUPPORT_LABELS[supportCondition] || SUPPORT_LABELS.simple;
         renderInputSummary();
 
         // CALCULATIONS & ACCEPTANCE CRITERIA
@@ -1535,7 +1580,7 @@
         const p18_pass = !supportRequired || topSupportProvided;
         setParamRow('p18',
             trussSpanDim.toFixed(2) + "m span, " + trussBays + " truss" + (trussBays === 1 ? "" : "es"),
-            supportRequired ? "&gt;= 12.0m &mdash; top suspended support required" : "&lt; 12.0m &mdash; no top suspended support required",
+            supportRequired ? ">= 12.0m \u2014 top suspended support required" : "< 12.0m \u2014 no top suspended support required",
             p18_pass);
         if (!p18_pass) { recommendations.push("Truss span is " + trussSpanDim.toFixed(2) + "m (\u2265 12.0m) but top suspended support is not marked as provided. Add top suspended support or confirm it in the input register."); allChecksAcceptable = false; }
         if (trussDirectionAmbiguous) { recommendations.push("Footprint bounding box is square (bounding-box X = Y): truss span direction was defaulted to X. Set Truss Span Direction explicitly to confirm the intended layout, and verify it against the actual polygon shape, not just its bounding box."); }
@@ -1583,6 +1628,37 @@
             overallBanner.style.borderColor = '#fca5a5';
         }
 
+        // Executive Summary verdict + plain-language failures list
+        const execBanner = document.getElementById('execVerdictBanner');
+        const execAllClear = document.getElementById('execAllClearBox');
+        const execFailuresBox = document.getElementById('execFailuresBox');
+        const execFailuresList = document.getElementById('execFailuresList');
+        const execFailuresCount = document.getElementById('execFailuresCount');
+        execBanner.style.display = 'block';
+        if (plainFailures.length === 0) {
+            execBanner.innerText = 'ALL 19 STRUCTURAL CHECKS PASS';
+            execBanner.style.background = '#dcfce7';
+            execBanner.style.color = '#15803d';
+            execBanner.style.borderColor = '#86efac';
+            execAllClear.style.display = 'block';
+            execFailuresBox.style.display = 'none';
+        } else {
+            execBanner.innerText = plainFailures.length + ' OF 19 CHECKS NEED ATTENTION';
+            execBanner.style.background = '#fee2e2';
+            execBanner.style.color = '#991b1b';
+            execBanner.style.borderColor = '#fca5a5';
+            execAllClear.style.display = 'none';
+            execFailuresBox.style.display = 'block';
+            execFailuresCount.innerText = plainFailures.length;
+            execFailuresList.innerHTML = '';
+            plainFailures.forEach(text => {
+                const li = document.createElement('li');
+                li.innerText = text;
+                execFailuresList.appendChild(li);
+            });
+        }
+
+
         // Recommendations List Box Visibility
         const boxEl = document.getElementById('recommendationsBox');
         const listEl = document.getElementById('recommendationsList');
@@ -1605,6 +1681,33 @@
         document.getElementById('docxExportBtn').style.display = 'block';
     }
 
+    // Plain-English translation of each check, for reviewers who aren't structural
+    // engineers. Shown as a "What This Means" column and collected into the
+    // Executive Summary for any failing check.
+    const PLAIN_LANGUAGE = {
+        p1: { pass: 'Wall panel easily resists bending from wind/air pressure.', fail: 'Wall panel may bend too much under wind/air pressure — increase facing or core thickness.' },
+        p2: { pass: 'Metal facing sheet stress stays safely below its yield limit.', fail: 'Metal facing sheet is overstressed under bending — use stronger or thicker facing.' },
+        p3: { pass: 'Core material comfortably resists shear forces from wind/air pressure.', fail: 'Core material may shear/tear under wind/air pressure — use a thicker or stronger core.' },
+        p4: { pass: 'No risk of the facing sheet wrinkling or rippling under pressure.', fail: 'Facing sheet risks wrinkling/rippling — the core isn’t stiff enough to support it; use a stiffer core.' },
+        p5: { pass: 'Panel doesn’t bow excessively from the temperature difference across it.', fail: 'Panel may bow too much from the temperature difference — reduce the difference or increase panel thickness.' },
+        p6: { pass: 'Panel stays rigid enough under wind/air pressure, without excess sag.', fail: 'Panel deflects too much under wind/air pressure — increase panel rigidity (thicker core/facing).' },
+        p7: { pass: 'Combined bowing and sag together stay within serviceable limits.', fail: 'Combined bowing and sag exceed the serviceability limit — address the thermal and pressure deflection items above.' },
+        p8: { pass: 'Ceiling is rated for safe walk-over access by maintenance staff.', fail: 'Ceiling isn’t rated for safe walk-over access — increase the declared load rating.' },
+        p9: { pass: 'Total ceiling weight (panels, services, people) is within the allowable limit.', fail: 'Total ceiling weight exceeds the allowable limit — reduce service loads or upgrade truss capacity.' },
+        p10: { pass: 'Ceiling won’t feel bouncy or vibrate noticeably underfoot.', fail: 'Ceiling may feel bouncy or vibrate — reduce truss spacing or stiffen the ceiling.' },
+        p11: { pass: 'Each wall post comfortably carries its share of the ceiling weight.', fail: 'Wall posts are overloaded from above — reduce post or truss spacing.' },
+        p12: { pass: 'Wall posts won’t buckle under their load.', fail: 'Wall posts risk buckling — use a stiffer post profile or shorten the span.' },
+        p13: { pass: 'Wall posts easily resist bending from wind/air pressure.', fail: 'Wall posts may bend too much under wind/air pressure — upgrade the post section.' },
+        p14: { pass: 'Combined stress on wall posts (weight + bending) stays well within safe limits.', fail: 'Combined stress on wall posts is too high — upgrade the post profile.' },
+        p15: { pass: 'Floor anchor bolts easily resist the push from wind/air pressure.', fail: 'Floor anchor bolts are overloaded — space anchors closer together or use stronger bolts.' },
+        p16: { pass: 'Door header safely carries the ceiling weight above the opening.', fail: 'Door header is overloaded — install a reinforced header.' },
+        p17: { pass: 'Enough weight budget is reserved for future services (cabling, ducting, etc.).', fail: 'Too much weight has been allocated to services — reduce or redesign the allocation.' },
+        p18: { pass: 'Truss span is short enough that no extra overhead support is needed.', fail: 'Truss span is long enough to need extra overhead support, which hasn’t been confirmed — add it.' },
+        p19: { pass: 'Ceiling-track anchor bolts easily resist the push from wind/air pressure.', fail: 'Ceiling-track anchor bolts are overloaded — space anchors closer together or use stronger bolts.' }
+    };
+
+    let plainFailures = [];
+
     function setParamRow(prefix, valStr, limitStr, isPass) {
         document.getElementById(prefix + '_val').innerText = valStr;
         document.getElementById(prefix + '_lim').innerText = limitStr;
@@ -1613,6 +1716,12 @@
             statEl.innerHTML = '<span class="status-badge pass">ACCEPTABLE</span>';
         } else {
             statEl.innerHTML = '<span class="status-badge fail">REVISE</span>';
+        }
+        const pl = PLAIN_LANGUAGE[prefix];
+        const plainEl = document.getElementById(prefix + '_plain');
+        if (pl && plainEl) {
+            plainEl.innerText = isPass ? pl.pass : pl.fail;
+            if (!isPass) plainFailures.push(pl.fail);
         }
     }
 
@@ -1632,6 +1741,21 @@
     // Builds a genuine .docx (Open XML) file client-side from the same data already on the
     // report page — the results matrix, recommendations, input summary and formula sheet —
     // using the docx.js library. Diagrams (SVG) are PDF-only; this covers the text/table content.
+    // Rasterizes a diagram's SVG container to a PNG via html2canvas (already loaded
+    // for the PDF path) and returns a docx ImageRun sized to a fixed display width.
+    async function svgContainerToImageRun(containerEl, displayWidth) {
+        const canvas = await html2canvas(containerEl, { scale: 2, backgroundColor: '#f8fafc' });
+        const dataUrl = canvas.toDataURL('image/png');
+        const res = await fetch(dataUrl);
+        const buffer = await res.arrayBuffer();
+        const displayHeight = Math.round(displayWidth * (canvas.height / canvas.width));
+        return new docx.ImageRun({
+            type: 'png',
+            data: buffer,
+            transformation: { width: displayWidth, height: displayHeight }
+        });
+    }
+
     async function exportToDocx() {
         if (!document.getElementById('reportExportArea').classList.contains('active')) {
             alert('Run the full analysis first to generate a report, then export.');
@@ -1641,8 +1765,12 @@
             alert('The .docx export library failed to load (check your internet connection) and could not run.');
             return;
         }
+        const docxBtn = document.getElementById('docxExportBtn');
+        const originalBtnText = docxBtn.innerText;
+        docxBtn.innerText = 'BUILDING .DOCX...';
+        docxBtn.disabled = true;
         try {
-            const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ShadingType } = docx;
+            const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ShadingType, ImageRun } = docx;
             const cellText = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
 
             function makeCell(text, opts = {}) {
@@ -1663,12 +1791,15 @@
             const supportCond = cellText(document.getElementById('rptSupportCond'));
             const overallText = cellText(document.getElementById('overallBanner'));
             const overallPass = overallText.includes('ACCEPTABLE');
+            const execVerdictText = cellText(document.getElementById('execVerdictBanner'));
+            const execPass = plainFailures.length === 0;
 
             const resultsRows = Array.from(document.querySelectorAll('#reportExportArea .results-table tbody tr'))
                 .map(tr => Array.from(tr.children).map(cellText));
             const formulaRows = Array.from(document.querySelectorAll('#reportExportArea .formula-table tbody tr'))
                 .map(tr => Array.from(tr.children).map(cellText));
             const recommendations = Array.from(document.querySelectorAll('#recommendationsList li')).map(cellText);
+            const diagramsNarrative = cellText(document.querySelector('#diagramsNarrativeSheet .narrative-box'));
 
             const inputSections = INPUT_SUMMARY_SECTIONS.map((section, i) => {
                 const fields = typeof section.fields === 'function' ? section.fields() : section.fields;
@@ -1685,17 +1816,53 @@
                 new Paragraph({ children: [new TextRun({ text: `ROOM ID: ${roomId}    DESC: ${roomDesc}`, bold: true })] }),
                 new Paragraph({ text: `DIMENSIONS: ${roomDims}` }),
                 new Paragraph({ text: `SUPPORT: ${supportCond}` }),
-                new Paragraph({ text: '' }),
-                new Paragraph({ children: [new TextRun({ text: overallText, bold: true, color: overallPass ? '15803D' : '991B1B' })] }),
-                new Paragraph({ text: '' }),
-                new Paragraph({ text: 'Results Matrix', heading: HeadingLevel.HEADING_1 }),
-                tableFromRows(['#', 'Analysis Parameter', 'Calculated Demand', 'Acceptance Criterion', 'Status'], resultsRows),
                 new Paragraph({ text: '' })
             ];
+
+            // Executive Summary (plain-language)
+            children.push(new Paragraph({ text: 'Executive Summary', heading: HeadingLevel.HEADING_1 }));
+            children.push(new Paragraph({ children: [new TextRun({ text: execVerdictText, bold: true, color: execPass ? '15803D' : '991B1B' })] }));
+            children.push(new Paragraph({ text: '' }));
+            children.push(new Paragraph({ text: 'This report checks whether the walls, ceiling and support posts in this room can safely withstand wind/air pressure, everyday foot traffic on the ceiling, temperature changes and vibration — based on 19 separate structural and dynamic checks. The Results Matrix further in this document gives the full technical detail behind this summary.' }));
+            children.push(new Paragraph({ text: '' }));
+            if (execPass) {
+                children.push(new Paragraph({ children: [new TextRun({ text: 'No action needed. ', bold: true }), new TextRun({ text: 'Every check passed with an adequate safety margin — this design is safe to proceed as specified.' })] }));
+            } else {
+                children.push(new Paragraph({ children: [new TextRun({ text: `${plainFailures.length} of 19 checks need attention, in plain terms:`, bold: true })] }));
+                plainFailures.forEach(text => children.push(new Paragraph({ text, bullet: { level: 0 } })));
+            }
+            children.push(new Paragraph({ text: '' }));
+
+            children.push(new Paragraph({ text: 'Results Matrix', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }));
+            children.push(new Paragraph({ children: [new TextRun({ text: overallText, bold: true, color: overallPass ? '15803D' : '991B1B' })] }));
+            children.push(new Paragraph({ text: '' }));
+            children.push(tableFromRows(['#', 'Analysis Parameter', 'Calculated Demand', 'Acceptance Criterion', 'Status', 'What This Means'], resultsRows));
+            children.push(new Paragraph({ text: '' }));
 
             if (recommendations.length) {
                 children.push(new Paragraph({ text: 'Recommendations', heading: HeadingLevel.HEADING_1 }));
                 recommendations.forEach(rec => children.push(new Paragraph({ text: rec, bullet: { level: 0 } })));
+                children.push(new Paragraph({ text: '' }));
+            }
+
+            // Diagrams & System Mechanics Sheet — rasterized for full visual parity with the PDF
+            children.push(new Paragraph({ text: 'Attachment 1: Diagrams & System Mechanics Sheet', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }));
+            const diagramBoxes = document.querySelectorAll('#diagramsNarrativeSheet .diagram-box');
+            for (const box of diagramBoxes) {
+                const title = cellText(box.querySelector('.diagram-title'));
+                const container = box.querySelector('.svg-container');
+                children.push(new Paragraph({ text: title, heading: HeadingLevel.HEADING_2 }));
+                try {
+                    const image = await svgContainerToImageRun(container, 550);
+                    children.push(new Paragraph({ children: [image] }));
+                } catch (imgErr) {
+                    console.warn('Diagram rasterization failed for', title, imgErr);
+                    children.push(new Paragraph({ children: [new TextRun({ text: '[Diagram could not be rendered]', italics: true })] }));
+                }
+                children.push(new Paragraph({ text: '' }));
+            }
+            if (diagramsNarrative) {
+                children.push(new Paragraph({ children: [new TextRun({ text: 'Comprehensive Mechanical Evaluation Narrative: ', bold: true }), new TextRun({ text: diagramsNarrative })] }));
                 children.push(new Paragraph({ text: '' }));
             }
 
@@ -1720,6 +1887,9 @@
         } catch (err) {
             console.error('DOCX export failed:', err);
             alert('DOCX export failed: ' + err.message);
+        } finally {
+            docxBtn.innerText = originalBtnText;
+            docxBtn.disabled = false;
         }
     }
 </script>
