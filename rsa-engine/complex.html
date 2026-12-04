@@ -657,14 +657,13 @@
                 on the following page gives the full technical detail behind this summary.
             </div>
 
-            <div id="execAllClearBox" class="narrative-box" style="display:none; border-left-color:#287552;">
-                <strong>No action needed.</strong> Every check passed with an adequate safety margin &mdash;
-                this design is safe to proceed as specified.
+            <div id="execSummaryLine" class="narrative-box" style="border-left-color:#287552;">
+                All 19 checks passed with an adequate safety margin &mdash; this design is safe to proceed as specified.
             </div>
 
-            <div id="execFailuresBox" class="recommendations-box" style="display:none;">
-                <strong><span id="execFailuresCount">0</span> of 19 checks need attention, in plain terms:</strong>
-                <ul id="execFailuresList" style="margin: 4px 0 0 16px; padding: 0;"></ul>
+            <div class="narrative-box" style="margin-top:10px;">
+                <strong>What each check found, in plain terms:</strong>
+                <ul id="execChecklistList" style="margin: 6px 0 0 16px; padding: 0; list-style: none;"></ul>
             </div>
         </div>
 
@@ -1267,8 +1266,6 @@
         overallBanner.style.display = "none";
         document.getElementById("recommendationsBox").style.display = "none";
         document.getElementById("execVerdictBanner").style.display = "none";
-        document.getElementById("execAllClearBox").style.display = "none";
-        document.getElementById("execFailuresBox").style.display = "none";
     }
 
     function newProject() {
@@ -1358,6 +1355,7 @@
 
     function runCompleteAnalysis() {
         plainFailures = [];
+        plainResults = [];
 
         // Read Room Metadata
         const roomId = document.getElementById('roomId').value || "RM-101";
@@ -1628,35 +1626,36 @@
             overallBanner.style.borderColor = '#fca5a5';
         }
 
-        // Executive Summary verdict + plain-language failures list
+        // Executive Summary verdict + full plain-language checklist (every check, pass or fail)
         const execBanner = document.getElementById('execVerdictBanner');
-        const execAllClear = document.getElementById('execAllClearBox');
-        const execFailuresBox = document.getElementById('execFailuresBox');
-        const execFailuresList = document.getElementById('execFailuresList');
-        const execFailuresCount = document.getElementById('execFailuresCount');
+        const execSummaryLine = document.getElementById('execSummaryLine');
+        const execChecklistList = document.getElementById('execChecklistList');
         execBanner.style.display = 'block';
         if (plainFailures.length === 0) {
             execBanner.innerText = 'ALL 19 STRUCTURAL CHECKS PASS';
             execBanner.style.background = '#dcfce7';
             execBanner.style.color = '#15803d';
             execBanner.style.borderColor = '#86efac';
-            execAllClear.style.display = 'block';
-            execFailuresBox.style.display = 'none';
+            execSummaryLine.style.borderLeftColor = '#287552';
+            execSummaryLine.innerHTML = 'All 19 checks passed with an adequate safety margin &mdash; this design is safe to proceed as specified.';
         } else {
             execBanner.innerText = plainFailures.length + ' OF 19 CHECKS NEED ATTENTION';
             execBanner.style.background = '#fee2e2';
             execBanner.style.color = '#991b1b';
             execBanner.style.borderColor = '#fca5a5';
-            execAllClear.style.display = 'none';
-            execFailuresBox.style.display = 'block';
-            execFailuresCount.innerText = plainFailures.length;
-            execFailuresList.innerHTML = '';
-            plainFailures.forEach(text => {
-                const li = document.createElement('li');
-                li.innerText = text;
-                execFailuresList.appendChild(li);
-            });
+            execSummaryLine.style.borderLeftColor = '#eab308';
+            execSummaryLine.innerHTML = plainFailures.length + ' of 19 checks need attention &mdash; see the highlighted items below and the full Results Matrix on the following page.';
         }
+        execChecklistList.innerHTML = '';
+        plainResults.forEach(r => {
+            const li = document.createElement('li');
+            li.style.marginBottom = '3px';
+            const icon = r.pass
+                ? '<span style="color:#15803d;font-weight:800;">✓</span>'
+                : '<span style="color:#991b1b;font-weight:800;">✗</span>';
+            li.innerHTML = icon + ' ' + r.text;
+            execChecklistList.appendChild(li);
+        });
 
 
         // Recommendations List Box Visibility
@@ -1707,6 +1706,7 @@
     };
 
     let plainFailures = [];
+    let plainResults = []; // { pass, text } for every check, in order — powers the full Executive Summary checklist
 
     function setParamRow(prefix, valStr, limitStr, isPass) {
         document.getElementById(prefix + '_val').innerText = valStr;
@@ -1720,7 +1720,9 @@
         const pl = PLAIN_LANGUAGE[prefix];
         const plainEl = document.getElementById(prefix + '_plain');
         if (pl && plainEl) {
-            plainEl.innerText = isPass ? pl.pass : pl.fail;
+            const text = isPass ? pl.pass : pl.fail;
+            plainEl.innerText = text;
+            plainResults.push({ pass: isPass, text });
             if (!isPass) plainFailures.push(pl.fail);
         }
     }
@@ -1826,11 +1828,18 @@
             children.push(new Paragraph({ text: 'This report checks whether the walls, ceiling and support posts in this room can safely withstand wind/air pressure, everyday foot traffic on the ceiling, temperature changes and vibration — based on 19 separate structural and dynamic checks. The Results Matrix further in this document gives the full technical detail behind this summary.' }));
             children.push(new Paragraph({ text: '' }));
             if (execPass) {
-                children.push(new Paragraph({ children: [new TextRun({ text: 'No action needed. ', bold: true }), new TextRun({ text: 'Every check passed with an adequate safety margin — this design is safe to proceed as specified.' })] }));
+                children.push(new Paragraph({ text: 'All 19 checks passed with an adequate safety margin — this design is safe to proceed as specified.' }));
             } else {
-                children.push(new Paragraph({ children: [new TextRun({ text: `${plainFailures.length} of 19 checks need attention, in plain terms:`, bold: true })] }));
-                plainFailures.forEach(text => children.push(new Paragraph({ text, bullet: { level: 0 } })));
+                children.push(new Paragraph({ children: [new TextRun({ text: `${plainFailures.length} of 19 checks need attention — see the highlighted items below.`, bold: true })] }));
             }
+            children.push(new Paragraph({ text: '' }));
+            children.push(new Paragraph({ children: [new TextRun({ text: 'What each check found, in plain terms:', bold: true })] }));
+            plainResults.forEach(r => children.push(new Paragraph({
+                children: [
+                    new TextRun({ text: (r.pass ? '✓ ' : '✗ '), bold: true, color: r.pass ? '15803D' : '991B1B' }),
+                    new TextRun({ text: r.text })
+                ]
+            })));
             children.push(new Paragraph({ text: '' }));
 
             children.push(new Paragraph({ text: 'Results Matrix', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }));
