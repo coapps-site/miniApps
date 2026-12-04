@@ -201,6 +201,7 @@
         .status-badge { font-weight: bold; padding: 2px 4px; border-radius: 4px; font-size: 9px; display: inline-block; }
         .status-badge.pass { background: #dcfce7; color: #166534; }
         .status-badge.fail { background: #fee2e2; color: #991b1b; }
+        .status-badge.na { background: #f1f5f9; color: #64748b; }
 
         /* FIX: Diagram Wrapper & SVG Canvas */
         .diagrams-grid { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; }
@@ -599,8 +600,23 @@
                     <label>Top Anchor Spacing s<sub>at</sub> (m)</label>
                     <input type="number" id="topAnchorSpacing" step="0.1" value="1.20">
                 </div>
+                <div class="input-group">
+                    <label>Consider Vehicle/Forklift Impact Loading? (Optional)</label>
+                    <select id="considerImpact">
+                        <option value="no">No</option>
+                        <option value="yes">Yes</option>
+                    </select>
+                </div>
+                <div class="input-group impact-field" hidden>
+                    <label>Impact Force F<sub>impact</sub> (kN)</label>
+                    <input type="number" id="impactForce" step="1" value="25">
+                </div>
+                <div class="input-group impact-field" hidden>
+                    <label>Impact Height h<sub>impact</sub> (m)</label>
+                    <input type="number" id="impactHeight" step="0.05" value="0.75">
+                </div>
             </div>
-            <p class="hint">Trusses span the shorter side of the footprint's bounding box and repeat at S<sub>truss</sub> centres along the longer side, with a minimum of 2 trusses regardless of spacing. This is a simplification for a non-rectangular plan &mdash; verify it matches your actual intended truss layout, especially for strongly asymmetric polygons (e.g. a long thin bay), and set Truss Span Direction explicitly if the bounding box is square or the automatic choice doesn't match. Truss spans of 12.0m or more require top suspended support (Check 18); below 12.0m no top suspended support is required. Base Anchor Spacing s<sub>a</sub> is the centre-to-centre spacing of anchors along the base track on a straight run &mdash; typically 4&ndash;5m, independent of Post Spacing S<sub>post</sub> &mdash; and sets the tributary width for Check 15's per-anchor shear demand. Top Anchor Spacing s<sub>at</sub> is the equivalent spacing for the top track (typically ~1.2m) and sets the tributary width for Check 19; both checks share the same Fastener Shear Capacity V<sub>rd</sub>. For a Cantilever support condition the top is free (no reaction), so Check 19 demand is zero by definition. Post Cross-Section Area A<sub>x</sub> is the actual metal area of the extruded aluminum box profile (from the mill certificate/section table) &mdash; it cannot be derived from I<sub>x</sub> or Z<sub>x</sub>, which describe bending stiffness and capacity, not area &mdash; and is used for the axial stress term in Check 14's interaction ratio.</p>
+            <p class="hint">Trusses span the shorter side of the footprint's bounding box and repeat at S<sub>truss</sub> centres along the longer side, with a minimum of 2 trusses regardless of spacing. This is a simplification for a non-rectangular plan &mdash; verify it matches your actual intended truss layout, especially for strongly asymmetric polygons (e.g. a long thin bay), and set Truss Span Direction explicitly if the bounding box is square or the automatic choice doesn't match. Truss spans of 12.0m or more require top suspended support (Check 18); below 12.0m no top suspended support is required. Base Anchor Spacing s<sub>a</sub> is the centre-to-centre spacing of anchors along the base track on a straight run &mdash; typically 4&ndash;5m, independent of Post Spacing S<sub>post</sub> &mdash; and sets the tributary width for Check 15's per-anchor shear demand. Top Anchor Spacing s<sub>at</sub> is the equivalent spacing for the top track (typically ~1.2m) and sets the tributary width for Check 19; both checks share the same Fastener Shear Capacity V<sub>rd</sub>. For a Cantilever support condition the top is free (no reaction), so Check 19 demand is zero by definition. Post Cross-Section Area A<sub>x</sub> is the actual metal area of the extruded aluminum box profile (from the mill certificate/section table) &mdash; it cannot be derived from I<sub>x</sub> or Z<sub>x</sub>, which describe bending stiffness and capacity, not area &mdash; and is used for the axial stress term in Check 14's interaction ratio. <strong>Vehicle/Forklift Impact Loading (Check 20) is optional and off by default</strong> &mdash; enable it only to get a secondary structural verification of the post under a specified lateral impact force and height. This check is not a substitute for preventing the impact in the first place: any risk of vehicle/forklift collision with wall panels or posts should primarily be controlled by external and/or operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures) regardless of this check's result.</p>
         </div>
 
         <!-- SECTION 7: LOADS & SERVICE ALLOCATIONS -->
@@ -651,7 +667,7 @@
 
             <div id="execVerdictBanner" class="overall-status-banner">ALL 19 STRUCTURAL CHECKS PASS</div>
 
-            <div class="narrative-box">
+            <div id="execIntroLine" class="narrative-box">
                 This report checks whether the walls, ceiling and support posts in this room can safely
                 withstand wind/air pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes
                 and vibration &mdash; based on 19 separate structural and dynamic checks. The Results Matrix
@@ -716,6 +732,7 @@
                     <tr><td>17</td><td>Services Allocation Limit (I<sub>2</sub>)</td><td id="p17_val">-</td><td id="p17_lim">-</td><td id="p17_stat">-</td><td id="p17_plain">-</td></tr>
                     <tr><td>18</td><td>Truss Span &amp; Top Suspended Support</td><td id="p18_val">-</td><td id="p18_lim">-</td><td id="p18_stat">-</td><td id="p18_plain">-</td></tr>
                     <tr><td>19</td><td>Top Fastener Shear (V<sub>act,top</sub>)</td><td id="p19_val">-</td><td id="p19_lim">-</td><td id="p19_stat">-</td><td id="p19_plain">-</td></tr>
+                    <tr><td>20</td><td>Mullion Post Impact Resistance (Optional)</td><td id="p20_val">-</td><td id="p20_lim">-</td><td id="p20_stat">-</td><td id="p20_plain">-</td></tr>
                 </tbody>
             </table>
         </div>
@@ -883,6 +900,7 @@
                     <tr><td>17</td><td>Services Allocation Limit</td><td class="formula-code">I<sub>2</sub> (Declared Input)</td><td>&lt;= 25.0 kg/m² Allocation</td></tr>
                     <tr><td>18</td><td>Truss Span / Support Rule</td><td class="formula-code">Span = shorter of (L<sub>r</sub>, W<sub>r</sub>); bays = max(2, round(longer side / S<sub>truss</sub>))</td><td>&lt; 12.0m no support required; &gt;= 12.0m requires top suspended support</td></tr>
                     <tr><td>19</td><td>Top Fastener Shear</td><td class="formula-code">V<sub>act,top</sub> = q<sub>air</sub> · s<sub>at</sub> · L · R<sub>top</sub></td><td>&lt;= V<sub>rd</sub> per anchor (R<sub>top</sub> = 0 for Cantilever)</td></tr>
+                    <tr><td>20</td><td>Mullion Post Impact Resistance (Optional)</td><td class="formula-code">M<sub>impact</sub> = F<sub>impact</sub> · h<sub>impact</sub> (Cantilever) or F<sub>impact</sub> · h<sub>impact</sub> · (L&minus;h<sub>impact</sub>) / L (other)</td><td>&lt;= M<sub>post,rd</sub>; off by default &mdash; see hint</td></tr>
                 </tbody>
             </table>
         </div>
@@ -912,6 +930,7 @@
         tempIn: "20", tempOut: "35", coeffAlpha: "0.000012", targetFreq: "8.0",
         postSpacing: "2.40", trussSpacing: "3.00", trussDirection: "auto", topSuspendedSupport: "no", postInertia: "125",
         postModulus: "22", postArea: "8.5", fastenerShear: "2.2", anchorSpacing: "4.50", topAnchorSpacing: "1.20",
+        considerImpact: "no", impactForce: "25", impactHeight: "0.75",
         diffPressure: "50", walkoverLoad: "100.0", otherServices: "10.0",
         mepLoad: "8.5", equipmentPoint: "25.0"
     };
@@ -1019,7 +1038,10 @@
             { id: 'postArea', label: 'Post Cross-Section Area Ax', unit: 'cm²' },
             { id: 'fastenerShear', label: 'Fastener Shear Capacity Vrd', unit: 'kN' },
             { id: 'anchorSpacing', label: 'Base Anchor Spacing sa', unit: 'm' },
-            { id: 'topAnchorSpacing', label: 'Top Anchor Spacing sat', unit: 'm' }
+            { id: 'topAnchorSpacing', label: 'Top Anchor Spacing sat', unit: 'm' },
+            { id: 'considerImpact', label: 'Consider Vehicle/Forklift Impact Loading?' },
+            { id: 'impactForce', label: 'Impact Force Fimpact', unit: 'kN', showIf: () => document.getElementById('considerImpact').value === 'yes' },
+            { id: 'impactHeight', label: 'Impact Height himpact', unit: 'm', showIf: () => document.getElementById('considerImpact').value === 'yes' }
         ] },
         { title: 'Loading & Services Allocations', fields: [
             { id: 'diffPressure', label: 'Air Differential Pressure qair', unit: 'Pa' },
@@ -1208,6 +1230,11 @@
         });
     }
 
+    function updateImpactUI() {
+        const considered = document.getElementById("considerImpact").value === "yes";
+        document.querySelectorAll(".impact-field").forEach(el => { el.hidden = !considered; });
+    }
+
     function selectTopologyCard(value) {
         const select = document.getElementById("supportCondition");
         select.value = value;
@@ -1254,6 +1281,7 @@
         });
         updateFootprintUI();
         updateSupportConditionUI();
+        updateImpactUI();
         updateMaterialMechanicsLive();
     }
     function saveDraft() {
@@ -1326,6 +1354,7 @@
         } catch (e) { /* ignore corrupt draft */ }
         updateFootprintUI();
         updateSupportConditionUI();
+        updateImpactUI();
         updateMaterialMechanicsLive();
         renderTruss(2);
         let heroCollapsed = true;
@@ -1343,6 +1372,7 @@
         refreshDerivedStatusUI();
         document.getElementById("addVertexBtn").addEventListener("click", addVertex);
         document.getElementById("supportCondition").addEventListener("change", () => { updateSupportConditionUI(); saveDraft(); });
+        document.getElementById("considerImpact").addEventListener("change", () => { updateImpactUI(); saveDraft(); });
         document.querySelectorAll(".topology-card").forEach(card => {
             card.addEventListener("click", () => selectTopologyCard(card.dataset.value));
             card.addEventListener("keydown", e => {
@@ -1591,6 +1621,30 @@
         setParamRow('p19', V_act_top.toFixed(3) + " kN", "<= " + V_rd.toFixed(2) + " kN per anchor", p19_pass);
         if (!p19_pass) { recommendations.push("Top track fastener shear demand from pressure exceeds capacity. Decrease top anchor spacing (s_at) or upgrade anchor diameter."); allChecksAcceptable = false; }
 
+        // Check 20 (Optional, off by default): Mullion Post Impact Resistance.
+        // Secondary structural verification only — external/operational means (bollards, guardrails,
+        // traffic management, exclusion zones, operator procedures) remain the primary control against collision.
+        const considerImpact = document.getElementById('considerImpact').value === 'yes';
+        const p20_val = document.getElementById('p20_val');
+        const p20_lim = document.getElementById('p20_lim');
+        const p20_stat = document.getElementById('p20_stat');
+        const p20_plain = document.getElementById('p20_plain');
+        if (considerImpact) {
+            const F_impact = parseFloat(document.getElementById('impactForce').value); // kN
+            const h_impact = parseFloat(document.getElementById('impactHeight').value); // m
+            const M_impact = supportCondition === 'cantilever'
+                ? F_impact * h_impact
+                : F_impact * h_impact * (L - h_impact) / L;
+            const p20_pass = M_impact <= M_post_rd;
+            setParamRow('p20', M_impact.toFixed(3) + " kNm", "<= " + M_post_rd.toFixed(3) + " kNm Yield", p20_pass);
+            if (!p20_pass) { recommendations.push("Mullion post impact resistance (Check 20, optional) is below the specified impact demand. Increase post section, or — preferably — reduce exposure via external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures); this check is a secondary verification only and not a substitute for preventing the collision."); allChecksAcceptable = false; }
+        } else {
+            p20_val.innerText = "Not assessed";
+            p20_lim.innerText = "Optional — not enabled";
+            p20_stat.innerHTML = '<span class="status-badge na">NOT ASSESSED</span>';
+            p20_plain.innerText = 'Not assessed — this optional check was not enabled. Any risk of vehicle/forklift collision with wall panels or posts should be controlled primarily by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures), not by this structural check.';
+        }
+
         // Dynamic Updates to Banners & Captions
         document.getElementById('diag1DT').textContent = deltaT.toFixed(0);
         document.getElementById('diag2I2').textContent = (L_L + I2).toFixed(0);
@@ -1632,20 +1686,22 @@
         const execSummaryLine = document.getElementById('execSummaryLine');
         const execChecklistList = document.getElementById('execChecklistList');
         execBanner.style.display = 'block';
+        const totalChecks = plainResults.length;
+        document.getElementById('execIntroLine').innerHTML = 'This report checks whether the walls, ceiling and support posts in this room can safely withstand wind/air pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes and vibration &mdash; based on ' + totalChecks + ' separate structural and dynamic checks. The Results Matrix on the following page gives the full technical detail behind this summary.';
         if (plainFailures.length === 0) {
-            execBanner.innerText = 'ALL 19 STRUCTURAL CHECKS PASS';
+            execBanner.innerText = 'ALL ' + totalChecks + ' STRUCTURAL CHECKS PASS';
             execBanner.style.background = '#dcfce7';
             execBanner.style.color = '#15803d';
             execBanner.style.borderColor = '#86efac';
             execSummaryLine.style.borderLeftColor = '#287552';
-            execSummaryLine.innerHTML = 'All 19 checks passed with an adequate safety margin &mdash; this design is safe to proceed as specified.';
+            execSummaryLine.innerHTML = 'All ' + totalChecks + ' checks passed with an adequate safety margin &mdash; this design is safe to proceed as specified.';
         } else {
-            execBanner.innerText = plainFailures.length + ' OF 19 CHECKS NEED ATTENTION';
+            execBanner.innerText = plainFailures.length + ' OF ' + totalChecks + ' CHECKS NEED ATTENTION';
             execBanner.style.background = '#fee2e2';
             execBanner.style.color = '#991b1b';
             execBanner.style.borderColor = '#fca5a5';
             execSummaryLine.style.borderLeftColor = '#eab308';
-            execSummaryLine.innerHTML = plainFailures.length + ' of 19 checks need attention &mdash; see the highlighted items below and the full Results Matrix on the following page.';
+            execSummaryLine.innerHTML = plainFailures.length + ' of ' + totalChecks + ' checks need attention &mdash; see the highlighted items below and the full Results Matrix on the following page.';
         }
         execChecklistList.innerHTML = '';
         plainResults.forEach(r => {
@@ -1703,7 +1759,8 @@
         p16: { pass: 'Door header safely carries the ceiling weight above the opening.', fail: 'Door header is overloaded — install a reinforced header.' },
         p17: { pass: 'Enough weight budget is reserved for future services (cabling, ducting, etc.).', fail: 'Too much weight has been allocated to services — reduce or redesign the allocation.' },
         p18: { pass: 'Truss span is short enough that no extra overhead support is needed.', fail: 'Truss span is long enough to need extra overhead support, which hasn’t been confirmed — add it.' },
-        p19: { pass: 'Ceiling-track anchor bolts easily resist the push from wind/air pressure.', fail: 'Ceiling-track anchor bolts are overloaded — space anchors closer together or use stronger bolts.' }
+        p19: { pass: 'Ceiling-track anchor bolts easily resist the push from wind/air pressure.', fail: 'Ceiling-track anchor bolts are overloaded — space anchors closer together or use stronger bolts.' },
+        p20: { pass: 'Post has adequate structural capacity for the specified impact scenario. This is a secondary verification only — crash risk should still be controlled primarily by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures).', fail: 'Post does not have adequate structural capacity for the specified impact scenario — increase post section or reduce exposure. Note: structural capacity is a secondary safeguard only; any risk of vehicle/forklift collision should primarily be controlled by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures), not relied on structurally.' }
     };
 
     let plainFailures = [];
@@ -1826,12 +1883,12 @@
             children.push(new Paragraph({ text: 'Executive Summary', heading: HeadingLevel.HEADING_1 }));
             children.push(new Paragraph({ children: [new TextRun({ text: execVerdictText, bold: true, color: execPass ? '15803D' : '991B1B' })] }));
             children.push(new Paragraph({ text: '' }));
-            children.push(new Paragraph({ text: 'This report checks whether the walls, ceiling and support posts in this room can safely withstand wind/air pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes and vibration — based on 19 separate structural and dynamic checks. The Results Matrix further in this document gives the full technical detail behind this summary.' }));
+            children.push(new Paragraph({ text: 'This report checks whether the walls, ceiling and support posts in this room can safely withstand wind/air pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes and vibration — based on ' + plainResults.length + ' separate structural and dynamic checks. The Results Matrix further in this document gives the full technical detail behind this summary.' }));
             children.push(new Paragraph({ text: '' }));
             if (execPass) {
-                children.push(new Paragraph({ text: 'All 19 checks passed with an adequate safety margin — this design is safe to proceed as specified.' }));
+                children.push(new Paragraph({ text: 'All ' + plainResults.length + ' checks passed with an adequate safety margin — this design is safe to proceed as specified.' }));
             } else {
-                children.push(new Paragraph({ children: [new TextRun({ text: `${plainFailures.length} of 19 checks need attention — see the highlighted items below.`, bold: true })] }));
+                children.push(new Paragraph({ children: [new TextRun({ text: `${plainFailures.length} of ${plainResults.length} checks need attention — see the highlighted items below.`, bold: true })] }));
             }
             children.push(new Paragraph({ text: '' }));
             children.push(new Paragraph({ children: [new TextRun({ text: 'What each check found, in plain terms:', bold: true })] }));
