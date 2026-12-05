@@ -202,6 +202,7 @@
         .status-badge.pass { background: #dcfce7; color: #166534; }
         .status-badge.fail { background: #fee2e2; color: #991b1b; }
         .status-badge.na { background: #f1f5f9; color: #64748b; }
+        .status-badge.invalid { background: #fef08a; color: #854d0e; }
 
         /* FIX: Diagram Wrapper & SVG Canvas */
         .diagrams-grid { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; }
@@ -1387,6 +1388,7 @@
     function runCompleteAnalysis() {
         plainFailures = [];
         plainResults = [];
+        reportBlocked = false;
 
         // Read Room Metadata
         const roomId = document.getElementById('roomId').value || "RM-101";
@@ -1632,12 +1634,24 @@
         if (considerImpact) {
             const F_impact = parseFloat(document.getElementById('impactForce').value); // kN
             const h_impact = parseFloat(document.getElementById('impactHeight').value); // m
-            const M_impact = supportCondition === 'cantilever'
-                ? F_impact * h_impact
-                : F_impact * h_impact * (L - h_impact) / L;
-            const p20_pass = M_impact <= M_post_rd;
-            setParamRow('p20', M_impact.toFixed(3) + " kNm", "<= " + M_post_rd.toFixed(3) + " kNm Yield", p20_pass);
-            if (!p20_pass) { recommendations.push("Mullion post impact resistance (Check 20, optional) is below the specified impact demand. Increase post section, or — preferably — reduce exposure via external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures); this check is a secondary verification only and not a substitute for preventing the collision."); allChecksAcceptable = false; }
+            const impactInvalid = !Number.isFinite(F_impact) || !Number.isFinite(h_impact)
+                || F_impact <= 0 || h_impact <= 0 || h_impact > L;
+            if (impactInvalid) {
+                reportBlocked = true;
+                allChecksAcceptable = false;
+                p20_val.innerText = "Invalid input";
+                p20_lim.innerText = "0 < F_impact; 0 < h_impact <= " + L.toFixed(2) + " m (post span)";
+                p20_stat.innerHTML = '<span class="status-badge invalid">INVALID &mdash; FIX INPUT</span>';
+                p20_plain.innerText = 'Impact Force/Height is outside the valid range for this post (impact height must fall within the ' + L.toFixed(2) + 'm post span, and force must be positive). Report export is blocked until this is corrected — the figures above cannot be relied on as a pass or fail result.';
+                recommendations.push("Check 20 (Mullion Post Impact Resistance) input is out of range: Impact Height must be between 0 and the " + L.toFixed(2) + "m post span, and Impact Force must be positive. Correct the input before this report can be exported.");
+            } else {
+                const M_impact = supportCondition === 'cantilever'
+                    ? F_impact * h_impact
+                    : F_impact * h_impact * (L - h_impact) / L;
+                const p20_pass = M_impact <= M_post_rd;
+                setParamRow('p20', M_impact.toFixed(3) + " kNm", "<= " + M_post_rd.toFixed(3) + " kNm Yield", p20_pass);
+                if (!p20_pass) { recommendations.push("Mullion post impact resistance (Check 20, optional) is below the specified impact demand. Increase post section, or — preferably — reduce exposure via external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures); this check is a secondary verification only and not a substitute for preventing the collision."); allChecksAcceptable = false; }
+            }
         } else {
             p20_val.innerText = "Not assessed";
             p20_lim.innerText = "Optional — not enabled";
@@ -1667,7 +1681,13 @@
 
         // Overall Banner Visibility
         const overallBanner = document.getElementById('overallBanner');
-        if (allChecksAcceptable) {
+        if (reportBlocked) {
+            overallBanner.style.display = 'block';
+            overallBanner.innerText = 'EXPORT BLOCKED - INVALID INPUT (SEE ATTACHMENT 1)';
+            overallBanner.style.background = '#fef08a';
+            overallBanner.style.color = '#854d0e';
+            overallBanner.style.borderColor = '#fde047';
+        } else if (allChecksAcceptable) {
             overallBanner.style.display = 'block';
             overallBanner.innerText = 'ALL CHECKS ACCEPTABLE';
             overallBanner.style.background = '#dcfce7';
@@ -1688,7 +1708,14 @@
         execBanner.style.display = 'block';
         const totalChecks = plainResults.length;
         document.getElementById('execIntroLine').innerHTML = 'This report checks whether the walls, ceiling and support posts in this room can safely withstand wind/air pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes and vibration &mdash; based on ' + totalChecks + ' separate structural and dynamic checks. The Results Matrix on the following page gives the full technical detail behind this summary.';
-        if (plainFailures.length === 0) {
+        if (reportBlocked) {
+            execBanner.innerText = 'REPORT EXPORT BLOCKED — INVALID INPUT';
+            execBanner.style.background = '#fef08a';
+            execBanner.style.color = '#854d0e';
+            execBanner.style.borderColor = '#fde047';
+            execSummaryLine.style.borderLeftColor = '#854d0e';
+            execSummaryLine.innerHTML = 'One or more inputs are outside the range this model can evaluate &mdash; see the highlighted item below. Export is disabled until the input is corrected.';
+        } else if (plainFailures.length === 0) {
             execBanner.innerText = 'ALL ' + totalChecks + ' STRUCTURAL CHECKS PASS';
             execBanner.style.background = '#dcfce7';
             execBanner.style.color = '#15803d';
@@ -1733,8 +1760,15 @@
 
         // Display Export Preview & Buttons
         document.getElementById('reportExportArea').classList.add('active');
-        document.getElementById('pdfExportBtn').style.display = 'block';
-        document.getElementById('docxExportBtn').style.display = 'block';
+        const pdfBtn = document.getElementById('pdfExportBtn');
+        const docxBtn = document.getElementById('docxExportBtn');
+        if (reportBlocked) {
+            pdfBtn.style.display = 'none';
+            docxBtn.style.display = 'none';
+        } else {
+            pdfBtn.style.display = 'block';
+            docxBtn.style.display = 'block';
+        }
     }
 
     // Plain-English translation of each check, for reviewers who aren't structural
@@ -1765,6 +1799,7 @@
 
     let plainFailures = [];
     let plainResults = []; // { pass, text } for every check, in order — powers the full Executive Summary checklist
+    let reportBlocked = false; // true when an input is out of the model's valid range (e.g. impact height beyond post span) — blocks export
 
     function setParamRow(prefix, valStr, limitStr, isPass) {
         document.getElementById(prefix + '_val').innerText = valStr;
@@ -1786,6 +1821,10 @@
     }
 
     function exportToPDF() {
+        if (reportBlocked) {
+            alert('Export is blocked: an input (Check 20 impact height/force) is outside the valid range. Correct it and re-run the analysis before exporting.');
+            return;
+        }
         const element = document.getElementById('reportExportArea');
         const opt = {
             margin:       [0.2, 0.2, 0.2, 0.2],
@@ -1819,6 +1858,10 @@
     async function exportToDocx() {
         if (!document.getElementById('reportExportArea').classList.contains('active')) {
             alert('Run the full analysis first to generate a report, then export.');
+            return;
+        }
+        if (reportBlocked) {
+            alert('Export is blocked: an input (Check 20 impact height/force) is outside the valid range. Correct it and re-run the analysis before exporting.');
             return;
         }
         if (typeof docx === 'undefined') {
