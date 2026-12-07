@@ -630,8 +630,40 @@
                     <label>Impact Height h<sub>impact</sub> (m)</label>
                     <input type="number" id="impactHeight" step="0.05" value="0.75">
                 </div>
+                <div class="input-group">
+                    <label>Consider Door/Window Opening? (Optional)</label>
+                    <select id="considerOpening">
+                        <option value="no">No</option>
+                        <option value="minimal">Minimal (jamb tributary width only)</option>
+                        <option value="full">Full (jamb + header/lintel check)</option>
+                    </select>
+                </div>
+                <div class="input-group opening-field" hidden>
+                    <label>Opening Width W<sub>o</sub> (m)</label>
+                    <input type="number" id="openingWidth" step="0.05" value="1.00">
+                </div>
+                <div class="input-group opening-field" hidden>
+                    <label>Jamb Tributary Width Method</label>
+                    <select id="openingTribMethod">
+                        <option value="halfhalf">Half opening + half bay</option>
+                        <option value="fullhalf">Full opening + half bay</option>
+                        <option value="direct">Direct entry</option>
+                    </select>
+                </div>
+                <div class="input-group opening-field opening-direct-field" hidden>
+                    <label>Jamb Tributary Width (Direct Entry) (m)</label>
+                    <input type="number" id="openingTribWidth" step="0.05" value="1.80">
+                </div>
+                <div class="input-group opening-full-field" hidden>
+                    <label>Opening Height H<sub>o</sub> (m)</label>
+                    <input type="number" id="openingHeight" step="0.05" value="2.10">
+                </div>
+                <div class="input-group opening-full-field" hidden>
+                    <label>Header/Lintel Section Modulus Z<sub>h</sub> (cm&sup3;)</label>
+                    <input type="number" id="headerModulus" step="1" value="15">
+                </div>
             </div>
-            <p class="hint">Trusses span the shorter side of the footprint's bounding box and repeat at S<sub>truss</sub> centres along the longer side, with a minimum of 2 trusses regardless of spacing. This is a simplification for a non-rectangular plan &mdash; verify it matches your actual intended truss layout, especially for strongly asymmetric polygons (e.g. a long thin bay), and set Truss Span Direction explicitly if the bounding box is square or the automatic choice doesn't match. Truss spans of 12.0m or more require top suspended support (Check 18); below 12.0m no top suspended support is required. Base Anchor Spacing s<sub>a</sub> is the centre-to-centre spacing of anchors along the base track on a straight run &mdash; typically 4&ndash;5m, independent of Post Spacing S<sub>post</sub> &mdash; and sets the tributary width for Check 15's per-anchor shear demand. Top Anchor Spacing s<sub>at</sub> is the equivalent spacing for the top track (typically ~1.2m) and sets the tributary width for Check 19; both checks share the same Fastener Shear Capacity V<sub>rd</sub>. For a Cantilever support condition the top is free (no reaction), so Check 19 demand is zero by definition. Post Cross-Section Area A<sub>x</sub> is the actual metal area of the extruded aluminum box profile (from the mill certificate/section table) &mdash; it cannot be derived from I<sub>x</sub> or Z<sub>x</sub>, which describe bending stiffness and capacity, not area &mdash; and is used for the axial stress term in Check 14's interaction ratio. <strong>Vehicle/Forklift Impact Loading (Check 20) is optional and off by default</strong> &mdash; enable it only to get a secondary structural verification of the post under a specified lateral impact force and height. This check is not a substitute for preventing the impact in the first place: any risk of vehicle/forklift collision with wall panels or posts should primarily be controlled by external and/or operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures) regardless of this check's result.</p>
+            <p class="hint">Trusses span the shorter side of the footprint's bounding box and repeat at S<sub>truss</sub> centres along the longer side, with a minimum of 2 trusses regardless of spacing. This is a simplification for a non-rectangular plan &mdash; verify it matches your actual intended truss layout, especially for strongly asymmetric polygons (e.g. a long thin bay), and set Truss Span Direction explicitly if the bounding box is square or the automatic choice doesn't match. Truss spans of 12.0m or more require top suspended support (Check 18); below 12.0m no top suspended support is required. Base Anchor Spacing s<sub>a</sub> is the centre-to-centre spacing of anchors along the base track on a straight run &mdash; typically 4&ndash;5m, independent of Post Spacing S<sub>post</sub> &mdash; and sets the tributary width for Check 15's per-anchor shear demand. Top Anchor Spacing s<sub>at</sub> is the equivalent spacing for the top track (typically ~1.2m) and sets the tributary width for Check 19; both checks share the same Fastener Shear Capacity V<sub>rd</sub>. For a Cantilever support condition the top is free (no reaction), so Check 19 demand is zero by definition. Post Cross-Section Area A<sub>x</sub> is the actual metal area of the extruded aluminum box profile (from the mill certificate/section table) &mdash; it cannot be derived from I<sub>x</sub> or Z<sub>x</sub>, which describe bending stiffness and capacity, not area &mdash; and is used for the axial stress term in Check 14's interaction ratio. <strong>Vehicle/Forklift Impact Loading (Check 20) is optional and off by default</strong> &mdash; enable it only to get a secondary structural verification of the post under a specified lateral impact force and height. This check is not a substitute for preventing the impact in the first place: any risk of vehicle/forklift collision with wall panels or posts should primarily be controlled by external and/or operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures) regardless of this check's result. <strong>Door/Window Opening (Checks 21&ndash;22) is optional and off by default</strong> &mdash; Minimal mode checks the flanking jamb post's bending capacity under the extra tributary width the opening redistributes onto it (per the selected method); Full mode adds a header/lintel bending check for the member spanning the opening, assumed simply supported between jambs, carrying the wall panel strip above the opening up to the top track, using the same 240 MPa assumed yield as the post checks. Neither mode checks the header's end connections, bearing, or the jamb's own axial/combined capacity under the added opening load &mdash; verify those separately in your header/lintel design.</strong></p>
         </div>
 
         <!-- SECTION 7: LOADS & SERVICE ALLOCATIONS -->
@@ -748,6 +780,8 @@
                     <tr><td>18</td><td>Truss Span &amp; Top Suspended Support</td><td id="p18_val">-</td><td id="p18_lim">-</td><td id="p18_stat">-</td><td id="p18_plain">-</td></tr>
                     <tr><td>19</td><td>Top Fastener Shear (V<sub>act,top</sub>)</td><td id="p19_val">-</td><td id="p19_lim">-</td><td id="p19_stat">-</td><td id="p19_plain">-</td></tr>
                     <tr><td>20</td><td>Mullion Post Impact Resistance (Optional)</td><td id="p20_val">-</td><td id="p20_lim">-</td><td id="p20_stat">-</td><td id="p20_plain">-</td></tr>
+                    <tr><td>21</td><td>Opening Jamb Post Bending (Optional)</td><td id="p21_val">-</td><td id="p21_lim">-</td><td id="p21_stat">-</td><td id="p21_plain">-</td></tr>
+                    <tr><td>22</td><td>Header/Lintel Bending (Optional)</td><td id="p22_val">-</td><td id="p22_lim">-</td><td id="p22_stat">-</td><td id="p22_plain">-</td></tr>
                 </tbody>
             </table>
         </div>
@@ -916,6 +950,8 @@
                     <tr><td>18</td><td>Truss Span / Support Rule</td><td class="formula-code">Span = shorter of (L<sub>r</sub>, W<sub>r</sub>); bays = max(2, round(longer side / S<sub>truss</sub>))</td><td>&lt; 12.0m no support required; &gt;= 12.0m requires top suspended support</td></tr>
                     <tr><td>19</td><td>Top Fastener Shear</td><td class="formula-code">V<sub>act,top</sub> = q<sub>air</sub> · s<sub>at</sub> · L · R<sub>top</sub></td><td>&lt;= V<sub>rd</sub> per anchor (R<sub>top</sub> = 0 for Cantilever)</td></tr>
                     <tr><td>20</td><td>Mullion Post Impact Resistance (Optional)</td><td class="formula-code">M<sub>impact</sub> = F<sub>impact</sub> · h<sub>impact</sub> (Cantilever) or F<sub>impact</sub> · h<sub>impact</sub> · (L&minus;h<sub>impact</sub>) / L (other)</td><td>&lt;= M<sub>post,rd</sub>; off by default &mdash; see hint</td></tr>
+                    <tr><td>21</td><td>Opening Jamb Post Bending (Optional)</td><td class="formula-code">M<sub>jamb</sub> = q<sub>air</sub> · W<sub>trib</sub> · L&sup2; · C<sub>m</sub></td><td>&lt;= M<sub>post,rd</sub>; off by default &mdash; see hint</td></tr>
+                    <tr><td>22</td><td>Header/Lintel Bending (Optional, Full mode)</td><td class="formula-code">M<sub>header</sub> = q<sub>air</sub> · (H<sub>r</sub>&minus;H<sub>o</sub>) · W<sub>o</sub>&sup2; / 8</td><td>&lt;= M<sub>header,rd</sub>; off by default &mdash; see hint</td></tr>
                 </tbody>
             </table>
         </div>
@@ -945,7 +981,7 @@
         tempIn: "20", tempOut: "35", coeffAlpha: "0.000012", targetFreq: "8.0",
         postSpacing: "2.40", trussSpacing: "3.00", trussDirection: "auto", topSuspendedSupport: "no", postInertia: "125",
         postModulus: "22", postArea: "8.5", fastenerShear: "2.2", anchorSpacing: "4.50", topAnchorSpacing: "1.20",
-        considerImpact: "no", impactForce: "25", impactHeight: "0.75",
+        considerImpact: "no", impactForce: "25", impactHeight: "0.75", considerOpening: "no", openingWidth: "1.00", openingTribMethod: "halfhalf", openingTribWidth: "1.80", openingHeight: "2.10", headerModulus: "15",
         diffPressure: "50", walkoverLoad: "100.0", otherServices: "10.0",
         mepLoad: "8.5", equipmentPoint: "25.0"
     };
@@ -1056,7 +1092,13 @@
             { id: 'topAnchorSpacing', label: 'Top Anchor Spacing sat', unit: 'm' },
             { id: 'considerImpact', label: 'Consider Vehicle/Forklift Impact Loading?' },
             { id: 'impactForce', label: 'Impact Force Fimpact', unit: 'kN', showIf: () => document.getElementById('considerImpact').value === 'yes' },
-            { id: 'impactHeight', label: 'Impact Height himpact', unit: 'm', showIf: () => document.getElementById('considerImpact').value === 'yes' }
+            { id: 'impactHeight', label: 'Impact Height himpact', unit: 'm', showIf: () => document.getElementById('considerImpact').value === 'yes' },
+            { id: 'considerOpening', label: 'Consider Door/Window Opening?' },
+            { id: 'openingWidth', label: 'Opening Width Wo', unit: 'm', showIf: () => document.getElementById('considerOpening').value !== 'no' },
+            { id: 'openingTribMethod', label: 'Jamb Tributary Width Method', showIf: () => document.getElementById('considerOpening').value !== 'no' },
+            { id: 'openingTribWidth', label: 'Jamb Tributary Width (Direct Entry)', unit: 'm', showIf: () => document.getElementById('considerOpening').value !== 'no' && document.getElementById('openingTribMethod').value === 'direct' },
+            { id: 'openingHeight', label: 'Opening Height Ho', unit: 'm', showIf: () => document.getElementById('considerOpening').value === 'full' },
+            { id: 'headerModulus', label: 'Header/Lintel Section Modulus Zh', unit: 'cm³', showIf: () => document.getElementById('considerOpening').value === 'full' }
         ] },
         { title: 'Loading & Services Allocations', fields: [
             { id: 'diffPressure', label: 'Air Differential Pressure qair', unit: 'Pa' },
@@ -1250,6 +1292,16 @@
         document.querySelectorAll(".impact-field").forEach(el => { el.hidden = !considered; });
     }
 
+    function updateOpeningUI() {
+        const mode = document.getElementById("considerOpening").value; // "no" | "minimal" | "full"
+        const considered = mode !== "no";
+        const full = mode === "full";
+        const direct = document.getElementById("openingTribMethod").value === "direct";
+        document.querySelectorAll(".opening-field").forEach(el => { el.hidden = !considered; });
+        document.querySelectorAll(".opening-direct-field").forEach(el => { el.hidden = !(considered && direct); });
+        document.querySelectorAll(".opening-full-field").forEach(el => { el.hidden = !(considered && full); });
+    }
+
     function selectTopologyCard(value) {
         const select = document.getElementById("supportCondition");
         select.value = value;
@@ -1297,6 +1349,7 @@
         updateFootprintUI();
         updateSupportConditionUI();
         updateImpactUI();
+        updateOpeningUI();
         updateMaterialMechanicsLive();
     }
     function saveDraft() {
@@ -1370,6 +1423,7 @@
         updateFootprintUI();
         updateSupportConditionUI();
         updateImpactUI();
+        updateOpeningUI();
         updateMaterialMechanicsLive();
         renderTruss(2);
         let heroCollapsed = true;
@@ -1388,6 +1442,8 @@
         document.getElementById("addVertexBtn").addEventListener("click", addVertex);
         document.getElementById("supportCondition").addEventListener("change", () => { updateSupportConditionUI(); saveDraft(); });
         document.getElementById("considerImpact").addEventListener("change", () => { updateImpactUI(); saveDraft(); });
+        document.getElementById("considerOpening").addEventListener("change", () => { updateOpeningUI(); saveDraft(); });
+        document.getElementById("openingTribMethod").addEventListener("change", () => { updateOpeningUI(); saveDraft(); });
         document.querySelectorAll(".topology-card").forEach(card => {
             card.addEventListener("click", () => selectTopologyCard(card.dataset.value));
             card.addEventListener("keydown", e => {
@@ -1673,6 +1729,88 @@
             p20_plain.innerText = 'Not assessed — this optional check was not enabled. Any risk of vehicle/forklift collision with wall panels or posts should be controlled primarily by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures), not by this structural check.';
         }
 
+        // Checks 21-22 (Optional, off by default): Door/Window Opening.
+        // Minimal mode (21 only): jamb post bending under the tributary width the opening
+        // redistributes onto it. Full mode (21+22): also checks the header/lintel spanning
+        // the opening as a simply-supported beam. Neither checks header end connections,
+        // bearing, or the jamb's own combined axial/bending capacity under the added load.
+        const considerOpening = document.getElementById('considerOpening').value; // 'no' | 'minimal' | 'full'
+        const p21_val = document.getElementById('p21_val');
+        const p21_lim = document.getElementById('p21_lim');
+        const p21_stat = document.getElementById('p21_stat');
+        const p21_plain = document.getElementById('p21_plain');
+        const p22_val = document.getElementById('p22_val');
+        const p22_lim = document.getElementById('p22_lim');
+        const p22_stat = document.getElementById('p22_stat');
+        const p22_plain = document.getElementById('p22_plain');
+        if (considerOpening !== 'no') {
+            const openingWidth = parseFloat(document.getElementById('openingWidth').value); // m
+            const tribMethod = document.getElementById('openingTribMethod').value;
+            let tribWidth;
+            if (tribMethod === 'halfhalf') tribWidth = S_post / 2 + openingWidth / 2;
+            else if (tribMethod === 'fullhalf') tribWidth = S_post / 2 + openingWidth;
+            else tribWidth = parseFloat(document.getElementById('openingTribWidth').value);
+
+            const openingInvalid = !Number.isFinite(openingWidth) || openingWidth <= 0
+                || !Number.isFinite(tribWidth) || tribWidth <= 0;
+            if (openingInvalid) {
+                reportBlocked = true;
+                allChecksAcceptable = false;
+                p21_val.innerText = "Invalid input";
+                p21_lim.innerText = "0 < W_o; 0 < tributary width";
+                p21_stat.innerHTML = '<span class="status-badge invalid">INVALID &mdash; FIX INPUT</span>';
+                p21_plain.innerText = 'Opening Width or the resulting jamb tributary width is zero or negative. Report export is blocked until this is corrected.';
+                recommendations.push("Check 21 (Opening Jamb Post Bending) input is out of range: Opening Width must be positive, and the resulting tributary width (direct entry or computed) must be positive. Correct the input before this report can be exported.");
+            } else {
+                const M_jamb = (q_air * tribWidth * Math.pow(L, 2) * coef.momentCoef) / 1000;
+                const p21_pass = M_jamb <= M_post_rd;
+                setParamRow('p21', M_jamb.toFixed(4) + " kNm", "<= " + M_post_rd.toFixed(3) + " kNm Yield", p21_pass);
+                if (!p21_pass) { recommendations.push("Opening jamb post bending moment (Check 21, optional) exceeds capacity at tributary width " + tribWidth.toFixed(2) + "m. Upgrade the jamb post section, reduce the opening width, or reduce normal post spacing either side of the opening."); allChecksAcceptable = false; }
+            }
+
+            if (considerOpening === 'full') {
+                const openingHeight = parseFloat(document.getElementById('openingHeight').value); // m
+                const Z_h = parseFloat(document.getElementById('headerModulus').value); // cm3
+                const headerInvalid = !openingInvalid && (!Number.isFinite(openingHeight) || !Number.isFinite(Z_h)
+                    || openingHeight <= 0 || Z_h <= 0 || openingHeight >= H_r);
+                if (openingInvalid) {
+                    p22_val.innerText = "Not assessed";
+                    p22_lim.innerText = "Blocked by Check 21 input error";
+                    p22_stat.innerHTML = '<span class="status-badge invalid">INVALID &mdash; FIX INPUT</span>';
+                    p22_plain.innerText = 'Not assessed — correct the Check 21 opening input first.';
+                } else if (headerInvalid) {
+                    reportBlocked = true;
+                    allChecksAcceptable = false;
+                    p22_val.innerText = "Invalid input";
+                    p22_lim.innerText = "0 < H_o < " + H_r.toFixed(2) + " m (room height); 0 < Z_h";
+                    p22_stat.innerHTML = '<span class="status-badge invalid">INVALID &mdash; FIX INPUT</span>';
+                    p22_plain.innerText = 'Opening Height must be positive and less than the room clear height, and Header/Lintel Section Modulus must be positive. Report export is blocked until this is corrected.';
+                    recommendations.push("Check 22 (Header/Lintel Bending) input is out of range: Opening Height must be between 0 and the room clear height (" + H_r.toFixed(2) + "m), and Header/Lintel Section Modulus must be positive. Correct the input before this report can be exported.");
+                } else {
+                    const tribHeight = H_r - openingHeight;
+                    const M_header = (q_air * tribHeight * Math.pow(openingWidth, 2)) / 8000;
+                    const M_header_rd = (240 * Z_h * 1000) / 1000000;
+                    const p22_pass = M_header <= M_header_rd;
+                    setParamRow('p22', M_header.toFixed(4) + " kNm", "<= " + M_header_rd.toFixed(3) + " kNm Yield", p22_pass);
+                    if (!p22_pass) { recommendations.push("Header/lintel bending moment (Check 22, optional) exceeds capacity over the " + openingWidth.toFixed(2) + "m opening. Upgrade the header section modulus (Z_h) or reduce the opening width."); allChecksAcceptable = false; }
+                }
+            } else {
+                p22_val.innerText = "Not assessed";
+                p22_lim.innerText = "Optional — Full mode not enabled";
+                p22_stat.innerHTML = '<span class="status-badge na">NOT ASSESSED</span>';
+                p22_plain.innerText = 'Not assessed — Full mode was not enabled for the door/window opening check, so the header/lintel beam over the opening has not been verified. Select "Full" to check it, or verify it separately in your header/lintel design.';
+            }
+        } else {
+            p21_val.innerText = "Not assessed";
+            p21_lim.innerText = "Optional — not enabled";
+            p21_stat.innerHTML = '<span class="status-badge na">NOT ASSESSED</span>';
+            p21_plain.innerText = 'Not assessed — this optional check was not enabled. If this room has a door or window, enable it to verify the flanking jamb post under the redistributed load.';
+            p22_val.innerText = "Not assessed";
+            p22_lim.innerText = "Optional — not enabled";
+            p22_stat.innerHTML = '<span class="status-badge na">NOT ASSESSED</span>';
+            p22_plain.innerText = 'Not assessed — this optional check was not enabled.';
+        }
+
         // Dynamic Updates to Banners & Captions
         document.getElementById('diag1DT').textContent = deltaT.toFixed(0);
         document.getElementById('diag2I2').textContent = (L_L + I2).toFixed(0);
@@ -1808,7 +1946,9 @@
         p17: { pass: 'Enough weight budget is reserved for future services (cabling, ducting, etc.).', fail: 'Too much weight has been allocated to services — reduce or redesign the allocation.' },
         p18: { pass: 'Truss span is short enough that no extra overhead support is needed.', fail: 'Truss span is long enough to need extra overhead support, which hasn’t been confirmed — add it.' },
         p19: { pass: 'Ceiling-track anchor bolts easily resist the push from air differential pressure.', fail: 'Ceiling-track anchor bolts are overloaded — space anchors closer together or use stronger bolts.' },
-        p20: { pass: 'Post has adequate structural capacity for the specified impact scenario. This is a secondary verification only — crash risk should still be controlled primarily by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures).', fail: 'Post does not have adequate structural capacity for the specified impact scenario — increase post section or reduce exposure. Note: structural capacity is a secondary safeguard only; any risk of vehicle/forklift collision should primarily be controlled by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures), not relied on structurally.' }
+        p20: { pass: 'Post has adequate structural capacity for the specified impact scenario. This is a secondary verification only — crash risk should still be controlled primarily by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures).', fail: 'Post does not have adequate structural capacity for the specified impact scenario — increase post section or reduce exposure. Note: structural capacity is a secondary safeguard only; any risk of vehicle/forklift collision should primarily be controlled by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures), not relied on structurally.' },
+        p21: { pass: 'The post next to the door/window opening easily carries the extra load redistributed onto it from the opening.', fail: 'The post next to the door/window opening is overloaded by the extra load redistributed onto it from the opening — upgrade that post\'s section or reduce the opening width.' },
+        p22: { pass: 'The header/lintel beam over the opening easily carries the wall panel load above it.', fail: 'The header/lintel beam over the opening is overloaded — upgrade its section modulus or reduce the opening width. Note: this checks header bending only, not its end connections or bearing onto the jambs — verify those separately.' }
     };
 
     let plainFailures = [];
