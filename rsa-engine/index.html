@@ -653,7 +653,7 @@
 
             <div id="execIntroLine" class="narrative-box">
                 This report checks whether the walls, ceiling and support posts in this room can safely
-                withstand wind/air pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes
+                withstand air differential pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes
                 and vibration &mdash; based on 19 separate structural and dynamic checks. The Results Matrix
                 on the following page gives the full technical detail behind this summary.
             </div>
@@ -1583,7 +1583,7 @@
         const execChecklistList = document.getElementById('execChecklistList');
         execBanner.style.display = 'block';
         const totalChecks = plainResults.length;
-        document.getElementById('execIntroLine').innerHTML = 'This report checks whether the walls, ceiling and support posts in this room can safely withstand wind/air pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes and vibration &mdash; based on ' + totalChecks + ' separate structural and dynamic checks. The Results Matrix on the following page gives the full technical detail behind this summary.';
+        document.getElementById('execIntroLine').innerHTML = 'This report checks whether the walls, ceiling and support posts in this room can safely withstand air differential pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes and vibration &mdash; based on ' + totalChecks + ' separate structural and dynamic checks. The Results Matrix on the following page gives the full technical detail behind this summary.';
         if (reportBlocked) {
             execBanner.innerText = 'REPORT EXPORT BLOCKED — INVALID INPUT';
             execBanner.style.background = '#fef08a';
@@ -1651,25 +1651,25 @@
     // engineers. Shown as a "What This Means" column and collected into the
     // Executive Summary for any failing check.
     const PLAIN_LANGUAGE = {
-        p1: { pass: 'Wall panel easily resists bending from wind/air pressure.', fail: 'Wall panel may bend too much under wind/air pressure — increase facing or core thickness.' },
+        p1: { pass: 'Wall panel easily resists bending from air differential pressure.', fail: 'Wall panel may bend too much under air differential pressure — increase facing or core thickness.' },
         p2: { pass: 'Metal facing sheet stress stays safely below its yield limit.', fail: 'Metal facing sheet is overstressed under bending — use stronger or thicker facing.' },
-        p3: { pass: 'Core material comfortably resists shear forces from wind/air pressure.', fail: 'Core material may shear/tear under wind/air pressure — use a thicker or stronger core.' },
+        p3: { pass: 'Core material comfortably resists shear forces from air differential pressure.', fail: 'Core material may shear/tear under air differential pressure — use a thicker or stronger core.' },
         p4: { pass: 'No risk of the facing sheet wrinkling or rippling under pressure.', fail: 'Facing sheet risks wrinkling/rippling — the core isn’t stiff enough to support it; use a stiffer core.' },
         p5: { pass: 'Panel doesn’t bow excessively from the temperature difference across it.', fail: 'Panel may bow too much from the temperature difference — reduce the difference or increase panel thickness.' },
-        p6: { pass: 'Panel stays rigid enough under wind/air pressure, without excess sag.', fail: 'Panel deflects too much under wind/air pressure — increase panel rigidity (thicker core/facing).' },
+        p6: { pass: 'Panel stays rigid enough under air differential pressure, without excess sag.', fail: 'Panel deflects too much under air differential pressure — increase panel rigidity (thicker core/facing).' },
         p7: { pass: 'Combined bowing and sag together stay within serviceable limits.', fail: 'Combined bowing and sag exceed the serviceability limit — address the thermal and pressure deflection items above.' },
         p8: { pass: 'Ceiling has adequate load capacity for occasional maintenance foot traffic — this is a structural rating only, not a safe-access certification; walking on the ceiling is not advisable without specific fall arrest and edge protection arrangements in place.', fail: 'Ceiling does not have adequate load capacity for maintenance foot traffic — increase the declared load rating. Even once this check passes, walking on the ceiling remains not advisable without specific fall arrest and edge protection arrangements in place.' },
         p9: { pass: 'Total ceiling weight (panels, services, people) is within the allowable limit.', fail: 'Total ceiling weight exceeds the allowable limit — reduce service loads or upgrade truss capacity.' },
         p10: { pass: 'Ceiling won’t feel bouncy or vibrate noticeably underfoot.', fail: 'Ceiling may feel bouncy or vibrate — reduce truss spacing or stiffen the ceiling.' },
         p11: { pass: 'Each wall post comfortably carries its share of the ceiling weight.', fail: 'Wall posts are overloaded from above — reduce post or truss spacing.' },
         p12: { pass: 'Wall posts won’t buckle under their load.', fail: 'Wall posts risk buckling — use a stiffer post profile or shorten the span.' },
-        p13: { pass: 'Wall posts easily resist bending from wind/air pressure.', fail: 'Wall posts may bend too much under wind/air pressure — upgrade the post section.' },
+        p13: { pass: 'Wall posts easily resist bending from air differential pressure.', fail: 'Wall posts may bend too much under air differential pressure — upgrade the post section.' },
         p14: { pass: 'Combined stress on wall posts (weight + bending) stays well within safe limits.', fail: 'Combined stress on wall posts is too high — upgrade the post profile.' },
-        p15: { pass: 'Floor anchor bolts easily resist the push from wind/air pressure.', fail: 'Floor anchor bolts are overloaded — space anchors closer together or use stronger bolts.' },
+        p15: { pass: 'Floor anchor bolts easily resist the push from air differential pressure.', fail: 'Floor anchor bolts are overloaded — space anchors closer together or use stronger bolts.' },
         p16: { pass: 'Door header safely carries the ceiling weight above the opening.', fail: 'Door header is overloaded — install a reinforced header.' },
         p17: { pass: 'Enough weight budget is reserved for future services (cabling, ducting, etc.).', fail: 'Too much weight has been allocated to services — reduce or redesign the allocation.' },
         p18: { pass: 'Truss span is short enough that no extra overhead support is needed.', fail: 'Truss span is long enough to need extra overhead support, which hasn’t been confirmed — add it.' },
-        p19: { pass: 'Ceiling-track anchor bolts easily resist the push from wind/air pressure.', fail: 'Ceiling-track anchor bolts are overloaded — space anchors closer together or use stronger bolts.' },
+        p19: { pass: 'Ceiling-track anchor bolts easily resist the push from air differential pressure.', fail: 'Ceiling-track anchor bolts are overloaded — space anchors closer together or use stronger bolts.' },
         p20: { pass: 'Post has adequate structural capacity for the specified impact scenario. This is a secondary verification only — crash risk should still be controlled primarily by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures).', fail: 'Post does not have adequate structural capacity for the specified impact scenario — increase post section or reduce exposure. Note: structural capacity is a secondary safeguard only; any risk of vehicle/forklift collision should primarily be controlled by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures), not relied on structurally.' }
     };
 
@@ -1802,7 +1802,7 @@
             children.push(new Paragraph({ text: 'Executive Summary', heading: HeadingLevel.HEADING_1 }));
             children.push(new Paragraph({ children: [new TextRun({ text: execVerdictText, bold: true, color: execPass ? '15803D' : '991B1B' })] }));
             children.push(new Paragraph({ text: '' }));
-            children.push(new Paragraph({ text: 'This report checks whether the walls, ceiling and support posts in this room can safely withstand wind/air pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes and vibration — based on ' + plainResults.length + ' separate structural and dynamic checks. The Results Matrix further in this document gives the full technical detail behind this summary.' }));
+            children.push(new Paragraph({ text: 'This report checks whether the walls, ceiling and support posts in this room can safely withstand air differential pressure, occasional maintenance foot traffic on the ceiling (capacity only, not a safe-access certification), temperature changes and vibration — based on ' + plainResults.length + ' separate structural and dynamic checks. The Results Matrix further in this document gives the full technical detail behind this summary.' }));
             children.push(new Paragraph({ text: '' }));
             if (execPass) {
                 children.push(new Paragraph({ text: 'All ' + plainResults.length + ' checks passed with an adequate safety margin — this design is safe to proceed as specified.' }));
