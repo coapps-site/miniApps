@@ -587,6 +587,14 @@
                     </select>
                 </div>
                 <div class="input-group">
+                    <label>Truss Size</label>
+                    <select id="trussSize">
+                        <option value="160C">160C</option>
+                        <option value="280C" selected>280C</option>
+                        <option value="360C">360C</option>
+                    </select>
+                </div>
+                <div class="input-group">
                     <label>Top Suspended Support Provided?</label>
                     <select id="topSuspendedSupport">
                         <option value="no">No</option>
@@ -677,7 +685,7 @@
                 </table>
                 <button type="button" class="ghost-btn" id="addHangerBtn">+ Add Hanger Position</button>
             </div>
-            <p class="hint">Trusses span the shorter side of the footprint's bounding box and repeat at S<sub>truss</sub> centres along the longer side, with a minimum of 2 trusses regardless of spacing. This is a simplification for a non-rectangular plan &mdash; verify it matches your actual intended truss layout, especially for strongly asymmetric polygons (e.g. a long thin bay), and set Truss Span Direction explicitly if the bounding box is square or the automatic choice doesn't match. Truss spans of 12.0m or more require top suspended support (Check 18); below 12.0m no top suspended support is required. Base Anchor Spacing s<sub>a</sub> is the centre-to-centre spacing of anchors along the base track on a straight run &mdash; typically 4&ndash;5m, independent of Post Spacing S<sub>post</sub> &mdash; and sets the tributary width for Check 15's per-anchor shear demand. Top Anchor Spacing s<sub>at</sub> is the equivalent spacing for the top track (typically ~1.2m) and sets the tributary width for Check 19; both checks share the same Fastener Shear Capacity V<sub>rd</sub>. For a Cantilever support condition the top is free (no reaction), so Check 19 demand is zero by definition. Post Cross-Section Area A<sub>x</sub> is the actual metal area of the extruded aluminum box profile (from the mill certificate/section table) &mdash; it cannot be derived from I<sub>x</sub> or Z<sub>x</sub>, which describe bending stiffness and capacity, not area &mdash; and is used for the axial stress term in Check 14's interaction ratio. <strong>Vehicle/Forklift Impact Loading (Check 20) is optional and off by default</strong> &mdash; enable it only to get a secondary structural verification of the post under a specified lateral impact force and height. This check is not a substitute for preventing the impact in the first place: any risk of vehicle/forklift collision with wall panels or posts should primarily be controlled by external and/or operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures) regardless of this check's result. <strong>Door/Window Opening (Checks 21&ndash;22) is optional and off by default</strong> &mdash; Minimal mode checks the flanking jamb post's bending capacity under the extra tributary width the opening redistributes onto it (per the selected method); Full mode adds a header/lintel bending check for the member spanning the opening, assumed simply supported between jambs, carrying the wall panel strip above the opening up to the top track, using the same 240 MPa assumed yield as the post checks. Neither mode checks the header's end connections, bearing, or the jamb's own axial/combined capacity under the added opening load &mdash; verify those separately in your header/lintel design. <strong>Suspended Hanger Reaction (Check 23) is optional</strong> and appears when Top Suspended Support Provided is set to Yes. It estimates each hanger's tensile reaction from its tributary length along the truss (the span between its neighbouring hangers/supports, treated as independent simple sub-spans with a conservative 1.25&times; allowance for continuous-beam effects this simplified approach doesn't otherwise capture), and compares the governing (highest) reaction against the Hanger Rated Capacity you declare for your actual hardware. For reference only &mdash; a 10mm 7&times;19 stainless steel wire rope hanger typically has a working load limit on the order of ~13&ndash;15 kN (based on a ~65&ndash;75 kN breaking strength with a standard 5:1 safety factor); always use your hardware's actual certified rated capacity, not this figure. <strong>The hanger positions entered here are a design recommendation only &mdash; any on-site relocation of these hangers must be communicated back to the designer for review and revision of this report</strong>, since each hanger's calculated load depends on its actual spacing from its neighbours, and (when Top Suspended Support is provided) the share of overhead ceiling load credited away from the posts in Checks 9, 11, 12 and 14 depends on that same layout &mdash; relocating hangers can change those results too, not just Check 23's.</strong></p>
+            <p class="hint">Trusses span the shorter side of the footprint's bounding box and repeat at S<sub>truss</sub> centres along the longer side, with a minimum of 2 trusses regardless of spacing. This is a simplification for a non-rectangular plan &mdash; verify it matches your actual intended truss layout, especially for strongly asymmetric polygons (e.g. a long thin bay), and set Truss Span Direction explicitly if the bounding box is square or the automatic choice doesn't match. Truss spans of 12.0m or more require top suspended support (Check 18); below 12.0m no top suspended support is required. Base Anchor Spacing s<sub>a</sub> is the centre-to-centre spacing of anchors along the base track on a straight run &mdash; typically 4&ndash;5m, independent of Post Spacing S<sub>post</sub> &mdash; and sets the tributary width for Check 15's per-anchor shear demand. Top Anchor Spacing s<sub>at</sub> is the equivalent spacing for the top track (typically ~1.2m) and sets the tributary width for Check 19; both checks share the same Fastener Shear Capacity V<sub>rd</sub>. For a Cantilever support condition the top is free (no reaction), so Check 19 demand is zero by definition. Post Cross-Section Area A<sub>x</sub> is the actual metal area of the extruded aluminum box profile (from the mill certificate/section table) &mdash; it cannot be derived from I<sub>x</sub> or Z<sub>x</sub>, which describe bending stiffness and capacity, not area &mdash; and is used for the axial stress term in Check 14's interaction ratio. <strong>Vehicle/Forklift Impact Loading (Check 20) is optional and off by default</strong> &mdash; enable it only to get a secondary structural verification of the post under a specified lateral impact force and height. This check is not a substitute for preventing the impact in the first place: any risk of vehicle/forklift collision with wall panels or posts should primarily be controlled by external and/or operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures) regardless of this check's result. <strong>Door/Window Opening (Checks 21&ndash;22) is optional and off by default</strong> &mdash; Minimal mode checks the flanking jamb post's bending capacity under the extra tributary width the opening redistributes onto it (per the selected method); Full mode adds a header/lintel bending check for the member spanning the opening, assumed simply supported between jambs, carrying the wall panel strip above the opening up to the top track, using the same 240 MPa assumed yield as the post checks. Neither mode checks the header's end connections, bearing, or the jamb's own axial/combined capacity under the added opening load &mdash; verify those separately in your header/lintel design. <strong>Suspended Hanger Reaction (Check 23) is optional</strong> and appears when Top Suspended Support Provided is set to Yes. It estimates each hanger's tensile reaction from its tributary length along the truss (the span between its neighbouring hangers/supports, treated as independent simple sub-spans with a conservative 1.25&times; allowance for continuous-beam effects this simplified approach doesn't otherwise capture), and compares the governing (highest) reaction against the Hanger Rated Capacity you declare for your actual hardware. For reference only &mdash; a 10mm 7&times;19 stainless steel wire rope hanger typically has a working load limit on the order of ~13&ndash;15 kN (based on a ~65&ndash;75 kN breaking strength with a standard 5:1 safety factor); always use your hardware's actual certified rated capacity, not this figure. <strong>The hanger positions entered here are a design recommendation only &mdash; any on-site relocation of these hangers must be communicated back to the designer for review and revision of this report</strong>, since each hanger's calculated load depends on its actual spacing from its neighbours, and (when Top Suspended Support is provided) the share of overhead ceiling load credited away from the posts in Checks 9, 11, 12 and 14 depends on that same layout &mdash; relocating hangers can change those results too, not just Check 23's.</strong> <strong>Truss Static Deflection / Sag (Check 24) is mandatory</strong> and checks the selected catalog truss size (160C / 280C / 360C) for sag under its full tributary overhead load plus its own self-weight, using the standard simply-supported beam formula &delta; = 5wL<sup>4</sup>/(384EI) applied per independent sub-span between the truss's end supports and any suspended hangers, against a L/240 limit on the governing (worst) sub-span. If the selected size fails, the report suggests the next larger catalog size; if a size passes with large margin (less than half the limit used), it suggests the next smaller size may be more economical, subject to separately confirming that size's bending capacity. <strong>Note: the I, Z, self-weight and E values used for 160C/280C/360C in this tool are estimates, not certified mill data &mdash; always verify against your actual mill certificate/section table before relying on this check for a real design.</strong></p>
         </div>
 
         <!-- SECTION 7: LOADS & SERVICE ALLOCATIONS -->
@@ -831,6 +839,7 @@
                     <tr><td>21</td><td>Opening Jamb Post Bending (Optional)</td><td id="p21_val">-</td><td id="p21_lim">-</td><td id="p21_stat">-</td><td id="p21_plain">-</td></tr>
                     <tr><td>22</td><td>Header/Lintel Bending (Optional)</td><td id="p22_val">-</td><td id="p22_lim">-</td><td id="p22_stat">-</td><td id="p22_plain">-</td></tr>
                     <tr><td>23</td><td>Suspended Hanger Reaction (Optional)</td><td id="p23_val">-</td><td id="p23_lim">-</td><td id="p23_stat">-</td><td id="p23_plain">-</td></tr>
+                    <tr><td>24</td><td>Truss Static Deflection (Sag)</td><td id="p24_val">-</td><td id="p24_lim">-</td><td id="p24_stat">-</td><td id="p24_plain">-</td></tr>
                 </tbody>
             </table>
         </div>
@@ -1002,6 +1011,7 @@
                     <tr><td>21</td><td>Opening Jamb Post Bending (Optional)</td><td class="formula-code">M<sub>jamb</sub> = q<sub>air</sub> · W<sub>trib</sub> · L&sup2; · C<sub>m</sub></td><td>&lt;= M<sub>post,rd</sub>; off by default &mdash; see hint</td></tr>
                     <tr><td>22</td><td>Header/Lintel Bending (Optional, Full mode)</td><td class="formula-code">M<sub>header</sub> = q<sub>air</sub> · (H<sub>r</sub>&minus;H<sub>o</sub>) · W<sub>o</sub>&sup2; / 8</td><td>&lt;= M<sub>header,rd</sub>; off by default &mdash; see hint</td></tr>
                     <tr><td>23</td><td>Suspended Hanger Reaction (Optional)</td><td class="formula-code">R<sub>hanger</sub> = w · L<sub>trib</sub> · 1.25 (w = q<sub>tot</sub> · S<sub>truss</sub>)</td><td>&lt;= Hanger Rated Capacity (declared); off by default &mdash; see hint</td></tr>
+                    <tr><td>24</td><td>Truss Static Deflection (Sag)</td><td class="formula-code">&delta; = 5wL<sup>4</sup>/(384EI) per governing segment (w = q<sub>tot</sub>&middot;S<sub>truss</sub> + self-weight)</td><td>&lt;= L/240 (governing segment)</td></tr>
                 </tbody>
             </table>
         </div>
@@ -1029,7 +1039,7 @@
         facingModulus: "210", facingYield: "280", coreCompModulus: "4.0",
         coreShearModulus: "2.5", coreShearStrength: "0.08",
         tempIn: "20", tempOut: "35", coeffAlpha: "0.000012", targetFreq: "8.0",
-        postSpacing: "2.40", trussSpacing: "3.00", trussDirection: "auto", topSuspendedSupport: "no", hangerCapacity: "14", postInertia: "125",
+        postSpacing: "2.40", trussSpacing: "3.00", trussDirection: "auto", trussSize: "280C", topSuspendedSupport: "no", hangerCapacity: "14", postInertia: "125",
         postModulus: "22", postArea: "8.5", fastenerShear: "2.2", anchorSpacing: "4.50", topAnchorSpacing: "1.20",
         considerImpact: "no", impactForce: "25", impactHeight: "0.75", considerOpening: "no", openingWidth: "1.00", openingTribMethod: "halfhalf", openingTribWidth: "1.80", openingHeight: "2.10", headerModulus: "15",
         diffPressure: "50", walkoverLoad: "100.0", otherServices: "10.0",
@@ -1133,6 +1143,7 @@
             { id: 'postSpacing', label: 'Post Spacing Spost', unit: 'm' },
             { id: 'trussSpacing', label: 'Truss Spacing Struss', unit: 'm' },
             { id: 'trussDirection', label: 'Truss Span Direction' },
+            { id: 'trussSize', label: 'Truss Size' },
             { id: 'topSuspendedSupport', label: 'Top Suspended Support Provided?' },
             { id: 'postInertia', label: 'Post Moment of Inertia Ix', unit: 'cm⁴' },
             { id: 'postModulus', label: 'Post Section Modulus Zx', unit: 'cm³' },
@@ -1339,6 +1350,16 @@
     // reactionFrac is the base/fixed-end reaction fraction (used by Check 15, base anchors).
     // topReactionFrac is the top-end reaction fraction (Check 19, top anchors) — equal to
     // reactionFrac for the symmetric conditions, but zero for Cantilever since the top is free.
+    // Standard catalog truss sizes. Values marked (est.) by the user as estimates, not
+    // certified mill data -- always verify against your actual mill certificate/section
+    // table before relying on these for a real design. Used by Check 24 (truss deflection).
+    const TRUSS_SIZES = {
+        '160C': { depth: 160, I: 174, Z: 21.6, selfWeight: 5.3, E: 210 },
+        '280C': { depth: 280, I: 657, Z: 46.6, selfWeight: 6.4, E: 210 },
+        '360C': { depth: 360, I: 1155, Z: 63.6, selfWeight: 7.0, E: 210 }
+    };
+    const TRUSS_SIZE_ORDER = ['160C', '280C', '360C'];
+
     const SUPPORT_CONDITIONS = {
         simple:     { momentCoef: 1 / 8,  deflCoef: 5 / 384, thermalCoef: 1 / 8,  reactionFrac: 0.5, topReactionFrac: 0.5, bucklingK: 1.0, useBraceSpacing: false },
         continuous: { momentCoef: 1 / 10, deflCoef: 1 / 145, thermalCoef: 1 / 10, reactionFrac: 0.6, topReactionFrac: 0.6, bucklingK: 1.0, useBraceSpacing: false },
@@ -2063,6 +2084,55 @@
             p23_plain.innerText = 'Not assessed — Top Suspended Support Provided is set to No, so no hanger reaction has been verified.';
         }
 
+
+        // Check 24 (Mandatory): Truss Static Deflection (Sag).
+        // Standard simply-supported UDL beam deflection (5wL^4/384EI) per independent simple
+        // sub-span between the truss's end supports and any suspended hangers (same segment
+        // geometry as the hanger-diversion relief above), reporting the governing (longest/
+        // worst) segment. Includes the truss's own self-weight per unit length in addition to
+        // q_tot's tributary ceiling load, since the truss must carry itself too. Limit is
+        // segment span / 240, matching the panel deflection checks (5, 6, 7) for consistency.
+        // Recommends the next catalog size up on failure, or down when comfortably oversized
+        // (<50% of the limit used) -- informational suggestions only, never auto-applied.
+        const trussSizeKey = document.getElementById('trussSize').value;
+        const trussSizeData = TRUSS_SIZES[trussSizeKey];
+        const trussSegments = [];
+        {
+            const hPositions = hangerPositions.filter(p => Number.isFinite(p) && p > 0 && p < trussSpanDim);
+            const hDistinct = new Set(hPositions.map(p => p.toFixed(4))).size;
+            const hangerValid = topSupportProvided && hPositions.length === hangerPositions.length && hPositions.length > 0 && hDistinct === hPositions.length;
+            if (hangerValid) {
+                const hSorted = hPositions.slice().sort((a, b) => a - b);
+                const boundaries = [0, ...hSorted, trussSpanDim];
+                for (let i = 1; i < boundaries.length; i++) trussSegments.push(boundaries[i] - boundaries[i - 1]);
+            } else {
+                trussSegments.push(trussSpanDim);
+            }
+        }
+        const w_truss_N_per_mm = ((q_tot * S_truss) + trussSizeData.selfWeight) * 9.81 / 1000;
+        const E_truss_MPa = trussSizeData.E * 1000;
+        const I_truss_mm4 = trussSizeData.I * 10000;
+        let delta_truss_governing = 0, delta_truss_segLength = trussSegments[0];
+        trussSegments.forEach(seg => {
+            const L_mm = seg * 1000;
+            const delta = (5 * w_truss_N_per_mm * Math.pow(L_mm, 4)) / (384 * E_truss_MPa * I_truss_mm4);
+            if (delta > delta_truss_governing) { delta_truss_governing = delta; delta_truss_segLength = seg; }
+        });
+        const delta_truss_limit = (delta_truss_segLength * 1000) / 240;
+        const p24_pass = delta_truss_governing <= delta_truss_limit;
+        setParamRow('p24', delta_truss_governing.toFixed(1) + " mm (" + delta_truss_segLength.toFixed(2) + "m segment)", "<= " + delta_truss_limit.toFixed(1) + " mm (L/240)", p24_pass);
+        const trussSizeIdx = TRUSS_SIZE_ORDER.indexOf(trussSizeKey);
+        if (!p24_pass) {
+            if (trussSizeIdx < TRUSS_SIZE_ORDER.length - 1) {
+                recommendations.push("Truss " + trussSizeKey + " sags more than L/240 over its governing " + delta_truss_segLength.toFixed(2) + "m segment. Consider the next catalog size up: " + TRUSS_SIZE_ORDER[trussSizeIdx + 1] + ".");
+            } else {
+                recommendations.push("Truss " + trussSizeKey + " (largest catalog size) still sags more than L/240 over its governing " + delta_truss_segLength.toFixed(2) + "m segment. Reduce the span (e.g. add/reposition a suspended hanger) or consult the designer for a non-catalog section.");
+            }
+            allChecksAcceptable = false;
+        } else if (delta_truss_governing <= delta_truss_limit * 0.5 && trussSizeIdx > 0) {
+            recommendations.push("Truss " + trussSizeKey + " is using less than half its deflection allowance (" + delta_truss_governing.toFixed(1) + " of " + delta_truss_limit.toFixed(1) + " mm) — the next catalog size down (" + TRUSS_SIZE_ORDER[trussSizeIdx - 1] + ") may be a more economical choice for this span, subject to confirming its bending capacity too.");
+        }
+
         // Dynamic Updates to Banners & Captions
         document.getElementById('diag1DT').textContent = deltaT.toFixed(0);
         document.getElementById('diag2I2').textContent = (L_L + I2).toFixed(0);
@@ -2205,7 +2275,8 @@
         p20: { pass: 'Post has adequate structural capacity for the specified impact scenario. This is a secondary verification only — crash risk should still be controlled primarily by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures).', fail: 'Post does not have adequate structural capacity for the specified impact scenario — reduce or eliminate exposure. Note: structural capacity is a secondary safeguard only; any risk of vehicle/forklift collision should primarily be controlled by external/operational means such as but not limited to bollards, guardrails, traffic management, exclusion zones, operator procedures etc., not relied on structurally.' },
         p21: { pass: 'The post next to the door/window opening easily carries the extra load redistributed onto it from the opening.', fail: 'The post next to the door/window opening is overloaded by the extra load redistributed onto it from the opening — upgrade that post\'s section or reduce the opening width.' },
         p22: { pass: 'The header/lintel beam over the opening easily carries the wall panel load above it.', fail: 'The header/lintel beam over the opening is overloaded — upgrade its section modulus or reduce the opening width. Note: this checks header bending only, not its end connections or bearing onto the jambs — verify those separately.' },
-        p23: { pass: 'Each suspended hanger easily carries its share of the ceiling load within its declared rated capacity. Hanger positions are a design recommendation only — any on-site relocation must be communicated back to the designer for review and revision of this report.', fail: 'At least one suspended hanger is overloaded relative to its declared rated capacity. Note: hanger positions are a design recommendation only — any on-site relocation must be communicated back to the designer for review and revision of this report.' }
+        p23: { pass: 'Each suspended hanger easily carries its share of the ceiling load within its declared rated capacity. Hanger positions are a design recommendation only — any on-site relocation must be communicated back to the designer for review and revision of this report.', fail: 'At least one suspended hanger is overloaded relative to its declared rated capacity. Note: hanger positions are a design recommendation only — any on-site relocation must be communicated back to the designer for review and revision of this report.' },
+        p24: { pass: 'The truss static deflection (sag) under its full tributary load, including self-weight, stays within the L/240 limit for its governing span.', fail: 'The truss is predicted to sag more than the L/240 limit under its full tributary load. Consider a larger catalog truss size or reducing the governing span (e.g. adding/repositioning a suspended hanger).' }
     };
 
     let plainFailures = [];
