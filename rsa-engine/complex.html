@@ -1865,9 +1865,15 @@
         if (!p16_pass) { recommendations.push("Door opening lintel moment exceeds allowable threshold. Install reinforced aluminum lintel header."); allChecksAcceptable = false; }
 
         const I2_limit = 25.0; 
-        const p17_pass = I2 <= I2_limit;
-        setParamRow('p17', I2.toFixed(1) + " kg/m²", "<= " + I2_limit.toFixed(1) + " kg/m² Specified", p17_pass);
-        if (!p17_pass) { recommendations.push("Input I2 service allocation exceeds upper maximum threshold of 25.0 kg/m²."); allChecksAcceptable = false; }
+        const I2_for_posts = I2 * (1 - divertedFraction);
+        const p17_pass = I2_for_posts <= I2_limit;
+        setParamRow('p17', I2_for_posts.toFixed(1) + " kg/m²", "<= " + I2_limit.toFixed(1) + " kg/m² Specified", p17_pass);
+        if (!p17_pass) {
+            let rec17 = "Services load allocation exceeds upper maximum threshold of 25.0 kg/m².";
+            if (!topSupportProvided) rec17 += " Consider enabling Top Suspended Support (Check 23) — diverting load through a suspended hanger reduces the share of this allocation reaching the posts, same as Checks 9/11/12/14.";
+            recommendations.push(rec17);
+            allChecksAcceptable = false;
+        }
 
         const supportRequired = trussSpanDim >= 12.0;
         const p18_pass = !supportRequired || topSupportProvided;
