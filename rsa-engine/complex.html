@@ -677,7 +677,7 @@
                 </table>
                 <button type="button" class="ghost-btn" id="addHangerBtn">+ Add Hanger Position</button>
             </div>
-            <p class="hint">Trusses span the shorter side of the footprint's bounding box and repeat at S<sub>truss</sub> centres along the longer side, with a minimum of 2 trusses regardless of spacing. This is a simplification for a non-rectangular plan &mdash; verify it matches your actual intended truss layout, especially for strongly asymmetric polygons (e.g. a long thin bay), and set Truss Span Direction explicitly if the bounding box is square or the automatic choice doesn't match. Truss spans of 12.0m or more require top suspended support (Check 18); below 12.0m no top suspended support is required. Base Anchor Spacing s<sub>a</sub> is the centre-to-centre spacing of anchors along the base track on a straight run &mdash; typically 4&ndash;5m, independent of Post Spacing S<sub>post</sub> &mdash; and sets the tributary width for Check 15's per-anchor shear demand. Top Anchor Spacing s<sub>at</sub> is the equivalent spacing for the top track (typically ~1.2m) and sets the tributary width for Check 19; both checks share the same Fastener Shear Capacity V<sub>rd</sub>. For a Cantilever support condition the top is free (no reaction), so Check 19 demand is zero by definition. Post Cross-Section Area A<sub>x</sub> is the actual metal area of the extruded aluminum box profile (from the mill certificate/section table) &mdash; it cannot be derived from I<sub>x</sub> or Z<sub>x</sub>, which describe bending stiffness and capacity, not area &mdash; and is used for the axial stress term in Check 14's interaction ratio. <strong>Vehicle/Forklift Impact Loading (Check 20) is optional and off by default</strong> &mdash; enable it only to get a secondary structural verification of the post under a specified lateral impact force and height. This check is not a substitute for preventing the impact in the first place: any risk of vehicle/forklift collision with wall panels or posts should primarily be controlled by external and/or operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures) regardless of this check's result. <strong>Door/Window Opening (Checks 21&ndash;22) is optional and off by default</strong> &mdash; Minimal mode checks the flanking jamb post's bending capacity under the extra tributary width the opening redistributes onto it (per the selected method); Full mode adds a header/lintel bending check for the member spanning the opening, assumed simply supported between jambs, carrying the wall panel strip above the opening up to the top track, using the same 240 MPa assumed yield as the post checks. Neither mode checks the header's end connections, bearing, or the jamb's own axial/combined capacity under the added opening load &mdash; verify those separately in your header/lintel design. <strong>Suspended Hanger Reaction (Check 23) is optional</strong> and appears when Top Suspended Support Provided is set to Yes. It estimates each hanger's tensile reaction from its tributary length along the truss (the span between its neighbouring hangers/supports, treated as independent simple sub-spans with a conservative 1.25&times; allowance for continuous-beam effects this simplified approach doesn't otherwise capture), and compares the governing (highest) reaction against the Hanger Rated Capacity you declare for your actual hardware. For reference only &mdash; a 10mm 7&times;19 stainless steel wire rope hanger typically has a working load limit on the order of ~13&ndash;15 kN (based on a ~65&ndash;75 kN breaking strength with a standard 5:1 safety factor); always use your hardware's actual certified rated capacity, not this figure. <strong>The hanger positions entered here are a design recommendation only &mdash; any on-site relocation of these hangers must be communicated back to the designer for review and revision of this report</strong>, since each hanger's calculated load depends on its actual spacing from its neighbours.</strong></p>
+            <p class="hint">Trusses span the shorter side of the footprint's bounding box and repeat at S<sub>truss</sub> centres along the longer side, with a minimum of 2 trusses regardless of spacing. This is a simplification for a non-rectangular plan &mdash; verify it matches your actual intended truss layout, especially for strongly asymmetric polygons (e.g. a long thin bay), and set Truss Span Direction explicitly if the bounding box is square or the automatic choice doesn't match. Truss spans of 12.0m or more require top suspended support (Check 18); below 12.0m no top suspended support is required. Base Anchor Spacing s<sub>a</sub> is the centre-to-centre spacing of anchors along the base track on a straight run &mdash; typically 4&ndash;5m, independent of Post Spacing S<sub>post</sub> &mdash; and sets the tributary width for Check 15's per-anchor shear demand. Top Anchor Spacing s<sub>at</sub> is the equivalent spacing for the top track (typically ~1.2m) and sets the tributary width for Check 19; both checks share the same Fastener Shear Capacity V<sub>rd</sub>. For a Cantilever support condition the top is free (no reaction), so Check 19 demand is zero by definition. Post Cross-Section Area A<sub>x</sub> is the actual metal area of the extruded aluminum box profile (from the mill certificate/section table) &mdash; it cannot be derived from I<sub>x</sub> or Z<sub>x</sub>, which describe bending stiffness and capacity, not area &mdash; and is used for the axial stress term in Check 14's interaction ratio. <strong>Vehicle/Forklift Impact Loading (Check 20) is optional and off by default</strong> &mdash; enable it only to get a secondary structural verification of the post under a specified lateral impact force and height. This check is not a substitute for preventing the impact in the first place: any risk of vehicle/forklift collision with wall panels or posts should primarily be controlled by external and/or operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures) regardless of this check's result. <strong>Door/Window Opening (Checks 21&ndash;22) is optional and off by default</strong> &mdash; Minimal mode checks the flanking jamb post's bending capacity under the extra tributary width the opening redistributes onto it (per the selected method); Full mode adds a header/lintel bending check for the member spanning the opening, assumed simply supported between jambs, carrying the wall panel strip above the opening up to the top track, using the same 240 MPa assumed yield as the post checks. Neither mode checks the header's end connections, bearing, or the jamb's own axial/combined capacity under the added opening load &mdash; verify those separately in your header/lintel design. <strong>Suspended Hanger Reaction (Check 23) is optional</strong> and appears when Top Suspended Support Provided is set to Yes. It estimates each hanger's tensile reaction from its tributary length along the truss (the span between its neighbouring hangers/supports, treated as independent simple sub-spans with a conservative 1.25&times; allowance for continuous-beam effects this simplified approach doesn't otherwise capture), and compares the governing (highest) reaction against the Hanger Rated Capacity you declare for your actual hardware. For reference only &mdash; a 10mm 7&times;19 stainless steel wire rope hanger typically has a working load limit on the order of ~13&ndash;15 kN (based on a ~65&ndash;75 kN breaking strength with a standard 5:1 safety factor); always use your hardware's actual certified rated capacity, not this figure. <strong>The hanger positions entered here are a design recommendation only &mdash; any on-site relocation of these hangers must be communicated back to the designer for review and revision of this report</strong>, since each hanger's calculated load depends on its actual spacing from its neighbours, and (when Top Suspended Support is provided) the share of overhead ceiling load credited away from the posts in Checks 9, 11, 12 and 14 depends on that same layout &mdash; relocating hangers can change those results too, not just Check 23's.</strong></p>
         </div>
 
         <!-- SECTION 7: LOADS & SERVICE ALLOCATIONS -->
@@ -1672,12 +1672,63 @@
         setParamRow('p8', L_L.toFixed(1) + " kg/m²", ">= " + L_L_limit.toFixed(1) + " kg/m² Specified", p8_pass);
         if (!p8_pass) { recommendations.push("Walkover live load capacity is below standard 100 kg/m² requirement. Note: this is a load capacity check only; walking on the ceiling is not advisable without specific fall arrest and edge protection arrangements regardless of this result."); allChecksAcceptable = false; }
 
+        // Truss span direction: trusses span the shorter bounding-box side and repeat along
+        // the longer side. This is a simplification for a non-rectangular polygon footprint \u2014
+        // a square bounding box is ambiguous under "auto", as is any strongly irregular plan
+        // (e.g. a long thin bay) where the bounding box doesn't reflect the real truss layout.
+        // Moved ahead of Check 9 (previously computed just before Check 18) so trussSpanDim is
+        // available for the suspended-hanger load-diversion calc below, which several of the
+        // checks between here and Check 18 now depend on.
+        const trussDirection = document.getElementById('trussDirection').value;
+        const topSupportProvided = document.getElementById('topSuspendedSupport').value === 'yes';
+        const isSquareBBox = Math.abs(L_r - W_r) < 0.005;
+        let trussSpanDim, trussRepeatDim, trussDirectionAmbiguous = false;
+        if (trussDirection === 'length') { trussSpanDim = L_r; trussRepeatDim = W_r; }
+        else if (trussDirection === 'width') { trussSpanDim = W_r; trussRepeatDim = L_r; }
+        else {
+            if (isSquareBBox) { trussSpanDim = L_r; trussRepeatDim = W_r; trussDirectionAmbiguous = true; }
+            else if (W_r < L_r) { trussSpanDim = W_r; trussRepeatDim = L_r; }
+            else { trussSpanDim = L_r; trussRepeatDim = W_r; }
+        }
+        const trussBays = Math.max(2, Math.round(trussRepeatDim / Math.max(0.1, S_truss)));
+
+        // Suspended hanger load diversion: when Top Suspended Support is provided (and its
+        // declared hanger positions are valid), the fraction of the truss's tributary load
+        // that the hanger(s) carry never reaches the posts via the edge beam at all. This
+        // credits that relief to the post/overhead-load checks below (9, 11, feeding 12, 14)
+        // -- but NOT to Check 10 (ceiling frequency: total mass on the truss is unchanged,
+        // only where the reaction lands changes) or the lateral air-pressure checks (13, 15,
+        // 19), which are a different load case entirely. Uses the un-bumped tributary length
+        // (no Check 23's conservative 1.25x, which is specifically for not under-predicting a
+        // single hanger's own demand) so this never over-credits relief to the posts.
+        let divertedFraction = 0;
+        if (topSupportProvided) {
+            const hPositions = hangerPositions.filter(p => Number.isFinite(p) && p > 0 && p < trussSpanDim);
+            const hDistinct = new Set(hPositions.map(p => p.toFixed(4))).size;
+            if (hPositions.length === hangerPositions.length && hPositions.length > 0 && hDistinct === hPositions.length) {
+                const hSorted = hPositions.slice().sort((a, b) => a - b);
+                let divertedLength = 0;
+                hSorted.forEach((pos, i) => {
+                    const before = i === 0 ? pos / 2 : (pos - hSorted[i - 1]) / 2;
+                    const after = i === hSorted.length - 1 ? (trussSpanDim - pos) / 2 : (hSorted[i + 1] - pos) / 2;
+                    divertedLength += before + after;
+                });
+                divertedFraction = Math.min(1, divertedLength / trussSpanDim);
+            }
+        }
+
         const q_panels = 11.5; 
         const q_tot = q_panels + q_mep + I2 + L_L; 
+        const q_tot_for_posts = q_tot * (1 - divertedFraction);
         const q_tot_limit = 150.0; 
-        const p9_pass = q_tot <= q_tot_limit;
-        setParamRow('p9', q_tot.toFixed(1) + " kg/m²", "<= " + q_tot_limit.toFixed(1) + " kg/m² Specified", p9_pass);
-        if (!p9_pass) { recommendations.push("Total overhead loading exceeds allowable ceiling load capacity. Reduce secondary service weight or increase truss support capacity."); allChecksAcceptable = false; }
+        const p9_pass = q_tot_for_posts <= q_tot_limit;
+        setParamRow('p9', q_tot_for_posts.toFixed(1) + " kg/m²", "<= " + q_tot_limit.toFixed(1) + " kg/m² Specified", p9_pass);
+        if (!p9_pass) {
+            let rec9 = "Total overhead loading exceeds allowable ceiling load capacity. Reduce secondary service weight or increase truss support capacity.";
+            if (!topSupportProvided) rec9 += " Consider enabling Top Suspended Support (Check 23) — diverting load through a suspended hanger reduces what reaches the posts and may bring this within allowance.";
+            recommendations.push(rec9);
+            allChecksAcceptable = false;
+        }
 
         const EI_ceil_SI = B_panel / 1000; 
         const mass_kg = q_tot; 
@@ -1686,11 +1737,16 @@
         setParamRow('p10', f_n.toFixed(1) + " Hz", ">= " + f_min.toFixed(1) + " Hz (Resonance Limit)", p10_pass);
         if (!p10_pass) { recommendations.push("Ceiling natural frequency (" + f_n.toFixed(1) + " Hz) is below target " + f_min.toFixed(1) + " Hz. Reduce truss spacing (S_truss) or increase panel rigidity."); allChecksAcceptable = false; }
 
-        const P_ax = (q_tot * (S_post * (S_truss / 2))) + P_eq;
+        const P_ax = (q_tot_for_posts * (S_post * (S_truss / 2))) + P_eq;
         const P_ax_limit = 450.0; 
         const p11_pass = P_ax <= P_ax_limit;
         setParamRow('p11', P_ax.toFixed(1) + " kg", "<= " + P_ax_limit.toFixed(1) + " kg Specified", p11_pass);
-        if (!p11_pass) { recommendations.push("Mullion post axial load is high. Reduce post spacing (S_post) or truss spacing (S_truss) to distribute load."); allChecksAcceptable = false; }
+        if (!p11_pass) {
+            let rec11 = "Mullion post axial load is high. Reduce post spacing (S_post) or truss spacing (S_truss) to distribute load.";
+            if (!topSupportProvided) rec11 += " Consider enabling Top Suspended Support (Check 23) — diverting load through a suspended hanger reduces the axial load reaching this post.";
+            recommendations.push(rec11);
+            allChecksAcceptable = false;
+        }
 
         const E_alum = 70000;
         const I_x_mm4 = I_x * 10000;
@@ -1699,7 +1755,12 @@
         const P_allow_kg = P_crit_kg / 1.5; 
         const p12_pass = P_ax <= P_allow_kg;
         setParamRow('p12', P_ax.toFixed(1) + " kg", "<= " + P_allow_kg.toFixed(2) + " kg (Euler Pcr)", p12_pass);
-        if (!p12_pass) { recommendations.push("Mullion post buckling risk detected. Increase post moment of inertia (I_x) or reduce post height (H_r)."); allChecksAcceptable = false; }
+        if (!p12_pass) {
+            let rec12 = "Mullion post buckling risk detected. Increase post moment of inertia (I_x) or reduce post height (H_r).";
+            if (!topSupportProvided) rec12 += " Consider enabling Top Suspended Support (Check 23) — diverting load through a suspended hanger reduces the axial load this post must resist against buckling.";
+            recommendations.push(rec12);
+            allChecksAcceptable = false;
+        }
 
         const M_post = (q_air * S_post * Math.pow(L, 2) * coef.momentCoef) / 1000;
         const M_post_rd = (240 * Z_x * 1000) / 1000000; 
@@ -1712,7 +1773,12 @@
         const interaction_pct = ((post_axial_stress / 160) + (post_bending_stress / 160)) * 100;
         const p14_pass = interaction_pct <= 100.0;
         setParamRow('p14', interaction_pct.toFixed(1) + " %", "<= 100.0 % Interaction", p14_pass);
-        if (!p14_pass) { recommendations.push("Combined axial and pressure bending interaction ratio exceeds 100%. Upgrade post profile section."); allChecksAcceptable = false; }
+        if (!p14_pass) {
+            let rec14 = "Combined axial and pressure bending interaction ratio exceeds 100%. Upgrade post profile section.";
+            if (!topSupportProvided) rec14 += " Consider enabling Top Suspended Support (Check 23) — diverting load through a suspended hanger reduces the axial component of this interaction ratio.";
+            recommendations.push(rec14);
+            allChecksAcceptable = false;
+        }
 
         // Base track anchor shear demand: tributary width is the anchor spacing along the
         // base track, not the post spacing — anchors and posts are independent elements.
@@ -1733,22 +1799,6 @@
         setParamRow('p17', I2.toFixed(1) + " kg/m²", "<= " + I2_limit.toFixed(1) + " kg/m² Specified", p17_pass);
         if (!p17_pass) { recommendations.push("Input I2 service allocation exceeds upper maximum threshold of 25.0 kg/m²."); allChecksAcceptable = false; }
 
-        // Truss span direction: trusses span the shorter bounding-box side and repeat along
-        // the longer side. This is a simplification for a non-rectangular polygon footprint \u2014
-        // a square bounding box is ambiguous under "auto", as is any strongly irregular plan
-        // (e.g. a long thin bay) where the bounding box doesn't reflect the real truss layout.
-        const trussDirection = document.getElementById('trussDirection').value;
-        const topSupportProvided = document.getElementById('topSuspendedSupport').value === 'yes';
-        const isSquareBBox = Math.abs(L_r - W_r) < 0.005;
-        let trussSpanDim, trussRepeatDim, trussDirectionAmbiguous = false;
-        if (trussDirection === 'length') { trussSpanDim = L_r; trussRepeatDim = W_r; }
-        else if (trussDirection === 'width') { trussSpanDim = W_r; trussRepeatDim = L_r; }
-        else {
-            if (isSquareBBox) { trussSpanDim = L_r; trussRepeatDim = W_r; trussDirectionAmbiguous = true; }
-            else if (W_r < L_r) { trussSpanDim = W_r; trussRepeatDim = L_r; }
-            else { trussSpanDim = L_r; trussRepeatDim = W_r; }
-        }
-        const trussBays = Math.max(2, Math.round(trussRepeatDim / Math.max(0.1, S_truss)));
         const supportRequired = trussSpanDim >= 12.0;
         const p18_pass = !supportRequired || topSupportProvided;
         setParamRow('p18',
