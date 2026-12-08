@@ -704,8 +704,42 @@
                     <label>Concentrated Equipment Load P<sub>eq</sub> (kg)</label>
                     <input type="number" id="equipmentPoint" step="5" value="25.0">
                 </div>
+                <div class="input-group">
+                    <label>FFU/HEPA Filters Applicable?</label>
+                    <select id="considerFFU">
+                        <option value="no">No</option>
+                        <option value="yes">Yes</option>
+                    </select>
+                </div>
+                <div class="input-group ffu-field" hidden>
+                    <label>FFU Unit Weight (kg, per module)</label>
+                    <input type="number" id="ffuUnitWeight" step="0.5" value="15">
+                </div>
+                <div class="input-group ffu-field" hidden>
+                    <label>FFU Module Width (mm)</label>
+                    <input type="number" id="ffuModuleWidth" step="10" value="600">
+                </div>
+                <div class="input-group ffu-field" hidden>
+                    <label>FFU Module Length (mm)</label>
+                    <input type="number" id="ffuModuleLength" step="10" value="1200">
+                </div>
+                <div class="input-group ffu-field" hidden>
+                    <label>Declare Coverage As (informational only)</label>
+                    <select id="ffuCoverageMode">
+                        <option value="percent">Coverage %</option>
+                        <option value="count">Total FFU Count</option>
+                    </select>
+                </div>
+                <div class="input-group ffu-field ffu-percent-field" hidden>
+                    <label>FFU Coverage (%, room-wide, informational only)</label>
+                    <input type="number" id="ffuCoverage" step="5" value="30">
+                </div>
+                <div class="input-group ffu-field ffu-count-field" hidden>
+                    <label>Total FFU Count (informational only)</label>
+                    <input type="number" id="ffuCount" step="1" value="10">
+                </div>
             </div>
-            <p class="hint">Walkover Live Load L<sub>L</sub> is a <strong>load capacity rating only</strong>, confirming the ceiling can structurally bear occasional maintenance foot traffic &mdash; it is not a safe-access certification. Walking on this ceiling is not advisable unless specific fall arrest and edge protection arrangements (e.g. anchor points, guardrails, harnesses per site safety procedure) are in place for whoever accesses it.</p>
+            <p class="hint">Walkover Live Load L<sub>L</sub> is a <strong>load capacity rating only</strong>, confirming the ceiling can structurally bear occasional maintenance foot traffic &mdash; it is not a safe-access certification. Walking on this ceiling is not advisable unless specific fall arrest and edge protection arrangements (e.g. anchor points, guardrails, harnesses per site safety procedure) are in place for whoever accesses it. <strong>FFU/HEPA Filters</strong>, when applicable, are modelled at their <strong>full, un-diluted areal density</strong> (Unit Weight &divide; a standard 600&times;1200mm = 0.72m&sup2; module) and added into every per-member check (9, 10, 11, 12, 14, 23) as if that specific post, truss or hanger sits directly under the FFU zone &mdash; this tool has no spatial/plan layout to know which member actually does, so it assumes the worst case for all of them rather than diluting by the room-wide Coverage %, which is shown for reference only and does not reduce any check. For non-cleanroom modular rooms (no FFUs), other ceiling-grid equipment such as AC diffusion cassettes or grilles is typically hung from members spanning over the trusses rather than bearing on the ceiling grid directly &mdash; that generic case is already covered by Services Load Allocation (I<sub>2</sub>)/Ducting &amp; Cable Tray Load (q<sub>mep</sub>) above and needs no separate FFU-style treatment.</p>
         </div>
 
         <button class="action-btn" onclick="runCompleteAnalysis()">RUN FULL ANALYSIS & GENERATE RSA REPORT</button>
@@ -999,7 +1033,7 @@
         postModulus: "22", postArea: "8.5", fastenerShear: "2.2", anchorSpacing: "4.50", topAnchorSpacing: "1.20",
         considerImpact: "no", impactForce: "25", impactHeight: "0.75", considerOpening: "no", openingWidth: "1.00", openingTribMethod: "halfhalf", openingTribWidth: "1.80", openingHeight: "2.10", headerModulus: "15",
         diffPressure: "50", walkoverLoad: "100.0", otherServices: "10.0",
-        mepLoad: "8.5", equipmentPoint: "25.0"
+        mepLoad: "8.5", equipmentPoint: "25.0", considerFFU: "no", ffuUnitWeight: "15", ffuModuleWidth: "600", ffuModuleLength: "1200", ffuCoverageMode: "percent", ffuCoverage: "30", ffuCount: "10"
     };
 
     const MM_DERIVED_FIELDS = ['mmMrd', 'mmSigmaAllow', 'mmWrinkle', 'mmBpanel'];
@@ -1123,7 +1157,23 @@
             { id: 'walkoverLoad', label: 'Walkover Live Load LL', unit: 'kg/m²' },
             { id: 'otherServices', label: 'Services Load Allocation I2', unit: 'kg/m²' },
             { id: 'mepLoad', label: 'Ducting & Cable Tray Load qmep', unit: 'kg/m²' },
-            { id: 'equipmentPoint', label: 'Concentrated Equipment Load Peq', unit: 'kg' }
+            { id: 'equipmentPoint', label: 'Concentrated Equipment Load Peq', unit: 'kg' },
+            { id: 'considerFFU', label: 'FFU/HEPA Filters Applicable?' },
+            { id: 'ffuUnitWeight', label: 'FFU Unit Weight', unit: 'kg', showIf: () => document.getElementById('considerFFU').value === 'yes' },
+            { id: 'ffuModuleWidth', label: 'FFU Module Width', unit: 'mm', showIf: () => document.getElementById('considerFFU').value === 'yes' },
+            { id: 'ffuModuleLength', label: 'FFU Module Length', unit: 'mm', showIf: () => document.getElementById('considerFFU').value === 'yes' },
+            { id: 'ffuCoverageMode', label: 'Declare Coverage As (informational only)', showIf: () => document.getElementById('considerFFU').value === 'yes' },
+            { id: 'ffuCoverage', label: 'FFU Coverage (room-wide, informational)', unit: '%', showIf: () => document.getElementById('considerFFU').value === 'yes' && document.getElementById('ffuCoverageMode').value === 'percent' },
+            { id: 'ffuCount', label: 'Total FFU Count (informational only)', showIf: () => document.getElementById('considerFFU').value === 'yes' && document.getElementById('ffuCoverageMode').value === 'count' },
+            { label: 'FFU Equivalent Room-Wide Average Load (informational only)', compute: () => {
+                const w = parseFloat(document.getElementById('ffuUnitWeight').value);
+                const moduleArea = (parseFloat(document.getElementById('ffuModuleWidth').value) / 1000) * (parseFloat(document.getElementById('ffuModuleLength').value) / 1000);
+                const roomArea = polygonArea(vertices);
+                const coveragePct = document.getElementById('ffuCoverageMode').value === 'count'
+                    ? (parseFloat(document.getElementById('ffuCount').value) * moduleArea / roomArea * 100)
+                    : parseFloat(document.getElementById('ffuCoverage').value);
+                return ((w / moduleArea) * (coveragePct / 100)).toFixed(1) + ' kg/m²' + (document.getElementById('ffuCoverageMode').value === 'count' ? ' (' + coveragePct.toFixed(1) + '% equivalent coverage)' : '');
+            }, showIf: () => document.getElementById('considerFFU').value === 'yes' }
         ] }
     ];
 
@@ -1365,6 +1415,14 @@
         document.querySelectorAll('.hanger-field').forEach(el => { el.hidden = !show; });
     }
 
+    function updateFFUUI() {
+        const show = document.getElementById('considerFFU').value === 'yes';
+        const byCount = document.getElementById('ffuCoverageMode').value === 'count';
+        document.querySelectorAll('.ffu-field').forEach(el => { el.hidden = !show; });
+        document.querySelectorAll('.ffu-percent-field').forEach(el => { el.hidden = !(show && !byCount); });
+        document.querySelectorAll('.ffu-count-field').forEach(el => { el.hidden = !(show && byCount); });
+    }
+
     function selectTopologyCard(value) {
         const select = document.getElementById("supportCondition");
         select.value = value;
@@ -1417,6 +1475,7 @@
         updateImpactUI();
         updateOpeningUI();
         updateHangerUI();
+        updateFFUUI();
         updateMaterialMechanicsLive();
     }
     function saveDraft() {
@@ -1493,6 +1552,7 @@
         updateOpeningUI();
         renderHangerTable();
         updateHangerUI();
+        updateFFUUI();
         updateMaterialMechanicsLive();
         renderTruss(2);
         let heroCollapsed = true;
@@ -1515,6 +1575,8 @@
         document.getElementById("openingTribMethod").addEventListener("change", () => { updateOpeningUI(); saveDraft(); });
         document.getElementById("topSuspendedSupport").addEventListener("change", () => { updateHangerUI(); saveDraft(); });
         document.getElementById("addHangerBtn").addEventListener("click", addHangerPosition);
+        document.getElementById("considerFFU").addEventListener("change", () => { updateFFUUI(); saveDraft(); });
+        document.getElementById("ffuCoverageMode").addEventListener("change", () => { updateFFUUI(); saveDraft(); });
         document.querySelectorAll(".topology-card").forEach(card => {
             card.addEventListener("click", () => selectTopologyCard(card.dataset.value));
             card.addEventListener("keydown", e => {
@@ -1718,7 +1780,15 @@
         }
 
         const q_panels = 11.5; 
-        const q_tot = q_panels + q_mep + I2 + L_L; 
+        // FFU/HEPA filters, when applicable, are added at their full un-diluted areal density
+        // (not reduced by Coverage %) since this tool has no spatial layout to know which
+        // specific post/truss/hanger sits under the FFU zone -- conservative worst case for
+        // every per-member check rather than an average that could be unsafe for whichever
+        // member actually is underneath. Coverage % is informational only (see Input Summary).
+        const considerFFU = document.getElementById('considerFFU').value === 'yes';
+        const ffuModuleArea = (parseFloat(document.getElementById('ffuModuleWidth').value) / 1000) * (parseFloat(document.getElementById('ffuModuleLength').value) / 1000);
+        const q_ffu = considerFFU ? (parseFloat(document.getElementById('ffuUnitWeight').value) / ffuModuleArea) : 0;
+        const q_tot = q_panels + q_mep + I2 + L_L + q_ffu; 
         const q_tot_for_posts = q_tot * (1 - divertedFraction);
         const q_tot_limit = 150.0; 
         const p9_pass = q_tot_for_posts <= q_tot_limit;
