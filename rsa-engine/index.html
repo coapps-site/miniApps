@@ -2012,7 +2012,7 @@
             li.style.marginBottom = '3px';
             const icon = r.pass
                 ? '<span style="color:#15803d;font-weight:800;">✓</span>'
-                : '<span style="color:#991b1b;font-weight:800;">✗</span>';
+                : '<span style="color:' + (r.review ? '#9a3412' : '#991b1b') + ';font-weight:800;">✗</span>';
             li.innerHTML = icon + ' ' + r.text;
             execChecklistList.appendChild(li);
         });
@@ -2101,7 +2101,7 @@
         if (pl && plainEl) {
             const text = isPass ? pl.pass : pl.fail;
             plainEl.innerText = text;
-            plainResults.push({ pass: isPass, text });
+            plainResults.push({ pass: isPass, text, review: !isPass && failLabel === 'REVIEW' });
             if (!isPass) plainFailures.push(pl.fail);
         }
     }
@@ -2304,7 +2304,7 @@
             children.push(new Paragraph({ children: [new TextRun({ text: 'What each check found, in plain terms:', bold: true })] }));
             plainResults.forEach(r => children.push(new Paragraph({
                 children: [
-                    new TextRun({ text: (r.pass ? '✓ ' : '✗ '), bold: true, color: r.pass ? '15803D' : '991B1B' }),
+                    new TextRun({ text: (r.pass ? '✓ ' : '✗ '), bold: true, color: r.pass ? '15803D' : (r.review ? '9A3412' : '991B1B') }),
                     new TextRun({ text: r.text })
                 ]
             })));
