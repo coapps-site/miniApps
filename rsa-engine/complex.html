@@ -183,7 +183,7 @@
         .pdf-preview.active { display: block; }
 
         .report-header { text-align: center; border-bottom: 2px solid #12384b; padding-bottom: 8px; margin-bottom: 12px; }
-        .report-header h2 { margin: 0; color: #12384b; font-size: 15px; }
+        .report-header h2 { margin: 0; color: #12384b; font-size: 16pt; }
         .report-header p { margin: 2px 0 0 0; color: #60717a; font-size: 10px; }
         
         .room-meta-banner {
@@ -199,6 +199,7 @@
 
         .results-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
         .results-table th, .results-table td { border: 1px solid var(--border); padding: 4px 7px; font-size: 10px; text-align: left; }
+        .results-table tr { page-break-inside: avoid; break-inside: avoid; }
         .results-table th { background-color: #f8fafc; color: #12384b; font-weight: 700; }
 
         .status-badge { font-weight: bold; padding: 2px 4px; border-radius: 4px; font-size: 9px; display: inline-block; }
@@ -759,6 +760,7 @@
         <!-- PAGE 0: EXECUTIVE SUMMARY (plain-language) -->
         <div id="execSummarySheet">
             <div class="report-header">
+                <p style="font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: #12384b; margin: 0 0 2px 0;">ROOM STRUCTURAL ANALYSIS (RSA) REPORT</p>
                 <h2>EXECUTIVE SUMMARY</h2>
                 <p>Plain-language overview for non-specialist reviewers &mdash; see following pages for full technical detail</p>
                 <div class="room-meta-banner">
@@ -827,6 +829,21 @@
                     <tr><td>8</td><td>Walkover Live Load Rating (L<sub>L</sub>)</td><td id="p8_val">-</td><td id="p8_lim">-</td><td id="p8_stat">-</td><td id="p8_plain">-</td></tr>
                     <tr><td>9</td><td>Total Overhead Ceiling Load (q<sub>tot</sub>)</td><td id="p9_val">-</td><td id="p9_lim">-</td><td id="p9_stat">-</td><td id="p9_plain">-</td></tr>
                     <tr><td>10</td><td>Ceiling Natural Frequency (f<sub>n</sub>)</td><td id="p10_val">-</td><td id="p10_lim">-</td><td id="p10_stat">-</td><td id="p10_plain">-</td></tr>
+                </tbody>
+            </table>
+            <div class="page-break"></div>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th style="width: 4%;">#</th>
+                        <th style="width: 20%;">Analysis Parameter</th>
+                        <th style="width: 13%;">Calculated Demand</th>
+                        <th style="width: 18%;">Acceptance Criterion</th>
+                        <th style="width: 10%;">Status</th>
+                        <th style="width: 35%;">What This Means</th>
+                    </tr>
+                </thead>
+                <tbody>
                     <tr><td>11</td><td>Mullion Post Axial Force (P<sub>ax</sub>)</td><td id="p11_val">-</td><td id="p11_lim">-</td><td id="p11_stat">-</td><td id="p11_plain">-</td></tr>
                     <tr><td>12</td><td>Mullion Post Buckling (P<sub>crit</sub>)</td><td id="p12_val">-</td><td id="p12_lim">-</td><td id="p12_stat">-</td><td id="p12_plain">-</td></tr>
                     <tr><td>13</td><td>Post Pressure Bending (M<sub>post</sub>)</td><td id="p13_val">-</td><td id="p13_lim">-</td><td id="p13_stat">-</td><td id="p13_plain">-</td></tr>
@@ -837,13 +854,27 @@
                     <tr><td>18</td><td>Truss Span &amp; Top Suspended Support</td><td id="p18_val">-</td><td id="p18_lim">-</td><td id="p18_stat">-</td><td id="p18_plain">-</td></tr>
                     <tr><td>19</td><td>Top Fastener Shear (V<sub>act,top</sub>)</td><td id="p19_val">-</td><td id="p19_lim">-</td><td id="p19_stat">-</td><td id="p19_plain">-</td></tr>
                     <tr><td>20</td><td>Mullion Post Impact Resistance (Optional)</td><td id="p20_val">-</td><td id="p20_lim">-</td><td id="p20_stat">-</td><td id="p20_plain">-</td></tr>
+                </tbody>
+            </table>
+            <div class="page-break"></div>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th style="width: 4%;">#</th>
+                        <th style="width: 20%;">Analysis Parameter</th>
+                        <th style="width: 13%;">Calculated Demand</th>
+                        <th style="width: 18%;">Acceptance Criterion</th>
+                        <th style="width: 10%;">Status</th>
+                        <th style="width: 35%;">What This Means</th>
+                    </tr>
+                </thead>
+                <tbody>
                     <tr><td>21</td><td>Opening Jamb Post Bending (Optional)</td><td id="p21_val">-</td><td id="p21_lim">-</td><td id="p21_stat">-</td><td id="p21_plain">-</td></tr>
                     <tr><td>22</td><td>Header/Lintel Bending (Optional)</td><td id="p22_val">-</td><td id="p22_lim">-</td><td id="p22_stat">-</td><td id="p22_plain">-</td></tr>
                     <tr><td>23</td><td>Suspended Hanger Reaction (Optional)</td><td id="p23_val">-</td><td id="p23_lim">-</td><td id="p23_stat">-</td><td id="p23_plain">-</td></tr>
                     <tr><td>24</td><td>Truss Static Deflection (Sag)</td><td id="p24_val">-</td><td id="p24_lim">-</td><td id="p24_stat">-</td><td id="p24_plain">-</td></tr>
                 </tbody>
             </table>
-        </div>
 
         <!-- PAGE 1B: INPUT PARAMETERS SUMMARY -->
         <div class="page-break"></div>
@@ -2395,7 +2426,7 @@
         docxBtn.innerText = 'BUILDING .DOCX...';
         docxBtn.disabled = true;
         try {
-            const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ShadingType, ImageRun, AlignmentType } = docx;
+            const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell, WidthType, ShadingType, ImageRun, AlignmentType, BorderStyle } = docx;
             const cellText = el => (el.textContent || '').replace(/\s+/g, ' ').trim();
 
             // Matches the on-page .status-badge CSS classes, so the DOCX Results Matrix
@@ -2513,13 +2544,38 @@
                 return { title: `INPUT-${i + 1}: ${section.title}`, rows };
             });
 
+            // Report masthead: an explicit 16pt (not Word's oversized default 28pt Title style)
+            // centered run with a bottom border, matching the PDF's compact .report-header, plus
+            // a single-row shaded "banner" table for the room metadata (ROOM ID / DESC /
+            // DIMENSIONS / SUPPORT) instead of stacked plain paragraphs.
+            function metaBannerCell(text) {
+                const noBorder = { style: 'none', size: 0, color: 'FFFFFF' };
+                return new TableCell({
+                    shading: { fill: 'F1F5F9', type: ShadingType.CLEAR, color: 'auto' },
+                    margins: { top: 60, bottom: 60, left: 100, right: 100 },
+                    borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+                    children: [new Paragraph({ children: [new TextRun({ text, bold: true, size: 16, color: '12384B' })] })]
+                });
+            }
+            const metaBanner = new Table({
+                width: { size: 100, type: WidthType.PERCENTAGE },
+                borders: { top: { style: 'none', size: 0 }, bottom: { style: 'none', size: 0 }, left: { style: 'none', size: 0 }, right: { style: 'none', size: 0 }, insideHorizontal: { style: 'none', size: 0 }, insideVertical: { style: 'none', size: 0 } },
+                rows: [new TableRow({ children: [
+                    metaBannerCell(`ROOM ID: ${roomId}`),
+                    metaBannerCell(`DESC: ${roomDesc}`),
+                    metaBannerCell(`DIMENSIONS: ${roomDims}`),
+                    metaBannerCell(`SUPPORT: ${supportCond}`)
+                ] })]
+            });
             const children = [
-                new Paragraph({ text: 'ROOM STRUCTURAL ANALYSIS (RSA) REPORT', heading: HeadingLevel.TITLE }),
-                new Paragraph({ children: [new TextRun({ text: 'Comprehensive Cleanroom Structural & Dynamic Verification Report', italics: true })] }),
+                new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    border: { bottom: { color: '12384B', space: 4, style: BorderStyle.SINGLE, size: 12 } },
+                    children: [new TextRun({ text: 'ROOM STRUCTURAL ANALYSIS (RSA) REPORT', bold: true, size: 32, color: '12384B' })]
+                }),
+                new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'Comprehensive Cleanroom Structural & Dynamic Verification Report', italics: true, size: 18 })] }),
                 new Paragraph({ text: '' }),
-                new Paragraph({ children: [new TextRun({ text: `ROOM ID: ${roomId}    DESC: ${roomDesc}`, bold: true })] }),
-                new Paragraph({ text: `DIMENSIONS: ${roomDims}` }),
-                new Paragraph({ text: `SUPPORT: ${supportCond}` }),
+                metaBanner,
                 new Paragraph({ text: '' })
             ];
 
