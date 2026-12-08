@@ -2050,17 +2050,42 @@
                 if (t.includes('REVISE')) return { fill: 'FEE2E2', color: '991B1B' };
                 return null;
             }
+            // A small nested, borderless 1x1 table around just the status word — matching
+            // the PDF's compact rounded .status-badge "chip" look, instead of shading the
+            // whole outer cell (which read as a solid block of colour, not a badge).
+            function statusChip(text, status) {
+                const noBorder = { style: 'none', size: 0, color: 'FFFFFF' };
+                // A fixed DXA width (not AUTO/0, which some renderers collapse to near-zero
+                // for a nested table) wide enough for the longest status label to sit on one
+                // line ("NOT ASSESSED" / "INVALID — FIX INPUT").
+                const chipWidth = { size: 1900, type: WidthType.DXA };
+                return new Table({
+                    width: chipWidth,
+                    alignment: AlignmentType.CENTER,
+                    borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder },
+                    rows: [new TableRow({ children: [new TableCell({
+                        width: chipWidth,
+                        shading: { fill: status.fill, type: ShadingType.CLEAR, color: 'auto' },
+                        margins: { top: 40, bottom: 40, left: 100, right: 100 },
+                        borders: { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder },
+                        children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text, bold: true, color: status.color, size: 16 })] })]
+                    })] })]
+                });
+            }
             function makeCell(text, opts = {}) {
                 const status = opts.statusColumn ? statusStyle(text) : null;
-                const fill = opts.header ? '12384B' : (status ? status.fill : undefined);
-                const textColor = opts.header ? 'FFFFFF' : (status ? status.color : undefined);
+                if (status) {
+                    return new TableCell({ children: [statusChip(text, status)] });
+                }
+                const fill = opts.header ? '12384B' : undefined;
+                const textColor = opts.header ? 'FFFFFF' : undefined;
                 return new TableCell({
                     shading: fill ? { fill, type: ShadingType.CLEAR, color: 'auto' } : undefined,
-                    children: [new Paragraph({ children: [new TextRun({ text, bold: !!opts.header || !!status, color: textColor, size: 18 })] })]
+                    children: [new Paragraph({ children: [new TextRun({ text, bold: !!opts.header, color: textColor, size: 18 })] })]
                 });
             }
             function tableFromRows(headerCells, rows, opts = {}) {
-                const headerRow = new TableRow({ children: headerCells.map(h => makeCell(h, { header: true })) });
+                const headerRow = new TableRow({ tableHeader: true, children: headerCells.map(h => makeCell(h, { header: true })) });
                 const bodyRows = rows.map(r => new TableRow({ children: r.map((c, i) => makeCell(c, { statusColumn: i === opts.statusColumnIndex })) }));
                 return new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [headerRow, ...bodyRows] });
             }
