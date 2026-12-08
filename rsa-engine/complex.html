@@ -1461,6 +1461,7 @@
         plainFailures = [];
         plainResults = [];
         reportBlocked = false;
+        anyReviseFailure = false;
 
         // Read Room Metadata
         const roomId = document.getElementById('roomId').value || "RM-101";
@@ -1849,10 +1850,10 @@
             overallBanner.style.borderColor = '#86efac';
         } else {
             overallBanner.style.display = 'block';
-            overallBanner.innerText = 'REVISION REQUIRED - SEE ATTACHMENT 1 RECOMMENDATIONS';
-            overallBanner.style.background = '#fee2e2';
-            overallBanner.style.color = '#991b1b';
-            overallBanner.style.borderColor = '#fca5a5';
+            overallBanner.innerText = (anyReviseFailure ? 'REVISION REQUIRED' : 'REVIEW REQUIRED') + ' - SEE ATTACHMENT 1 RECOMMENDATIONS';
+            overallBanner.style.background = anyReviseFailure ? '#fee2e2' : '#fed7aa';
+            overallBanner.style.color = anyReviseFailure ? '#991b1b' : '#9a3412';
+            overallBanner.style.borderColor = anyReviseFailure ? '#fca5a5' : '#fdba74';
         }
 
         // Executive Summary verdict + full plain-language checklist (every check, pass or fail)
@@ -1878,9 +1879,9 @@
             execSummaryLine.innerHTML = 'All ' + totalChecks + ' checks passed with an adequate safety margin &mdash; this design is safe to proceed as specified.';
         } else {
             execBanner.innerText = plainFailures.length + ' OF ' + totalChecks + ' CHECKS NEED ATTENTION';
-            execBanner.style.background = '#fee2e2';
-            execBanner.style.color = '#991b1b';
-            execBanner.style.borderColor = '#fca5a5';
+            execBanner.style.background = anyReviseFailure ? '#fee2e2' : '#fed7aa';
+            execBanner.style.color = anyReviseFailure ? '#991b1b' : '#9a3412';
+            execBanner.style.borderColor = anyReviseFailure ? '#fca5a5' : '#fdba74';
             execSummaryLine.style.borderLeftColor = '#eab308';
             execSummaryLine.innerHTML = plainFailures.length + ' of ' + totalChecks + ' checks need attention &mdash; see the highlighted items below and the full Results Matrix on the following page.';
         }
@@ -1960,6 +1961,7 @@
     let plainFailures = [];
     let plainResults = []; // { pass, text } for every check, in order — powers the full Executive Summary checklist
     let reportBlocked = false; // true when an input is out of the model's valid range (e.g. impact height beyond post span) — blocks export
+    let anyReviseFailure = false; // true if any non-REVIEW (i.e. standard REVISE) check failed -- distinguishes "REVISION REQUIRED" from "REVIEW REQUIRED" (Check 20-only) in the overall banner
 
     function setParamRow(prefix, valStr, limitStr, isPass, failLabel) {
         document.getElementById(prefix + '_val').innerText = valStr;
@@ -1970,6 +1972,7 @@
         } else {
             const badgeClass = failLabel === 'REVIEW' ? 'review' : 'fail';
             statEl.innerHTML = '<span class="status-badge ' + badgeClass + '">' + (failLabel || 'REVISE') + '</span>';
+            if (badgeClass !== 'review') anyReviseFailure = true;
         }
         const pl = PLAIN_LANGUAGE[prefix];
         const plainEl = document.getElementById(prefix + '_plain');
@@ -2095,6 +2098,7 @@
             const BANNER_STYLES = {
                 pass: { fill: 'DCFCE7', color: '15803D', border: '86EFAC' },
                 fail: { fill: 'FEE2E2', color: '991B1B', border: 'FCA5A5' },
+                review: { fill: 'FED7AA', color: '9A3412', border: 'FDBA74' },
                 blocked: { fill: 'FEF08A', color: '854D0E', border: 'FDE047' }
             };
             function bannerParagraph(text, state) {
@@ -2112,7 +2116,12 @@
                 const t = (text || '').toUpperCase();
                 if (t.includes('BLOCKED')) return 'blocked';
                 if (t.includes('ACCEPTABLE') || t.includes('PASS')) return 'pass';
-                return 'fail';
+                if (t.includes('REVIEW REQUIRED')) return 'review';
+                if (t.includes('REVISION REQUIRED')) return 'fail';
+                // Executive Summary banner text ("N OF M CHECKS NEED ATTENTION") carries no
+                // REVISION/REVIEW wording of its own, so fall back to the same distinction
+                // used for the per-check badges: any non-Check-20 failure makes it REVISE-red.
+                return anyReviseFailure ? 'fail' : 'review';
             }
             // Matches the .narrative-box / .recommendations-box left-border callout look.
             function calloutParagraph(text, fill, border, options = {}) {
