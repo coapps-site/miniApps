@@ -1581,8 +1581,8 @@
                     ? F_impact * h_impact
                     : F_impact * h_impact * (L - h_impact) / L;
                 const p20_pass = M_impact <= M_post_rd;
-                setParamRow('p20', M_impact.toFixed(3) + " kNm", "<= " + M_post_rd.toFixed(3) + " kNm Yield", p20_pass);
-                if (!p20_pass) { recommendations.push("Mullion post impact resistance (Check 20, optional) is below the specified impact demand. Increase post section, or — preferably — reduce exposure via external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures); this check is a secondary verification only and not a substitute for preventing the collision."); allChecksAcceptable = false; }
+                setParamRow('p20', M_impact.toFixed(3) + " kNm", "<= " + M_post_rd.toFixed(3) + " kNm Yield", p20_pass, 'REVIEW');
+                if (!p20_pass) { recommendations.push("REVIEW: Post does not have adequate structural capacity for the specified impact scenario — reduce or eliminate exposure. Note: structural capacity is a secondary safeguard only; any risk of vehicle/forklift collision should primarily be controlled by external/operational means such as but not limited to bollards, guardrails, traffic management, exclusion zones, operator procedures etc., not relied on structurally."); allChecksAcceptable = false; }
             }
         } else {
             p20_val.innerText = "Not assessed";
@@ -1767,7 +1767,10 @@
             boxEl.style.display = 'block';
             recommendations.forEach(rec => {
                 const li = document.createElement('li');
-                li.innerHTML = `<strong>REVISE:</strong> ${rec}`;
+                const m = rec.match(/^(REVIEW|REVISE):\s*([\s\S]*)$/);
+                const label = m ? m[1] : 'REVISE';
+                const text = m ? m[2] : rec;
+                li.innerHTML = `<strong>${label}:</strong> ${text}`;
                 listEl.appendChild(li);
             });
         }
@@ -1808,7 +1811,7 @@
         p17: { pass: 'Enough weight budget is reserved for future services (cabling, ducting, etc.).', fail: 'Too much weight has been allocated to services — reduce or redesign the allocation.' },
         p18: { pass: 'Truss span is short enough that no extra overhead support is needed.', fail: 'Truss span is long enough to need extra overhead support, which hasn’t been confirmed — add it.' },
         p19: { pass: 'Ceiling-track anchor bolts easily resist the push from air differential pressure.', fail: 'Ceiling-track anchor bolts are overloaded — space anchors closer together or use stronger bolts.' },
-        p20: { pass: 'Post has adequate structural capacity for the specified impact scenario. This is a secondary verification only — crash risk should still be controlled primarily by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures).', fail: 'Post does not have adequate structural capacity for the specified impact scenario — increase post section or reduce exposure. Note: structural capacity is a secondary safeguard only; any risk of vehicle/forklift collision should primarily be controlled by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures), not relied on structurally.' },
+        p20: { pass: 'Post has adequate structural capacity for the specified impact scenario. This is a secondary verification only — crash risk should still be controlled primarily by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures).', fail: 'Post does not have adequate structural capacity for the specified impact scenario — reduce or eliminate exposure. Note: structural capacity is a secondary safeguard only; any risk of vehicle/forklift collision should primarily be controlled by external/operational means such as but not limited to bollards, guardrails, traffic management, exclusion zones, operator procedures etc., not relied on structurally.' },
         p21: { pass: 'The post next to the door/window opening easily carries the extra load redistributed onto it from the opening.', fail: 'The post next to the door/window opening is overloaded by the extra load redistributed onto it from the opening — upgrade that post\'s section or reduce the opening width.' },
         p22: { pass: 'The header/lintel beam over the opening easily carries the wall panel load above it.', fail: 'The header/lintel beam over the opening is overloaded — upgrade its section modulus or reduce the opening width. Note: this checks header bending only, not its end connections or bearing onto the jambs — verify those separately.' }
     };
@@ -1817,14 +1820,14 @@
     let plainResults = []; // { pass, text } for every check, in order — powers the full Executive Summary checklist
     let reportBlocked = false; // true when an input is out of the model's valid range (e.g. impact height beyond post span) — blocks export
 
-    function setParamRow(prefix, valStr, limitStr, isPass) {
+    function setParamRow(prefix, valStr, limitStr, isPass, failLabel) {
         document.getElementById(prefix + '_val').innerText = valStr;
         document.getElementById(prefix + '_lim').innerText = limitStr;
         const statEl = document.getElementById(prefix + '_stat');
         if (isPass) {
             statEl.innerHTML = '<span class="status-badge pass">ACCEPTABLE</span>';
         } else {
-            statEl.innerHTML = '<span class="status-badge fail">REVISE</span>';
+            statEl.innerHTML = '<span class="status-badge fail">' + (failLabel || 'REVISE') + '</span>';
         }
         const pl = PLAIN_LANGUAGE[prefix];
         const plainEl = document.getElementById(prefix + '_plain');
@@ -1967,7 +1970,12 @@
 
             if (recommendations.length) {
                 children.push(new Paragraph({ text: 'Recommendations', heading: HeadingLevel.HEADING_1 }));
-                recommendations.forEach(rec => children.push(new Paragraph({ text: rec, bullet: { level: 0 } })));
+                recommendations.forEach(rec => {
+                    const m = rec.match(/^(REVIEW|REVISE):\s*([\s\S]*)$/);
+                    const label = m ? m[1] : 'REVISE';
+                    const text = m ? m[2] : rec;
+                    children.push(new Paragraph({ children: [new TextRun({ text: label + ': ', bold: true }), new TextRun({ text })], bullet: { level: 0 } }));
+                });
                 children.push(new Paragraph({ text: '' }));
             }
 
