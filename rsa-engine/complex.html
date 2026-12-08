@@ -2186,11 +2186,27 @@
         const parser = new DxfParser();
         const dxf = parser.parseSync(raw);
         const parts = [];
+        // AutoCAD MTEXT formatting codes (e.g. "\A1;4500" = alignment code + value) — strip
+        // them so numeric values extracted from dimension text aren't swallowed by the code.
+        const stripMTextCodes = (s) => s.replace(/\\[A-Za-z][^;\\]*;/g, '').replace(/\\P/g, '\n').replace(/\\\\/g, '\\');
+        // A DIMENSION entity's displayed value is not in its own text — it's drawn inside an
+        // anonymous block (e.g. "*D281"), sometimes nested further through INSERTs. Walk that
+        // block (bounded depth) to pull out the embedded value text.
+        function collectBlockText(blockName, depth) {
+            if (depth > 6) return;
+            const blk = dxf.blocks && dxf.blocks[blockName];
+            if (!blk || !blk.entities) return;
+            blk.entities.forEach(e => {
+                if ((e.type === 'TEXT' || e.type === 'MTEXT') && e.text) parts.push(stripMTextCodes(e.text));
+                if (e.type === 'INSERT' && e.name) collectBlockText(e.name, depth + 1);
+            });
+        }
         (dxf.entities || []).forEach(ent => {
             if ((ent.type === 'TEXT' || ent.type === 'MTEXT') && ent.text) parts.push(ent.text);
             if (ent.type === 'INSERT' && Array.isArray(ent.attributes)) {
                 ent.attributes.forEach(a => { if (a.text) parts.push(a.text); });
             }
+            if (ent.type === 'DIMENSION' && ent.block) collectBlockText(ent.block, 0);
         });
         return parts.join('\n');
     }
@@ -2225,6 +2241,30 @@
         if (rollup) result.rollupDoor = { w: parseFloat(rollup[1]), h: parseFloat(rollup[2]) };
         const win = norm.match(doorPairRe('Window'));
         if (win) result.window = { w: parseFloat(win[1]), h: parseFloat(win[2]) };
+
+        // Fallback: some Airkey drawing templates (e.g. as-built sheets) carry no labeled
+        // room-dimension text at all — just bare numbers next to graphical dimension lines.
+        // When the labeled Internal Size match above fails, surface the plausible bare
+        // numeric values instead (deduped, with how often each appears) so the user can
+        // manually assign them in the review step — never auto-applied, since there is no
+        // label to trust here.
+        if (result.internalHeightMM === undefined) {
+            const exclude = new Set([result.wallPanelMM, result.singleDoor, result.doubleDoor, result.emergencyDoor, result.rollupDoor, result.window]
+                .flatMap(v => v === undefined ? [] : (typeof v === 'object' ? [v.w, v.h] : [v])));
+            const counts = {};
+            const numRe = /\b(\d{3,6}(?:\.\d+)?)\b/g;
+            let nm;
+            while ((nm = numRe.exec(norm)) !== null) {
+                const v = parseFloat(nm[1]);
+                if (v < 300 || v > 50000) continue;
+                if (exclude.has(v)) continue;
+                counts[v] = (counts[v] || 0) + 1;
+            }
+            result.dimensionCandidates = Object.keys(counts)
+                .map(k => ({ value: parseFloat(k), count: counts[k] }))
+                .sort((a, b) => b.value - a.value)
+                .slice(0, 20);
+        }
 
         return result;
     }
@@ -2268,7 +2308,18 @@
             if (d) infoItems.push((key.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase())) + ': W' + d.w + ' x H' + d.h + ' mm (detected &mdash; no matching field in this tool, for reference only)');
         });
 
-        if (rows.length === 0 && infoItems.length === 0) {
+        // Fields a candidate value could be manually assigned to (only those present on
+        // this page — Complex Arrangement has no roomLength/roomWidth, just roomHeight).
+        const assignTargets = [
+            { id: 'roomLength', label: 'Room Length Lr', unit: 'm', toUnit: mm => (mm / 1000).toFixed(2) },
+            { id: 'roomWidth', label: 'Room Width Wr', unit: 'm', toUnit: mm => (mm / 1000).toFixed(2) },
+            { id: 'roomHeight', label: 'Room Clear Height Hr', unit: 'm', toUnit: mm => (mm / 1000).toFixed(2) },
+            { id: 'coreThickness', label: 'Core Thickness Dc', unit: 'mm', toUnit: mm => mm.toFixed(0) }
+        ].filter(f => document.getElementById(f.id));
+
+        const candidates = detected.dimensionCandidates || [];
+
+        if (rows.length === 0 && infoItems.length === 0 && candidates.length === 0) {
             body.innerHTML = '<p>Could not detect any recognized Airkey title-block fields in this file. Enter values manually.</p>';
             applyBtn.style.display = 'none';
             return;
@@ -2283,8 +2334,17 @@
         if (infoItems.length) {
             html += '<div class="drawing-import-info">' + infoItems.join('<br>') + '</div>';
         }
+        if (candidates.length && assignTargets.length) {
+            html += '<div class="drawing-import-info" style="margin-top:12px;"><strong>Room dimensions weren\'t labeled in this file</strong> &mdash; these bare numeric values were found instead (with how many times each appears). Assign any that apply, or leave as Ignore:</div>';
+            candidates.forEach(c => {
+                html += '<div class="drawing-import-row"><label>' + c.value + ' mm <span style="color:#94a3b8;">(seen ' + c.count + '&times;)</span></label>' +
+                    '<select class="di-candidate-select" data-value-mm="' + c.value + '"><option value="">Ignore</option>' +
+                    assignTargets.map(t => '<option value="' + t.id + '">' + t.label + '</option>').join('') +
+                    '</select></div>';
+            });
+        }
         body.innerHTML = html;
-        applyBtn.style.display = rows.length ? 'inline-block' : 'none';
+        applyBtn.style.display = (rows.length || (candidates.length && assignTargets.length)) ? 'inline-block' : 'none';
     }
 
     function applyDrawingImport() {
@@ -2292,6 +2352,13 @@
             if (!cb.checked) return;
             const el = document.getElementById(cb.dataset.fieldId);
             if (el) el.value = cb.dataset.newValue;
+        });
+        document.querySelectorAll('#drawingImportBody select.di-candidate-select').forEach(sel => {
+            if (!sel.value) return;
+            const mm = parseFloat(sel.dataset.valueMm);
+            const el = document.getElementById(sel.value);
+            if (!el || !Number.isFinite(mm)) return;
+            el.value = sel.value === 'coreThickness' ? mm.toFixed(0) : (mm / 1000).toFixed(2);
         });
         if (typeof updateRoomShapeUI === 'function') updateRoomShapeUI();
         if (typeof updateFootprintUI === 'function') updateFootprintUI();
