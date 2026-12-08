@@ -19,6 +19,7 @@
 
     <!-- Client-Side PDF Generator -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <!-- Client-Side DOCX Generator -->
     <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -1845,9 +1846,10 @@
             return;
         }
         const element = document.getElementById('reportExportArea');
+        const roomId = document.getElementById('roomId').value;
         const opt = {
             margin:       [0.2, 0.2, 0.2, 0.2],
-            filename:     'RSA_Full_Report_With_Attachments.pdf',
+            filename:     'RSA_Report_' + (roomId || 'room').replace(/[^a-zA-Z0-9]+/g, '_') + '.pdf',
             image:        { type: 'jpeg', quality: 0.98 },
             html2canvas:  { scale: 2, useCORS: true },
             jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
@@ -1858,9 +1860,10 @@
 
     // Builds a genuine .docx (Open XML) file client-side from the same data already on the
     // report page — the results matrix, recommendations, input summary and formula sheet —
-    // using the docx.js library. Diagrams (SVG) are PDF-only; this covers the text/table content.
-    // Rasterizes a diagram's SVG container to a PNG via html2canvas (already loaded
-    // for the PDF path) and returns a docx ImageRun sized to a fixed display width.
+    // using the docx.js library, with diagrams rasterized via html2canvas for full visual parity.
+    // Rasterizes a diagram's SVG container to a PNG via html2canvas (its own script
+    // tag, not re-exposed by the html2pdf bundle despite that bundling html2canvas
+    // internally for the PDF path) and returns a docx ImageRun sized to a fixed width.
     async function svgContainerToImageRun(containerEl, displayWidth) {
         const canvas = await html2canvas(containerEl, { scale: 2, backgroundColor: '#f8fafc' });
         const dataUrl = canvas.toDataURL('image/png');
