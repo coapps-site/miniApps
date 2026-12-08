@@ -2067,12 +2067,20 @@
             result.internalLengthMM = Math.max(a, b);
             result.internalWidthMM = Math.min(a, b);
         }
-        const panelMatch = norm.match(/Wall\s*Panel[\s\S]{0,40}?(\d+(?:\.\d+)?)\s*mm/i);
+        // Wall panel thickness: "Wall Panel ... 50mm thick panel" (template A) or
+        // "Wall ... 50mm Panel" (template B, parts-list style) — both have "Wall" followed
+        // somewhere by an "NNmm" figure, so match on that alone rather than requiring
+        // "Wall Panel" as one combined label.
+        const panelMatch = norm.match(/\bWall\b[\s\S]{0,40}?(\d+(?:\.\d+)?)\s*mm/i);
         if (panelMatch) result.wallPanelMM = parseFloat(panelMatch[1]);
 
-        const doorPairRe = (label) => new RegExp(label + '[\\s\\S]{0,40}?W\\s*(\\d+(?:\\.\\d+)?)\\s*[xX]\\s*H\\s*(\\d+(?:\\.\\d+)?)', 'i');
+        // Door/window sizes: "W1000XH2100" (template A) or bare "1000*2100" (template B,
+        // no W/H prefix) — make the W/H prefixes optional so both formats match.
+        const doorPairRe = (label) => new RegExp(label + '[\\s\\S]{0,40}?W?\\s*(\\d+(?:\\.\\d+)?)\\s*[\\*xX]\\s*H?\\s*(\\d+(?:\\.\\d+)?)', 'i');
         const single = norm.match(doorPairRe('Single\\s*door'));
         if (single) result.singleDoor = { w: parseFloat(single[1]), h: parseFloat(single[2]) };
+        const doubleDoor = norm.match(doorPairRe('Double\\s*door'));
+        if (doubleDoor) result.doubleDoor = { w: parseFloat(doubleDoor[1]), h: parseFloat(doubleDoor[2]) };
         const emergency = norm.match(doorPairRe('Emergency\\s*door'));
         if (emergency) result.emergencyDoor = { w: parseFloat(emergency[1]), h: parseFloat(emergency[2]) };
         const rollup = norm.match(doorPairRe('Roll-?up\\s*door'));
@@ -2117,7 +2125,7 @@
         });
 
         const infoItems = [];
-        ['singleDoor', 'emergencyDoor', 'rollupDoor', 'window'].forEach(key => {
+        ['singleDoor', 'doubleDoor', 'emergencyDoor', 'rollupDoor', 'window'].forEach(key => {
             const d = detected[key];
             if (d) infoItems.push((key.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase())) + ': W' + d.w + ' x H' + d.h + ' mm (detected &mdash; no matching field in this tool, for reference only)');
         });
