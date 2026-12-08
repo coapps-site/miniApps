@@ -593,6 +593,10 @@
                         <option value="yes">Yes</option>
                     </select>
                 </div>
+                <div class="input-group hanger-field" hidden>
+                    <label>Hanger Rated Capacity (kN, per hanger)</label>
+                    <input type="number" id="hangerCapacity" step="0.1" value="14">
+                </div>
                 <div class="input-group">
                     <label>Post Moment of Inertia I<sub>x</sub> (cm⁴)</label>
                     <input type="number" id="postInertia" step="1" value="125">
@@ -665,7 +669,15 @@
                     <input type="number" id="headerModulus" step="1" value="15">
                 </div>
             </div>
-            <p class="hint">Trusses span the shorter side of the footprint's bounding box and repeat at S<sub>truss</sub> centres along the longer side, with a minimum of 2 trusses regardless of spacing. This is a simplification for a non-rectangular plan &mdash; verify it matches your actual intended truss layout, especially for strongly asymmetric polygons (e.g. a long thin bay), and set Truss Span Direction explicitly if the bounding box is square or the automatic choice doesn't match. Truss spans of 12.0m or more require top suspended support (Check 18); below 12.0m no top suspended support is required. Base Anchor Spacing s<sub>a</sub> is the centre-to-centre spacing of anchors along the base track on a straight run &mdash; typically 4&ndash;5m, independent of Post Spacing S<sub>post</sub> &mdash; and sets the tributary width for Check 15's per-anchor shear demand. Top Anchor Spacing s<sub>at</sub> is the equivalent spacing for the top track (typically ~1.2m) and sets the tributary width for Check 19; both checks share the same Fastener Shear Capacity V<sub>rd</sub>. For a Cantilever support condition the top is free (no reaction), so Check 19 demand is zero by definition. Post Cross-Section Area A<sub>x</sub> is the actual metal area of the extruded aluminum box profile (from the mill certificate/section table) &mdash; it cannot be derived from I<sub>x</sub> or Z<sub>x</sub>, which describe bending stiffness and capacity, not area &mdash; and is used for the axial stress term in Check 14's interaction ratio. <strong>Vehicle/Forklift Impact Loading (Check 20) is optional and off by default</strong> &mdash; enable it only to get a secondary structural verification of the post under a specified lateral impact force and height. This check is not a substitute for preventing the impact in the first place: any risk of vehicle/forklift collision with wall panels or posts should primarily be controlled by external and/or operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures) regardless of this check's result. <strong>Door/Window Opening (Checks 21&ndash;22) is optional and off by default</strong> &mdash; Minimal mode checks the flanking jamb post's bending capacity under the extra tributary width the opening redistributes onto it (per the selected method); Full mode adds a header/lintel bending check for the member spanning the opening, assumed simply supported between jambs, carrying the wall panel strip above the opening up to the top track, using the same 240 MPa assumed yield as the post checks. Neither mode checks the header's end connections, bearing, or the jamb's own axial/combined capacity under the added opening load &mdash; verify those separately in your header/lintel design.</strong></p>
+            <div class="hanger-field" hidden>
+                <label style="font-weight:600; font-size:13px; display:block; margin:10px 0 6px;">Suspended Hanger Positions (distance along truss span, m) &mdash; recommendation only, see note below</label>
+                <table class="vertex-table">
+                    <thead><tr><th>#</th><th>Position (m from truss start)</th><th></th></tr></thead>
+                    <tbody id="hangerTableBody"></tbody>
+                </table>
+                <button type="button" class="ghost-btn" id="addHangerBtn">+ Add Hanger Position</button>
+            </div>
+            <p class="hint">Trusses span the shorter side of the footprint's bounding box and repeat at S<sub>truss</sub> centres along the longer side, with a minimum of 2 trusses regardless of spacing. This is a simplification for a non-rectangular plan &mdash; verify it matches your actual intended truss layout, especially for strongly asymmetric polygons (e.g. a long thin bay), and set Truss Span Direction explicitly if the bounding box is square or the automatic choice doesn't match. Truss spans of 12.0m or more require top suspended support (Check 18); below 12.0m no top suspended support is required. Base Anchor Spacing s<sub>a</sub> is the centre-to-centre spacing of anchors along the base track on a straight run &mdash; typically 4&ndash;5m, independent of Post Spacing S<sub>post</sub> &mdash; and sets the tributary width for Check 15's per-anchor shear demand. Top Anchor Spacing s<sub>at</sub> is the equivalent spacing for the top track (typically ~1.2m) and sets the tributary width for Check 19; both checks share the same Fastener Shear Capacity V<sub>rd</sub>. For a Cantilever support condition the top is free (no reaction), so Check 19 demand is zero by definition. Post Cross-Section Area A<sub>x</sub> is the actual metal area of the extruded aluminum box profile (from the mill certificate/section table) &mdash; it cannot be derived from I<sub>x</sub> or Z<sub>x</sub>, which describe bending stiffness and capacity, not area &mdash; and is used for the axial stress term in Check 14's interaction ratio. <strong>Vehicle/Forklift Impact Loading (Check 20) is optional and off by default</strong> &mdash; enable it only to get a secondary structural verification of the post under a specified lateral impact force and height. This check is not a substitute for preventing the impact in the first place: any risk of vehicle/forklift collision with wall panels or posts should primarily be controlled by external and/or operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures) regardless of this check's result. <strong>Door/Window Opening (Checks 21&ndash;22) is optional and off by default</strong> &mdash; Minimal mode checks the flanking jamb post's bending capacity under the extra tributary width the opening redistributes onto it (per the selected method); Full mode adds a header/lintel bending check for the member spanning the opening, assumed simply supported between jambs, carrying the wall panel strip above the opening up to the top track, using the same 240 MPa assumed yield as the post checks. Neither mode checks the header's end connections, bearing, or the jamb's own axial/combined capacity under the added opening load &mdash; verify those separately in your header/lintel design. <strong>Suspended Hanger Reaction (Check 23) is optional</strong> and appears when Top Suspended Support Provided is set to Yes. It estimates each hanger's tensile reaction from its tributary length along the truss (the span between its neighbouring hangers/supports, treated as independent simple sub-spans with a conservative 1.25&times; allowance for continuous-beam effects this simplified approach doesn't otherwise capture), and compares the governing (highest) reaction against the Hanger Rated Capacity you declare for your actual hardware. For reference only &mdash; a 10mm 7&times;19 stainless steel wire rope hanger typically has a working load limit on the order of ~13&ndash;15 kN (based on a ~65&ndash;75 kN breaking strength with a standard 5:1 safety factor); always use your hardware's actual certified rated capacity, not this figure. <strong>The hanger positions entered here are a design recommendation only &mdash; any on-site relocation of these hangers must be communicated back to the designer for review and revision of this report</strong>, since each hanger's calculated load depends on its actual spacing from its neighbours.</strong></p>
         </div>
 
         <!-- SECTION 7: LOADS & SERVICE ALLOCATIONS -->
@@ -784,6 +796,7 @@
                     <tr><td>20</td><td>Mullion Post Impact Resistance (Optional)</td><td id="p20_val">-</td><td id="p20_lim">-</td><td id="p20_stat">-</td><td id="p20_plain">-</td></tr>
                     <tr><td>21</td><td>Opening Jamb Post Bending (Optional)</td><td id="p21_val">-</td><td id="p21_lim">-</td><td id="p21_stat">-</td><td id="p21_plain">-</td></tr>
                     <tr><td>22</td><td>Header/Lintel Bending (Optional)</td><td id="p22_val">-</td><td id="p22_lim">-</td><td id="p22_stat">-</td><td id="p22_plain">-</td></tr>
+                    <tr><td>23</td><td>Suspended Hanger Reaction (Optional)</td><td id="p23_val">-</td><td id="p23_lim">-</td><td id="p23_stat">-</td><td id="p23_plain">-</td></tr>
                 </tbody>
             </table>
         </div>
@@ -954,6 +967,7 @@
                     <tr><td>20</td><td>Mullion Post Impact Resistance (Optional)</td><td class="formula-code">M<sub>impact</sub> = F<sub>impact</sub> · h<sub>impact</sub> (Cantilever) or F<sub>impact</sub> · h<sub>impact</sub> · (L&minus;h<sub>impact</sub>) / L (other)</td><td>&lt;= M<sub>post,rd</sub>; off by default &mdash; see hint</td></tr>
                     <tr><td>21</td><td>Opening Jamb Post Bending (Optional)</td><td class="formula-code">M<sub>jamb</sub> = q<sub>air</sub> · W<sub>trib</sub> · L&sup2; · C<sub>m</sub></td><td>&lt;= M<sub>post,rd</sub>; off by default &mdash; see hint</td></tr>
                     <tr><td>22</td><td>Header/Lintel Bending (Optional, Full mode)</td><td class="formula-code">M<sub>header</sub> = q<sub>air</sub> · (H<sub>r</sub>&minus;H<sub>o</sub>) · W<sub>o</sub>&sup2; / 8</td><td>&lt;= M<sub>header,rd</sub>; off by default &mdash; see hint</td></tr>
+                    <tr><td>23</td><td>Suspended Hanger Reaction (Optional)</td><td class="formula-code">R<sub>hanger</sub> = w · L<sub>trib</sub> · 1.25 (w = q<sub>tot</sub> · S<sub>truss</sub>)</td><td>&lt;= Hanger Rated Capacity (declared); off by default &mdash; see hint</td></tr>
                 </tbody>
             </table>
         </div>
@@ -981,7 +995,7 @@
         facingModulus: "210", facingYield: "280", coreCompModulus: "4.0",
         coreShearModulus: "2.5", coreShearStrength: "0.08",
         tempIn: "20", tempOut: "35", coeffAlpha: "0.000012", targetFreq: "8.0",
-        postSpacing: "2.40", trussSpacing: "3.00", trussDirection: "auto", topSuspendedSupport: "no", postInertia: "125",
+        postSpacing: "2.40", trussSpacing: "3.00", trussDirection: "auto", topSuspendedSupport: "no", hangerCapacity: "14", postInertia: "125",
         postModulus: "22", postArea: "8.5", fastenerShear: "2.2", anchorSpacing: "4.50", topAnchorSpacing: "1.20",
         considerImpact: "no", impactForce: "25", impactHeight: "0.75", considerOpening: "no", openingWidth: "1.00", openingTribMethod: "halfhalf", openingTribWidth: "1.80", openingHeight: "2.10", headerModulus: "15",
         diffPressure: "50", walkoverLoad: "100.0", otherServices: "10.0",
@@ -1100,7 +1114,9 @@
             { id: 'openingTribMethod', label: 'Jamb Tributary Width Method', showIf: () => document.getElementById('considerOpening').value !== 'no' },
             { id: 'openingTribWidth', label: 'Jamb Tributary Width (Direct Entry)', unit: 'm', showIf: () => document.getElementById('considerOpening').value !== 'no' && document.getElementById('openingTribMethod').value === 'direct' },
             { id: 'openingHeight', label: 'Opening Height Ho', unit: 'm', showIf: () => document.getElementById('considerOpening').value === 'full' },
-            { id: 'headerModulus', label: 'Header/Lintel Section Modulus Zh', unit: 'cm³', showIf: () => document.getElementById('considerOpening').value === 'full' }
+            { id: 'headerModulus', label: 'Header/Lintel Section Modulus Zh', unit: 'cm³', showIf: () => document.getElementById('considerOpening').value === 'full' },
+            { id: 'hangerCapacity', label: 'Hanger Rated Capacity', unit: 'kN', showIf: () => document.getElementById('topSuspendedSupport').value === 'yes' },
+            { label: 'Suspended Hanger Positions', compute: () => hangerPositions.join(', ') + ' m', showIf: () => document.getElementById('topSuspendedSupport').value === 'yes' }
         ] },
         { title: 'Loading & Services Allocations', fields: [
             { id: 'diffPressure', label: 'Air Differential Pressure qair', unit: 'Pa' },
@@ -1304,6 +1320,51 @@
         document.querySelectorAll(".opening-full-field").forEach(el => { el.hidden = !(considered && full); });
     }
 
+    // Suspended hanger positions (Check 23) — a user-editable list of distances along the
+    // truss span, since real hanger spacing is uneven in practice (driven by ducting/
+    // services/structure above) and each hanger's reaction depends on its actual neighbours,
+    // not just a count. See the Section 6 hint for the "recommendation only, confirm with
+    // designer on relocation" disclaimer this list carries through to the report.
+    let hangerPositions = [6.00];
+
+    function renderHangerTable() {
+        const tbody = document.getElementById('hangerTableBody');
+        tbody.innerHTML = hangerPositions.map((p, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td><input type="number" step="0.1" value="${p}" data-hindex="${i}"></td>
+                <td><button type="button" class="vertex-remove-btn" data-hindex="${i}" ${hangerPositions.length <= 1 ? 'disabled title="At least one hanger position is needed"' : ''}>Remove</button></td>
+            </tr>
+        `).join('');
+        tbody.querySelectorAll('input').forEach(inp => {
+            inp.addEventListener('input', () => {
+                const idx = parseInt(inp.dataset.hindex, 10);
+                hangerPositions[idx] = parseFloat(inp.value) || 0;
+                saveDraft();
+            });
+        });
+        tbody.querySelectorAll('.vertex-remove-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (hangerPositions.length <= 1) return;
+                hangerPositions.splice(parseInt(btn.dataset.hindex, 10), 1);
+                renderHangerTable();
+                saveDraft();
+            });
+        });
+    }
+
+    function addHangerPosition() {
+        const last = hangerPositions[hangerPositions.length - 1];
+        hangerPositions.push(Number.isFinite(last) ? last : 6.00);
+        renderHangerTable();
+        saveDraft();
+    }
+
+    function updateHangerUI() {
+        const show = document.getElementById('topSuspendedSupport').value === 'yes';
+        document.querySelectorAll('.hanger-field').forEach(el => { el.hidden = !show; });
+    }
+
     function selectTopologyCard(value) {
         const select = document.getElementById("supportCondition");
         select.value = value;
@@ -1340,18 +1401,22 @@
         document.querySelectorAll("#inputForm input[id], #inputForm select[id]").forEach(el => { state[el.id] = el.value; });
         state._mmDirty = JSON.stringify(Array.from(mmDirty));
         state._vertices = JSON.stringify(vertices);
+        state._hangerPositions = JSON.stringify(hangerPositions);
         return state;
     }
     function applyState(state) {
         mmDirty = new Set(state._mmDirty ? JSON.parse(state._mmDirty) : []);
         vertices = state._vertices ? JSON.parse(state._vertices) : DEFAULT_VERTICES.map(v => ({ ...v }));
+        hangerPositions = state._hangerPositions ? JSON.parse(state._hangerPositions) : [6.00];
         document.querySelectorAll("#inputForm input[id], #inputForm select[id]").forEach(el => {
             if (Object.prototype.hasOwnProperty.call(state, el.id)) el.value = state[el.id];
         });
+        renderHangerTable();
         updateFootprintUI();
         updateSupportConditionUI();
         updateImpactUI();
         updateOpeningUI();
+        updateHangerUI();
         updateMaterialMechanicsLive();
     }
     function saveDraft() {
@@ -1426,6 +1491,8 @@
         updateSupportConditionUI();
         updateImpactUI();
         updateOpeningUI();
+        renderHangerTable();
+        updateHangerUI();
         updateMaterialMechanicsLive();
         renderTruss(2);
         let heroCollapsed = true;
@@ -1446,6 +1513,8 @@
         document.getElementById("considerImpact").addEventListener("change", () => { updateImpactUI(); saveDraft(); });
         document.getElementById("considerOpening").addEventListener("change", () => { updateOpeningUI(); saveDraft(); });
         document.getElementById("openingTribMethod").addEventListener("change", () => { updateOpeningUI(); saveDraft(); });
+        document.getElementById("topSuspendedSupport").addEventListener("change", () => { updateHangerUI(); saveDraft(); });
+        document.getElementById("addHangerBtn").addEventListener("click", addHangerPosition);
         document.querySelectorAll(".topology-card").forEach(card => {
             card.addEventListener("click", () => selectTopologyCard(card.dataset.value));
             card.addEventListener("keydown", e => {
@@ -1814,6 +1883,60 @@
             p22_plain.innerText = 'Not assessed — this optional check was not enabled.';
         }
 
+
+        // Check 23 (Optional): Suspended Hanger Reaction.
+        // Runs whenever Top Suspended Support is provided (regardless of whether the
+        // >=12m threshold required it). Hanger positions divide the truss span into
+        // independent simple sub-spans (ignoring continuous-beam redistribution between
+        // them, with a conservative 1.25x allowance for the interior-support effects this
+        // simplification doesn't capture); each hanger's tributary length is half the gap
+        // to each neighbour (or to the truss end). Reports the governing (highest) reaction
+        // against the user's declared hanger hardware capacity. Hanger positions are a
+        // design recommendation only -- any on-site relocation must be communicated back
+        // to the designer for review and revision of this report.
+        const p23_val = document.getElementById('p23_val');
+        const p23_lim = document.getElementById('p23_lim');
+        const p23_stat = document.getElementById('p23_stat');
+        const p23_plain = document.getElementById('p23_plain');
+        if (topSupportProvided) {
+            const hangerCapacity = parseFloat(document.getElementById('hangerCapacity').value); // kN
+            const positions = hangerPositions.filter(p => Number.isFinite(p));
+            const distinctCount = new Set(positions.map(p => p.toFixed(4))).size;
+            const positionsValid = positions.length === hangerPositions.length
+                && positions.length > 0
+                && positions.every(p => p > 0 && p < trussSpanDim)
+                && distinctCount === positions.length
+                && Number.isFinite(hangerCapacity) && hangerCapacity > 0;
+            if (!positionsValid) {
+                reportBlocked = true;
+                allChecksAcceptable = false;
+                p23_val.innerText = "Invalid input";
+                p23_lim.innerText = "0 < position < " + trussSpanDim.toFixed(2) + "m (truss span), distinct; 0 < capacity";
+                p23_stat.innerHTML = '<span class="status-badge invalid">INVALID &mdash; FIX INPUT</span>';
+                p23_plain.innerText = 'One or more hanger positions are outside the truss span (0 to ' + trussSpanDim.toFixed(2) + 'm), duplicated, or the Hanger Rated Capacity is not positive. Report export is blocked until this is corrected.';
+                recommendations.push("Check 23 (Suspended Hanger Reaction) input is out of range: each hanger position must be a distinct value strictly between 0 and the " + trussSpanDim.toFixed(2) + "m truss span, and Hanger Rated Capacity must be positive. Correct the input before this report can be exported.");
+            } else {
+                const sorted = positions.slice().sort((a, b) => a - b);
+                const w = q_tot * S_truss; // kg/m tributary load along the truss run
+                let governing = 0, governingPos = sorted[0];
+                sorted.forEach((pos, i) => {
+                    const before = i === 0 ? pos / 2 : (pos - sorted[i - 1]) / 2;
+                    const after = i === sorted.length - 1 ? (trussSpanDim - pos) / 2 : (sorted[i + 1] - pos) / 2;
+                    const tribLength = before + after;
+                    const reaction_kN = (w * tribLength) * 9.81 / 1000 * 1.25;
+                    if (reaction_kN > governing) { governing = reaction_kN; governingPos = pos; }
+                });
+                const p23_pass = governing <= hangerCapacity;
+                setParamRow('p23', governing.toFixed(3) + " kN at " + governingPos.toFixed(2) + "m", "<= " + hangerCapacity.toFixed(2) + " kN per hanger (declared)", p23_pass);
+                if (!p23_pass) { recommendations.push("Suspended hanger reaction (Check 23, optional) at " + governingPos.toFixed(2) + "m exceeds the declared Hanger Rated Capacity (" + hangerCapacity.toFixed(2) + " kN). Add more hangers, relocate them to reduce the governing tributary length, or specify hardware with a higher rated capacity. Note: any change to hanger positions must be communicated back to the designer for review and revision of this report."); allChecksAcceptable = false; }
+            }
+        } else {
+            p23_val.innerText = "Not assessed";
+            p23_lim.innerText = "Optional — top suspended support not provided";
+            p23_stat.innerHTML = '<span class="status-badge na">NOT ASSESSED</span>';
+            p23_plain.innerText = 'Not assessed — Top Suspended Support Provided is set to No, so no hanger reaction has been verified.';
+        }
+
         // Dynamic Updates to Banners & Captions
         document.getElementById('diag1DT').textContent = deltaT.toFixed(0);
         document.getElementById('diag2I2').textContent = (L_L + I2).toFixed(0);
@@ -1955,7 +2078,8 @@
         p19: { pass: 'Ceiling-track anchor bolts easily resist the push from air differential pressure.', fail: 'Ceiling-track anchor bolts are overloaded — space anchors closer together or use stronger bolts.' },
         p20: { pass: 'Post has adequate structural capacity for the specified impact scenario. This is a secondary verification only — crash risk should still be controlled primarily by external/operational means (bollards, guardrails, traffic management, exclusion zones, operator procedures).', fail: 'Post does not have adequate structural capacity for the specified impact scenario — reduce or eliminate exposure. Note: structural capacity is a secondary safeguard only; any risk of vehicle/forklift collision should primarily be controlled by external/operational means such as but not limited to bollards, guardrails, traffic management, exclusion zones, operator procedures etc., not relied on structurally.' },
         p21: { pass: 'The post next to the door/window opening easily carries the extra load redistributed onto it from the opening.', fail: 'The post next to the door/window opening is overloaded by the extra load redistributed onto it from the opening — upgrade that post\'s section or reduce the opening width.' },
-        p22: { pass: 'The header/lintel beam over the opening easily carries the wall panel load above it.', fail: 'The header/lintel beam over the opening is overloaded — upgrade its section modulus or reduce the opening width. Note: this checks header bending only, not its end connections or bearing onto the jambs — verify those separately.' }
+        p22: { pass: 'The header/lintel beam over the opening easily carries the wall panel load above it.', fail: 'The header/lintel beam over the opening is overloaded — upgrade its section modulus or reduce the opening width. Note: this checks header bending only, not its end connections or bearing onto the jambs — verify those separately.' },
+        p23: { pass: 'Each suspended hanger easily carries its share of the ceiling load within its declared rated capacity. Hanger positions are a design recommendation only — any on-site relocation must be communicated back to the designer for review and revision of this report.', fail: 'At least one suspended hanger is overloaded relative to its declared rated capacity. Note: hanger positions are a design recommendation only — any on-site relocation must be communicated back to the designer for review and revision of this report.' }
     };
 
     let plainFailures = [];
