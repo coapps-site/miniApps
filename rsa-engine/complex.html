@@ -331,6 +331,21 @@
             </div>
         </div>
 
+        <!-- SECTION 1B: REFERENCE DRAWING (OPTIONAL) -->
+        <div class="section-panel">
+            <div class="panel-title">Reference Drawing (Optional)</div>
+            <p class="hint">Paste (Ctrl+V after clicking the box below) or upload an image of the project's general arrangement / assembly drawing (e.g. an Airkey GA drawing) purely for visual reference in the exported report. <strong>This is for reference only &mdash; it does not extract or auto-fill any dimensions.</strong> To pull dimensions automatically from a PDF/DXF file, use "Import from Drawing" in the header instead.</p>
+            <div id="referenceDrawingPasteTarget" tabindex="0" style="border: 2px dashed var(--border); border-radius: 6px; padding: 14px; text-align: center; color: var(--text-muted); font-size: 12px; cursor: text; outline: none;">
+                Click here, then paste an image (Ctrl+V) &mdash; or choose a file below
+            </div>
+            <div style="margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <label class="file-button" style="display: inline-flex;">Choose Image File<input type="file" id="referenceDrawingFile" accept="image/*" style="display:none;"></label>
+                <button type="button" class="ghost" id="referenceDrawingRemoveBtn" style="display:none;" onclick="clearReferenceDrawing()">Remove</button>
+                <span id="referenceDrawingFileName" style="font-size: 11px; color: var(--text-muted);"></span>
+            </div>
+            <img id="referenceDrawingPreview" style="display:none; max-width: 100%; max-height: 220px; margin-top: 10px; border: 1px solid var(--border); border-radius: 4px;">
+        </div>
+
         <!-- SECTION 2: GEOMETRY -->
         <div class="section-panel">
             <div class="panel-title">2. Room Dimensions & Panel Geometry (Complex / Polygon Footprint)</div>
@@ -1048,6 +1063,17 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- PAGE 4: ATTACHMENT 3 - REFERENCE DRAWING (only rendered if the user attached one) -->
+        <div id="referenceDrawingPageBreak" class="page-break" style="display:none;"></div>
+        <div id="referenceDrawingSheet" style="display:none;">
+            <div class="report-header">
+                <h2>ATTACHMENT 3: REFERENCE DRAWING</h2>
+                <p>Attached for visual context only &mdash; not used to derive any input or calculated value in this report</p>
+            </div>
+            <img id="reportReferenceDrawingImg" style="display:block; max-width: 100%; margin: 10px auto;">
+            <p id="reportReferenceDrawingCaption" style="text-align:center; font-size: 10px; color: #60717a; margin-top: 4px;"></p>
+        </div>
     </div>
 
     <button id="pdfExportBtn" class="action-btn" style="display:none; background-color:#16a34a; margin-top:20px;" onclick="exportToPDF()">EXPORT COMPLETE 5-PAGE PDF REPORT</button>
@@ -1520,20 +1546,23 @@
 
     function collectState() {
         const state = {};
-        document.querySelectorAll("#inputForm input[id], #inputForm select[id]").forEach(el => { state[el.id] = el.value; });
+        document.querySelectorAll("#inputForm input[id]:not([type='file']), #inputForm select[id]").forEach(el => { state[el.id] = el.value; });
         state._mmDirty = JSON.stringify(Array.from(mmDirty));
         state._vertices = JSON.stringify(vertices);
         state._hangerPositions = JSON.stringify(hangerPositions);
+        state._referenceDrawing = referenceDrawing ? JSON.stringify(referenceDrawing) : '';
         return state;
     }
     function applyState(state) {
         mmDirty = new Set(state._mmDirty ? JSON.parse(state._mmDirty) : []);
         vertices = state._vertices ? JSON.parse(state._vertices) : DEFAULT_VERTICES.map(v => ({ ...v }));
         hangerPositions = state._hangerPositions ? JSON.parse(state._hangerPositions) : [6.00];
-        document.querySelectorAll("#inputForm input[id], #inputForm select[id]").forEach(el => {
+        document.querySelectorAll("#inputForm input[id]:not([type='file']), #inputForm select[id]").forEach(el => {
             if (Object.prototype.hasOwnProperty.call(state, el.id)) el.value = state[el.id];
         });
         renderHangerTable();
+        referenceDrawing = state._referenceDrawing ? JSON.parse(state._referenceDrawing) : null;
+        updateReferenceDrawingUI();
         updateFootprintUI();
         updateSupportConditionUI();
         updateImpactUI();
@@ -1542,6 +1571,87 @@
         updateFFUUI();
         updateMaterialMechanicsLive();
     }
+
+    // Reference Drawing (Optional): a plain image attachment (paste or upload) shown as its own
+    // page in the exported report for visual context only -- it is never read for dimensions or
+    // any other value (that is what "Import from Drawing" in the header is for).
+    let referenceDrawing = null; // { dataUrl, width, height, name }
+
+    function readImageFile(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => resolve({ dataUrl: reader.result, width: img.naturalWidth, height: img.naturalHeight, name: file.name || 'pasted-image' });
+                img.onerror = () => reject(new Error('Could not read this file as an image.'));
+                img.src = reader.result;
+            };
+            reader.onerror = () => reject(new Error('Could not read this file.'));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function setReferenceDrawingFromFile(file) {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+            alert('Please choose or paste an image file (PNG, JPG, etc.).');
+            return;
+        }
+        try {
+            referenceDrawing = await readImageFile(file);
+            updateReferenceDrawingUI();
+            saveDraft();
+        } catch (e) {
+            alert(e.message);
+        }
+    }
+
+    function clearReferenceDrawing() {
+        referenceDrawing = null;
+        document.getElementById('referenceDrawingFile').value = '';
+        updateReferenceDrawingUI();
+        saveDraft();
+    }
+
+    function updateReferenceDrawingUI() {
+        const preview = document.getElementById('referenceDrawingPreview');
+        const removeBtn = document.getElementById('referenceDrawingRemoveBtn');
+        const nameEl = document.getElementById('referenceDrawingFileName');
+        const reportImg = document.getElementById('reportReferenceDrawingImg');
+        const reportCaption = document.getElementById('reportReferenceDrawingCaption');
+        const reportSheet = document.getElementById('referenceDrawingSheet');
+        const reportBreak = document.getElementById('referenceDrawingPageBreak');
+        if (referenceDrawing) {
+            preview.src = referenceDrawing.dataUrl;
+            preview.style.display = 'block';
+            removeBtn.style.display = 'inline-block';
+            nameEl.textContent = referenceDrawing.name;
+            reportImg.src = referenceDrawing.dataUrl;
+            reportCaption.textContent = referenceDrawing.name;
+            reportSheet.style.display = 'block';
+            reportBreak.style.display = 'block';
+        } else {
+            preview.style.display = 'none';
+            removeBtn.style.display = 'none';
+            nameEl.textContent = '';
+            reportImg.src = '';
+            reportCaption.textContent = '';
+            reportSheet.style.display = 'none';
+            reportBreak.style.display = 'none';
+        }
+    }
+
+    document.getElementById('referenceDrawingFile').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) setReferenceDrawingFromFile(e.target.files[0]);
+    });
+    document.getElementById('referenceDrawingPasteTarget').addEventListener('paste', (e) => {
+        const items = (e.clipboardData && e.clipboardData.items) || [];
+        for (const item of items) {
+            if (item.type && item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) { setReferenceDrawingFromFile(file); e.preventDefault(); return; }
+            }
+        }
+    });
     function saveDraft() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); } catch (e) { /* storage unavailable */ }
     }
@@ -2651,6 +2761,25 @@
 
             children.push(new Paragraph({ text: 'Formula Reference Sheet', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }));
             children.push(tableFromRows(['#', 'Analysis Parameter', 'Formula', 'Acceptance Criterion'], formulaRows));
+
+            if (referenceDrawing) {
+                children.push(new Paragraph({ text: 'Attachment 3: Reference Drawing', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }));
+                children.push(new Paragraph({ children: [new TextRun({ text: 'Attached for visual context only — not used to derive any input or calculated value in this report.', italics: true })] }));
+                children.push(new Paragraph({ text: '' }));
+                const res = await fetch(referenceDrawing.dataUrl);
+                const buffer = await res.arrayBuffer();
+                const maxWidth = 550, maxHeight = 700;
+                let w = referenceDrawing.width, h = referenceDrawing.height;
+                const scale = Math.min(maxWidth / w, maxHeight / h, 1);
+                w = Math.round(w * scale); h = Math.round(h * scale);
+                const mimeMatch = /^data:image\/(\w+);/.exec(referenceDrawing.dataUrl);
+                const imgType = mimeMatch && mimeMatch[1] === 'png' ? 'png' : (mimeMatch && mimeMatch[1] === 'gif' ? 'gif' : (mimeMatch && mimeMatch[1] === 'bmp' ? 'bmp' : 'jpg'));
+                children.push(new Paragraph({
+                    alignment: AlignmentType.CENTER,
+                    children: [new ImageRun({ type: imgType, data: buffer, transformation: { width: w, height: h } })]
+                }));
+                children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: referenceDrawing.name, italics: true, size: 16 })] }));
+            }
 
             const doc = new Document({ sections: [{ children }] });
             const blob = await Packer.toBlob(doc);
