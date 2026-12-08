@@ -592,6 +592,7 @@
                         <option value="160C">160C</option>
                         <option value="280C" selected>280C</option>
                         <option value="360C">360C</option>
+                        <option value="450C">450C</option>
                     </select>
                 </div>
                 <div class="input-group">
@@ -1356,9 +1357,10 @@
     const TRUSS_SIZES = {
         '160C': { depth: 160, I: 174, Z: 21.6, selfWeight: 5.3, E: 210 },
         '280C': { depth: 280, I: 657, Z: 46.6, selfWeight: 6.4, E: 210 },
-        '360C': { depth: 360, I: 1155, Z: 63.6, selfWeight: 7.0, E: 210 }
+        '360C': { depth: 360, I: 1155, Z: 63.6, selfWeight: 7.0, E: 210 },
+        '450C': { depth: 450, I: 1885, Z: 83.2, selfWeight: 7.8, E: 210 }
     };
-    const TRUSS_SIZE_ORDER = ['160C', '280C', '360C'];
+    const TRUSS_SIZE_ORDER = ['160C', '280C', '360C', '450C'];
 
     const SUPPORT_CONDITIONS = {
         simple:     { momentCoef: 1 / 8,  deflCoef: 5 / 384, thermalCoef: 1 / 8,  reactionFrac: 0.5, topReactionFrac: 0.5, bucklingK: 1.0, useBraceSpacing: false },
@@ -2121,6 +2123,21 @@
         const delta_truss_limit = (delta_truss_segLength * 1000) / 240;
         const p24_pass = delta_truss_governing <= delta_truss_limit;
         setParamRow('p24', delta_truss_governing.toFixed(1) + " mm (" + delta_truss_segLength.toFixed(2) + "m segment)", "<= " + delta_truss_limit.toFixed(1) + " mm (L/240)", p24_pass);
+
+        // Back-solve the deflection-limited equivalent overhead areal capacity (kg/m2) of the
+        // selected truss size over its governing segment, net of its own self-weight, so the
+        // flat 150 kg/m2 (Check 9) / 25 kg/m2 (Check 17) policy caps can be checked against an
+        // actual calculated capacity rather than taken on faith. Informational only -- it does
+        // not change Check 9/17's pass/fail, which remain governed by the flat caps as specified.
+        const w_cap_total_N_per_mm = (delta_truss_limit * 384 * E_truss_MPa * I_truss_mm4) / (5 * Math.pow(delta_truss_segLength * 1000, 4));
+        const w_cap_ceiling_N_per_mm = Math.max(0, w_cap_total_N_per_mm - (trussSizeData.selfWeight * 9.81 / 1000));
+        const q_truss_cap = (w_cap_ceiling_N_per_mm * 1000 / 9.81) / S_truss;
+        const pct_vs_q_tot_limit = ((q_truss_cap - q_tot_limit) / q_tot_limit) * 100;
+        const pct_vs_I2_limit = ((q_truss_cap - I2_limit) / I2_limit) * 100;
+        const capNote = " For reference: over its governing " + delta_truss_segLength.toFixed(2) + "m segment, truss " + trussSizeKey + "'s deflection-limited (L/240) capacity, net of self-weight, corresponds to an equivalent overhead areal load of ~" + q_truss_cap.toFixed(0) + " kg/m². That is " + (pct_vs_q_tot_limit >= 0 ? pct_vs_q_tot_limit.toFixed(0) + "% above" : Math.abs(pct_vs_q_tot_limit).toFixed(0) + "% below") + " the flat " + q_tot_limit.toFixed(0) + " kg/m² Check 9 policy cap, and " + (pct_vs_I2_limit >= 0 ? pct_vs_I2_limit.toFixed(0) + "% above" : Math.abs(pct_vs_I2_limit).toFixed(0) + "% below") + " the flat " + I2_limit.toFixed(0) + " kg/m² Check 17 cap (Check 17's 25 kg/m² is a sub-allocation within Check 9's total, not an independent beam capacity, so this second comparison is for context only). This is a deflection check on the estimated catalog section properties, not a certified capacity -- verify against your mill certificate before using it to justify a change to the flat policy caps.";
+        document.getElementById('p24_plain').innerText += capNote;
+        if (plainResults.length > 0) plainResults[plainResults.length - 1].text += capNote;
+
         const trussSizeIdx = TRUSS_SIZE_ORDER.indexOf(trussSizeKey);
         if (!p24_pass) {
             if (trussSizeIdx < TRUSS_SIZE_ORDER.length - 1) {
