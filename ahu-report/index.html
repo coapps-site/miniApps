@@ -622,10 +622,24 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
     const w = .62198 * pv / Math.max(.01, pressure - pv);
     const h = 1.006 * t + w * (2501 + 1.86 * t);
     const dewPoint = pv > 0 ? 237.29 * Math.log(pv / .61078) / (17.2694 - Math.log(pv / .61078)) : -80;
-    const wetBulb = t * Math.atan(.151977 * Math.sqrt(rh + 8.313659)) + Math.atan(t + rh)
-      - Math.atan(rh - 1.676331) + .00391838 * Math.pow(rh,1.5) * Math.atan(.023101 * rh) - 4.686035;
+    const wetBulb = wetBulbPressureAware(t, rh, pv, pressure);
     const specificVolume = .287042 * (t + 273.15) * (1 + 1.607858 * w) / pressure;
     return { t, rh, w, gkg: w * 1000, h, dewPoint, wetBulb, specificVolume };
+  }
+  // Replaces a previous pressure-invariant Stull (2011) approximation with an iterative
+  // Sprung psychrometer solve, so wetBulb stays consistent with this file's other
+  // pressure-aware properties (w, h, specificVolume) at non-standard altitude pressure.
+  function wetBulbPressureAware(t, rh, pv, pressure) {
+    if (rh >= 100) return t;
+    let lo = pv > 0 ? Math.max(-80, 237.29 * Math.log(pv / .61078) / (17.2694 - Math.log(pv / .61078))) : -80;
+    let hi = t;
+    const A = 0.000662;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      const balance = saturationPressure(mid) - A * pressure * (t - mid) - pv;
+      if (balance > 0) hi = mid; else lo = mid;
+    }
+    return (lo + hi) / 2;
   }
   function stateFromTW(t, w, pressure=100.8) {
     const pv = pressure * w / (.62198 + w);
@@ -661,9 +675,12 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
         const summerEnvelope = n(r.exteriorArea) > 0
           ? Math.max(0, n(r.uValue) * n(r.exteriorArea) * (n(p.summerDb) - n(p.indoorDb)) / 1000)
           : n(r.area) * n(r.envelopeWm2) / 1000;
+        // Fallback method has no U-value, so a certified winter loss can't be computed directly;
+        // approximate it by scaling the flat summer W/m² gain rate proportionally to the
+        // winter/summer temperature-differential ratio (guarded against a near-zero summer dT).
         const winterEnvelope = n(r.exteriorArea) > 0
           ? Math.max(0, n(r.uValue) * n(r.exteriorArea) * (n(p.indoorDb) - n(p.winterDb)) / 1000)
-          : 0;
+          : Math.max(0, n(r.area) * n(r.envelopeWm2) / 1000 * (n(p.indoorDb) - n(p.winterDb)) / Math.max(0.1, n(p.summerDb) - n(p.indoorDb)));
         const sensible = occupantSensible + lighting + equipment + ffu + summerEnvelope;
         const moisture = n(r.occupantLatentW) > 0
           ? n(r.people) * n(r.occupantLatentW) * 3.6 / 2450
@@ -695,7 +712,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       const mixed = stateFromHW(mixedH, mixedW, n(p.altitudePressure,100.8));
       const coilMass = coilAir * rho / 3600;
       const cooling = Math.max(0, coilMass * (mixedH - coilOff.h)) * (1 + n(p.coilMargin)/100);
-      const reheat = Math.max(0, coilMass * (supply.h - coilOff.h));
+      const reheat = Math.max(0, coilMass * (supply.h - coilOff.h)) * (1 + n(p.coilMargin)/100);
       const freshMass = freshAir * rho / 3600;
       const winterEnvelope = sum(rooms, "winterEnvelope");
       const casingLoss = IS_OUTDOOR
@@ -710,10 +727,11 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       const thermalAir = sum(rooms, "thermalAir");
       const cleanAir = sum(rooms, "cleanAir");
       const warnings = [];
-      if (freshAir > coilAir) warnings.push("Outdoor air exceeds coil airflow");
+      if (freshRequired > supplyAir) warnings.push("Outdoor air exceeds total supply airflow");
+      if (coilOff.w > mixed.w) warnings.push("Coil-off humidity ratio exceeds mixed-air humidity ratio — a cooling/dehumidifying coil cannot add moisture; check Coil-off DB/RH inputs");
       if (oaRatio > .5) warnings.push("High primary outdoor-air ratio");
       if (rooms.some(r => r.supplyAir < r.exhaust + r.leakage)) warnings.push("Room supply below exhaust + leakage");
-      if (secondaryReturn > supplyAir - freshAir) warnings.push("Secondary return exceeds available recirculation");
+      if (n(ahu.secondaryReturn) > Math.max(0, supplyAir - freshRequired)) warnings.push("Secondary return exceeds available recirculation — value has been capped");
       if (!n(ahu.pressurePa)) warnings.push("Fan pressure not entered");
       return {...ahu, rooms, supplyAir, freshAir, secondaryReturn, coilAir, primaryReturn, oaRatio, mixedH, mixedW, mixed,
         cooling, reheat, heating, casingLoss, frostHeat, humidification, absorbedFan, motorRequired, motorSelected,
@@ -913,7 +931,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
     ["Humidity ratio","w = 0.62198 pv / (P − pv)","Calculates kg water per kg dry air at atmospheric pressure P."],
     ["Moist-air enthalpy","h = 1.006 T + w(2501 + 1.86 T)","Calculates moist-air enthalpy in kJ/kg dry air."],
     ["Dew-point temperature","Tdp = 237.29 ln(pv / 0.61078) / [17.2694 − ln(pv / 0.61078)]","Calculates the temperature at which the air becomes saturated at its current vapour pressure."],
-    ["Wet-bulb temperature","Twb = Stull correlation (T, RH)","Approximates thermodynamic wet-bulb temperature for engineering presentation; coil duties continue to use exact humidity ratio and enthalpy equations."],
+    ["Wet-bulb temperature","Twb solved from psat(Twb) − A·P·(T − Twb) = pv","Pressure-aware psychrometer (Sprung) solve for engineering presentation, consistent with project altitude pressure; coil duties continue to use exact humidity ratio and enthalpy equations."],
     ["Specific volume","v = 0.287042 (T + 273.15)(1 + 1.607858w) / P","Calculates moist-air specific volume in m³/kg dry air."],
     ["Room volume","V = A × H","Area multiplied by clear room height. AHU totals sum every room; this corrects the source AHU-301 total-volume error."],
     ["Occupant sensible heat","Qpeople = N × qpeople / 1,000","Number of people multiplied by entered sensible heat per person."],
