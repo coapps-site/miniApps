@@ -1104,6 +1104,7 @@
     <button id="pdfExportBtn" class="action-btn" style="display:none; background-color:#16a34a; margin-top:20px;" onclick="exportToPDF()">EXPORT COMPLETE 5-PAGE PDF REPORT</button>
     <button id="docxExportBtn" class="action-btn" style="display:none; background-color:#2563eb; margin-top:10px;" onclick="exportToDocx()">EXPORT REPORT AS .DOCX</button>
 </main>
+<style>.app-footer{border-top:1px solid var(--border);color:var(--text-muted);font-size:10px;padding:14px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}</style><footer class="app-footer no-print"><span>&copy; <span id="appFooterYear"></span> CoApps Ltd.</span><span>Design-stage structural verification only &mdash; not an installation certification. See the exported report for full terms.</span></footer><script>document.getElementById('appFooterYear').textContent=new Date().getFullYear()</script>
 
 <script>
     const STORAGE_KEY = "rsaEngineDraftComplex";
