@@ -23,7 +23,7 @@ function calc(){let cs=rows.map(section);document.querySelectorAll('#grid tbody 
 // Each system (Supply/Return/Boost/Outdoor/Extract) is assumed served by its own fan --
 // duty is computed PER SYSTEM, not summed across them. Summing losses across different
 // systems would conflate distinct fans that don't share a duty point in a real installation.
-let eff=+$('#eff').value/100,systems=[...new Set(rows.map(r=>r.system))],duty=systems.map(sys=>{let idx=rows.map((r,i)=>r.system===sys?i:-1).filter(i=>i>=0),flow=Math.max(...idx.map(i=>rows[i].flow),0),press=idx.reduce((a,i)=>a+cs[i].total,0),maxv=Math.max(...idx.map(i=>cs[i].v),0),power=(flow/3600)*press/(1000*eff);return{sys,flow,press,maxv,power}}),head=duty.find(d=>d.sys==='Supply')||duty[0]||{flow:0,press:0,maxv:0,power:0};
+let eff=+$('#eff').value/100,systems=[...new Set(rows.map(r=>r.system))],duty=systems.map(sys=>{let idx=rows.map((r,i)=>r.system===sys?i:-1).filter(i=>i>=0),flow=Math.max(...idx.map(i=>rows[i].flow),0),press=idx.reduce((a,i)=>a+cs[i].total,0),maxv=Math.max(...idx.map(i=>cs[i].v),0),power=(flow/3600)*press/(1000*eff);return{sys,flow,press,maxv,power}}),head=duty.find(d=>d.sys==='Supply')||duty[0]||{flow:0,press:0,maxv:0,power:0};window.lastDuty=duty;
 $('#mflow').textContent=fmt(head.flow,0)+' m³/h';$('#mpress').textContent=fmt(head.press)+' Pa';$('#mvel').textContent=fmt(head.maxv)+' m/s';$('#mpower').textContent=fmt(head.power,2)+' kW';let mx=Math.max(...cs.map(c=>c.total),1);$('#chart').innerHTML=cs.map((c,i)=>`<div class="bar"><span>${rows[i].id} · ${rows[i].system}</span><div class="track"><div class="fill" style="width:${100*c.total/mx}%"></div></div><b>${fmt(c.total)} Pa</b></div>`).join('');$('#audit').innerHTML=`<dl>${duty.map(d=>`<div><dt>${d.sys} design airflow</dt><dd>${fmt(d.flow,0)} m³/h</dd></div><div><dt>${d.sys} index-run pressure (sum of its entered sections)</dt><dd>${fmt(d.press)} Pa</dd></div><div><dt>${d.sys} maximum duct velocity</dt><dd>${fmt(d.maxv)} m/s</dd></div><div><dt>${d.sys} fan input at ${fmt(eff*100,0)}%</dt><dd>${fmt(d.power,2)} kW</dd></div>`).join('')}</dl><div class="note">Each system is assumed to be served by its own fan -- duty is not summed across systems (e.g. Supply + Return). Within one system, confirm the connected index path rather than summing mutually parallel branches.</div>`;let original=$('#grid'),table=original.cloneNode(true);table.removeAttribute('id');table.querySelectorAll('select').forEach((select,i)=>select.value=original.querySelectorAll('select')[i].value);table.querySelectorAll('input,select,button').forEach(el=>el.replaceWith(document.createTextNode(el.value||'')));$('#reportTable').innerHTML=table.outerHTML;$('#reportFan').innerHTML=$('#audit').innerHTML;save()}
 function addRow(){rows.push({id:'N'+(rows.length+1),system:'Supply',from:'Node',to:'Node',flow:1000,shape:'Rect',w:400,h:300,L:5,rough:.09,k:1,comp:0});render()}function delRow(i){rows.splice(i,1);render()}function newProject(){if(!confirm('Start a new Air Network project? Current unsaved changes will be cleared.'))return;rows=structuredClone(defaults);localStorage.removeItem('airkeyNetwork');$('#rho').value=1.2;$('#eff').value=70;render();go('inputs')}function save(){localStorage.airkeyNetwork=JSON.stringify(rows)}function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}function exportJSON(){let data={schema:'airkey-hvac-project',schemaVersion:'1.0.0',origin:'AIRKEY Air Network Engine',project:{name:'Nigg Subsea Cable Factory',location:'Nigg, Highlands, Scotland'},airNetwork:{airDensity:+$('#rho').value,fanEfficiency:+$('#eff').value,sections:rows}};download(JSON.stringify(data,null,2),'airkey-hvac-project.json','application/json')}function download(s,n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();URL.revokeObjectURL(a.href)}function importClick(){$('#file').value='';$('#file').click()}function importJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader;rd.onload=()=>{try{let d=JSON.parse(rd.result);if(d.schema!=='airkey-hvac-project'||!d.airNetwork)throw Error();rows=d.airNetwork.sections;$('#rho').value=d.airNetwork.airDensity||1.2;$('#eff').value=d.airNetwork.fanEfficiency||70;render();alert('Project data imported successfully.')}catch(x){alert('This is not a compatible AIRKEY Air Network file.')}};rd.readAsText(f)}render();
 
@@ -230,6 +230,43 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
 (function(){
 const NOISE_BANDS=[63,125,250,500,1000,2000,4000];
 const DEFAULT_FAN_LW=[92,86,80,78,78,74,71];
+/* Catalog-anchored overall LwA figures (ebm-papst), one representative mid-size/mid-duty-point
+   figure per fan family -- these are NOT full octave-band spectra (the catalogs only publish
+   overall dB(A) per duty point), so each is used only to re-anchor the existing generic
+   7-band shape above (same relative shape, shifted by a constant dB offset so the log sum
+   matches the catalog figure). See task notes for source line references:
+   - RadiPac Standard: 86 dB(A), size 400mm (R3G400PA2703/K3G400PW0301 family), catalog page 169
+   - RadiPac High Pressure: 97 dB(A), size 400mm (K3G400HB4101), catalog page 173
+   - RadiFit: 95 dB(A), size 310mm (D3G310GG0501 family), catalog page 172
+   - RadiCal: 83 dB(A), size 355mm (R3G355-RB03 family), curve E mid duty point */
+const FAN_FAMILIES={
+ 'Generic':{label:'Generic (default)',lwa:null},
+ 'RadiPac Standard':{label:'RadiPac Standard',lwa:86,pressMin:0,pressMax:1500},
+ 'RadiPac HP':{label:'RadiPac High Pressure',lwa:97,pressMin:1500,pressMax:2500},
+ 'RadiFit':{label:'RadiFit',lwa:95,pressMin:0,pressMax:800},
+ 'RadiCal':{label:'RadiCal',lwa:83,pressMin:0,pressMax:800}
+};
+/* Overall dBA of the generic placeholder shape, used as the baseline when re-anchoring to a
+   catalog figure above (constant-dB shift keeps the shape, fixes the overall level). */
+const DEFAULT_SHAPE_OVERALL=10*Math.log10(DEFAULT_FAN_LW.reduce((s,v)=>s+Math.pow(10,v/10),0));
+function scaledBandsForFamily(key){
+ let f=FAN_FAMILIES[key];
+ if(!f||f.lwa==null)return DEFAULT_FAN_LW.slice();
+ let diff=f.lwa-DEFAULT_SHAPE_OVERALL;
+ return DEFAULT_FAN_LW.map(v=>+(v+diff).toFixed(1));
+}
+/* Simple rule-of-thumb duty bands per family, approximate only (design-stage sanity flag,
+   not a selection-software result). Based on catalog-stated static pressure ranges:
+   RadiPac Standard = general-purpose plenum duty up to ~1500 Pa; RadiPac High Pressure
+   explicitly rated to ~2500 Pa; RadiFit/RadiCal = compact/retrofit/FFU duty, lower pressure. */
+function familyFitsDuty(key,press){
+ let f=FAN_FAMILIES[key];
+ if(!f||f.lwa==null)return true;
+ return press>=f.pressMin&&press<=f.pressMax;
+}
+function recommendFamilies(press){
+ return Object.keys(FAN_FAMILIES).filter(k=>FAN_FAMILIES[k].lwa!=null&&familyFitsDuty(k,press)).map(k=>FAN_FAMILIES[k].label);
+}
 const RECT_ATTEN=[
  {pa:.26,v:[.98,.66,.33,.33]},
  {pa:.13,v:[1.15,.66,.33,.20]},
@@ -270,7 +307,8 @@ function loadNoiseState(){
 }
 function saveNoiseState(){try{localStorage.airkeyNoise=JSON.stringify(noiseState)}catch(e){}}
 function ensureSystemNoise(sys){
- if(!noiseState.fans[sys])noiseState.fans[sys]={bands:DEFAULT_FAN_LW.slice(),declared:false};
+ if(!noiseState.fans[sys])noiseState.fans[sys]={bands:DEFAULT_FAN_LW.slice(),declared:false,family:'Generic'};
+ if(!noiseState.fans[sys].family)noiseState.fans[sys].family='Generic';
  if(!noiseState.fit[sys])noiseState.fit[sys]={elbows:0,branches:0};
 }
 function nearestBin(list,key,val){
@@ -330,6 +368,16 @@ function calcSystemNoise(sys){
  let target=getTargetNC();
  return{sys,Lw,ductTotal,fitTotal,endRefl,netLw,Lp,rating,target,pass:rating<=target};
 }
+function renderDutyFlag(sys){
+ let el=document.querySelector(`[data-duty-flag="${sys}"]`);
+ if(!el)return;
+ let d=(window.lastDuty||[]).find(x=>x.sys===sys);
+ if(!d){el.innerHTML='';return}
+ let fam=(noiseState.fans[sys]||{}).family||'Generic';
+ if(fam==='Generic'||familyFitsDuty(fam,d.press)){el.innerHTML='';return}
+ let recs=recommendFamilies(d.press);
+ el.innerHTML=`<div class="note" style="border-left-color:var(--r);margin-bottom:8px"><span class="bad">Selected family may not suit this system's duty (${fmt(d.press)} Pa @ ${fmt(d.flow,0)} m&sup3;/h).</span> Consider: ${recs.length?recs.join(', '):'none of the listed families cover this duty point'}.</div>`;
+}
 window.renderNoisePanel=function(){
  loadNoiseState();
  let systems=[...new Set(rows.map(r=>r.system))];
@@ -343,9 +391,10 @@ window.renderNoisePanel=function(){
  if(body)body.style.display='block';
  systems.forEach(ensureSystemNoise);
  document.getElementById('noiseFans').innerHTML=systems.map(sys=>{
-  let f=noiseState.fans[sys],fit=noiseState.fit[sys];
-  return `<div class="noise-sys"><h3>${sys}</h3><div class="note" style="margin-bottom:8px"><b>Fan sound power Lw (dB) &mdash; <span data-flag="${sys}">${f.declared?'user-declared':'default placeholder'}</span>.</b> Placeholder &mdash; pending manufacturer confirmation. Override per octave band below.</div><div class="noise-bandrow">${NOISE_BANDS.map((b,i)=>`<label>${b}Hz<input type="number" value="${f.bands[i]}" data-noise-fan="${sys}" data-band="${i}"></label>`).join('')}</div><div class="controls" style="margin-top:8px"><label>Unlined 90&deg; elbows <input type="number" min="0" value="${fit.elbows}" data-noise-fit="${sys}" data-fitkey="elbows" style="width:60px"></label><label>Branch takeoffs <input type="number" min="0" value="${fit.branches}" data-noise-fit="${sys}" data-fitkey="branches" style="width:60px"></label></div></div>`;
+  let f=noiseState.fans[sys],fit=noiseState.fit[sys],fam=f.family||'Generic';
+  return `<div class="noise-sys"><h3>${sys}</h3><div class="note" style="margin-bottom:8px"><b>Fan sound power Lw (dB) &mdash; <span data-flag="${sys}">${f.declared?'user-declared':'default placeholder'}</span>.</b> Placeholder &mdash; pending manufacturer confirmation. Override per octave band below.</div><div class="controls" style="margin-bottom:8px"><label>Fan family <select data-noise-family="${sys}">${Object.keys(FAN_FAMILIES).map(k=>`<option value="${k}" ${fam===k?'selected':''}>${FAN_FAMILIES[k].label}</option>`).join('')}</select></label></div>${fam!=='Generic'?`<div class="note" style="margin-bottom:8px"><small>Overall level anchored to a representative ebm-papst ${FAN_FAMILIES[fam].label} catalog figure (${FAN_FAMILIES[fam].lwa} dB(A)); octave-band shape is a generic approximation, not measured per-band data.</small></div>`:''}<div data-duty-flag="${sys}"></div><div class="noise-bandrow">${NOISE_BANDS.map((b,i)=>`<label>${b}Hz<input type="number" value="${f.bands[i]}" data-noise-fan="${sys}" data-band="${i}"></label>`).join('')}</div><div class="controls" style="margin-top:8px"><label>Unlined 90&deg; elbows <input type="number" min="0" value="${fit.elbows}" data-noise-fit="${sys}" data-fitkey="elbows" style="width:60px"></label><label>Branch takeoffs <input type="number" min="0" value="${fit.branches}" data-noise-fit="${sys}" data-fitkey="branches" style="width:60px"></label></div></div>`;
  }).join('');
+ systems.forEach(renderDutyFlag);
  document.getElementById('noiseFans').querySelectorAll('[data-noise-fan]').forEach(el=>el.onchange=e=>{
   let sys=e.target.dataset.noiseFan,i=+e.target.dataset.band;
   ensureSystemNoise(sys);
@@ -354,6 +403,15 @@ window.renderNoisePanel=function(){
   let flag=document.querySelector(`[data-flag="${sys}"]`);
   if(flag)flag.textContent='user-declared';
   saveNoiseState();
+ });
+ document.getElementById('noiseFans').querySelectorAll('[data-noise-family]').forEach(el=>el.onchange=e=>{
+  let sys=e.target.dataset.noiseFamily,fam=e.target.value;
+  ensureSystemNoise(sys);
+  noiseState.fans[sys].family=fam;
+  noiseState.fans[sys].bands=scaledBandsForFamily(fam);
+  noiseState.fans[sys].declared=fam!=='Generic';
+  saveNoiseState();
+  renderNoisePanel();
  });
  document.getElementById('noiseFans').querySelectorAll('[data-noise-fit]').forEach(el=>el.onchange=e=>{
   let sys=e.target.dataset.noiseFit,k=e.target.dataset.fitkey;
