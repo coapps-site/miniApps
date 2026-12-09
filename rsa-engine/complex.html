@@ -718,6 +718,13 @@
                     <input type="number" id="walkoverLoad" step="5" value="100.0">
                 </div>
                 <div class="input-group">
+                    <label>Walkover Access Permitted?</label>
+                    <select id="walkoverRequired">
+                        <option value="yes" selected>Yes — must meet 100 kg/m² standard</option>
+                        <option value="no">No — designer waives walkover access</option>
+                    </select>
+                </div>
+                <div class="input-group">
                     <label>Services Load Allocation I<sub>2</sub> (kg/m²)</label>
                     <input type="number" id="otherServices" step="0.5" value="10.0">
                 </div>
@@ -1101,7 +1108,7 @@
         postSpacing: "2.40", trussSpacing: "3.00", trussDirection: "auto", trussSize: "280C", topSuspendedSupport: "no", hangerCapacity: "14", postInertia: "125",
         postModulus: "22", postArea: "8.5", fastenerShear: "2.2", anchorSpacing: "4.50", topAnchorSpacing: "1.20",
         considerImpact: "no", impactForce: "25", impactHeight: "0.75", considerOpening: "no", openingWidth: "1.00", openingTribMethod: "halfhalf", openingTribWidth: "1.80", openingHeight: "2.10", headerModulus: "15",
-        diffPressure: "50", walkoverLoad: "100.0", otherServices: "10.0",
+        diffPressure: "50", walkoverLoad: "100.0", walkoverRequired: "yes", otherServices: "10.0",
         mepLoad: "8.5", equipmentPoint: "25.0", considerFFU: "no", ffuUnitWeight: "15", ffuModuleWidth: "600", ffuModuleLength: "1200", ffuCoverageMode: "percent", ffuCoverage: "30", ffuCount: "10"
     };
 
@@ -1225,6 +1232,7 @@
         { title: 'Loading & Services Allocations', fields: [
             { id: 'diffPressure', label: 'Air Differential Pressure qair', unit: 'Pa' },
             { id: 'walkoverLoad', label: 'Walkover Live Load LL', unit: 'kg/m²' },
+            { id: 'walkoverRequired', label: 'Walkover Access Permitted?' },
             { id: 'otherServices', label: 'Services Load Allocation I2', unit: 'kg/m²' },
             { id: 'mepLoad', label: 'Ducting & Cable Tray Load qmep', unit: 'kg/m²' },
             { id: 'equipmentPoint', label: 'Concentrated Equipment Load Peq', unit: 'kg' },
@@ -1903,10 +1911,26 @@
         setParamRow('p7', delta_tot.toFixed(2) + " mm", "<= " + delta_tot_limit.toFixed(2) + " mm (L/200)", p7_pass);
         if (!p7_pass) { recommendations.push("Total combined deflection exceeds serviceability limit L/200."); allChecksAcceptable = false; }
 
-        const L_L_limit = 100.0; 
-        const p8_pass = L_L >= L_L_limit;
-        setParamRow('p8', L_L.toFixed(1) + " kg/m²", ">= " + L_L_limit.toFixed(1) + " kg/m² Specified", p8_pass);
-        if (!p8_pass) { recommendations.push("Walkover live load capacity is below standard 100 kg/m² requirement. Note: this is a load capacity check only; walking on the ceiling is not advisable without specific fall arrest and edge protection arrangements regardless of this result."); allChecksAcceptable = false; }
+        const L_L_limit = 100.0;
+        const walkoverRequired = document.getElementById('walkoverRequired').value === 'yes';
+        if (walkoverRequired) {
+            const p8_pass = L_L >= L_L_limit;
+            setParamRow('p8', L_L.toFixed(1) + " kg/m²", ">= " + L_L_limit.toFixed(1) + " kg/m² Specified", p8_pass);
+            if (!p8_pass) { recommendations.push("Walkover live load capacity is below standard 100 kg/m² requirement. Note: this is a load capacity check only; walking on the ceiling is not advisable without specific fall arrest and edge protection arrangements regardless of this result."); allChecksAcceptable = false; }
+        } else {
+            // Designer has explicitly waived walkover access for this room -- the ceiling is
+            // not being designed to carry maintenance foot traffic at all, so a declared L_L
+            // below 100 kg/m² here is a deliberate design decision, not a structural deficiency.
+            // Recorded as a distinct "not required" state rather than REVISE, same reasoning as
+            // Check 20's optional-impact handling, so this doesn't misrepresent a design choice
+            // as a defect needing correction.
+            document.getElementById('p8_val').innerText = L_L.toFixed(1) + " kg/m²";
+            document.getElementById('p8_lim').innerText = "Not required — walkover access waived by designer";
+            document.getElementById('p8_stat').innerHTML = '<span class="status-badge na">NOT REQUIRED</span>';
+            const p8PlainText = 'Walkover access is waived by design for this room — the ceiling is not intended to carry maintenance foot traffic, so its declared load rating (' + L_L.toFixed(1) + ' kg/m²) is not checked against the 100 kg/m² standard. This must be clearly communicated on site: nobody should walk on this ceiling.';
+            document.getElementById('p8_plain').innerText = p8PlainText;
+            plainResults.push({ pass: true, text: p8PlainText, review: false });
+        }
 
         // Truss span direction: trusses span the shorter bounding-box side and repeat along
         // the longer side. This is a simplification for a non-rectangular polygon footprint \u2014
@@ -2291,11 +2315,23 @@
 
         const trussSizeIdx = TRUSS_SIZE_ORDER.indexOf(trussSizeKey);
         if (!p24_pass) {
+            // Three independent, equally valid ways to bring this governing segment back
+            // within L/240 -- upsizing the truss is one option, not the only one. Adding/
+            // repositioning a suspended hanger (Check 23) shortens the governing sub-span
+            // directly, and tightening truss spacing (S_truss) reduces the tributary line
+            // load on every truss; either can resolve this without a size change at all.
+            let rec24 = "Truss " + trussSizeKey + " sags more than L/240 over its governing " + delta_truss_segLength.toFixed(2) + "m segment. Any of the following can resolve this: ";
+            const options = [];
             if (trussSizeIdx < TRUSS_SIZE_ORDER.length - 1) {
-                recommendations.push("Truss " + trussSizeKey + " sags more than L/240 over its governing " + delta_truss_segLength.toFixed(2) + "m segment. Consider the next catalog size up: " + TRUSS_SIZE_ORDER[trussSizeIdx + 1] + ".");
-            } else {
-                recommendations.push("Truss " + trussSizeKey + " (largest catalog size) still sags more than L/240 over its governing " + delta_truss_segLength.toFixed(2) + "m segment. Reduce the span (e.g. add/reposition a suspended hanger) or consult the designer for a non-catalog section.");
+                options.push("use the next catalog size up (" + TRUSS_SIZE_ORDER[trussSizeIdx + 1] + ")");
             }
+            options.push("add or reposition a suspended hanger (see Check 23) to shorten this governing sub-span");
+            options.push("reduce truss spacing (S_truss = " + S_truss.toFixed(2) + "m) to lower the tributary load on each truss");
+            if (trussSizeIdx === TRUSS_SIZE_ORDER.length - 1) {
+                options.push("consult the designer for a non-catalog section");
+            }
+            rec24 += options.join("; ") + ".";
+            recommendations.push(rec24);
             allChecksAcceptable = false;
         } else if (delta_truss_governing <= delta_truss_limit * 0.5 && trussSizeIdx > 0) {
             recommendations.push("Truss " + trussSizeKey + " is using less than half its deflection allowance (" + delta_truss_governing.toFixed(1) + " of " + delta_truss_limit.toFixed(1) + " mm) — the next catalog size down (" + TRUSS_SIZE_ORDER[trussSizeIdx - 1] + ") may be a more economical choice for this span, subject to confirming its bending capacity too.");
