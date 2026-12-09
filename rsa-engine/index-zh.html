@@ -1097,6 +1097,13 @@
             <img id="reportReferenceDrawingImg" style="display:block; max-width: 100%; margin: 10px auto;">
             <p id="reportReferenceDrawingCaption" style="text-align:center; font-size: 10px; color: #60717a; margin-top: 4px;"></p>
         </div>
+
+        <div style="margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 8px; line-height: 1.5; color: #60717a;">
+            <strong>设计阶段报告 — 非安装验证证明</strong><br>
+            本报告基于所提供的输入参数，提供设计阶段的结构核验，仅用于支持初步设计决策。本报告不对实际安装情况进行认证、验证或担保，除 AIRKEY ENVIROTECH CO., LTD 以外，不构成任何盖章或密封工程认证文件。<br><br>
+            客户有责任（可自行或通过其工程负责人）在施工前，依据其项目所在地适用的法规、标准及监管机构要求，获取相应的结构审查、验证及盖章认证，并确认已安装的结构与本报告所反映的设计相符。<br><br>
+            AIRKEY ENVIROTECH CO., LTD 不对本报告满足任何特定法规、规范或认证要求作出任何保证，亦不对以本报告替代司法管辖区要求的注册工程师审查所产生的后果承担责任。
+        </div>
     </div>
 
     <button id="pdfExportBtn" class="action-btn" style="display:none; background-color:#16a34a; margin-top:20px;" onclick="exportToPDF()">导出完整PDF报告（5页）</button>
@@ -2694,6 +2701,23 @@
                 }));
                 children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: referenceDrawing.name, italics: true, size: 16 })] }));
             }
+
+            // Disclaimer: small print at the very end of the report, matching the PDF's
+            // 8px end-of-report block.
+            children.push(new Paragraph({
+                spacing: { before: 300 },
+                border: { top: { color: 'CCCCCC', space: 4, style: BorderStyle.SINGLE, size: 4 } },
+                children: [new TextRun({ text: '设计阶段报告 — 非安装验证证明', bold: true, size: 16, color: '60717A' })]
+            }));
+            children.push(new Paragraph({
+                children: [new TextRun({ text: '本报告基于所提供的输入参数，提供设计阶段的结构核验，仅用于支持初步设计决策。本报告不对实际安装情况进行认证、验证或担保，除 AIRKEY ENVIROTECH CO., LTD 以外，不构成任何盖章或密封工程认证文件。', size: 16, color: '60717A' })]
+            }));
+            children.push(new Paragraph({
+                children: [new TextRun({ text: '客户有责任（可自行或通过其工程负责人）在施工前，依据其项目所在地适用的法规、标准及监管机构要求，获取相应的结构审查、验证及盖章认证，并确认已安装的结构与本报告所反映的设计相符。', size: 16, color: '60717A' })]
+            }));
+            children.push(new Paragraph({
+                children: [new TextRun({ text: 'AIRKEY ENVIROTECH CO., LTD 不对本报告满足任何特定法规、规范或认证要求作出任何保证，亦不对以本报告替代司法管辖区要求的注册工程师审查所产生的后果承担责任。', size: 16, color: '60717A' })]
+            }));
 
             const doc = new Document({ sections: [{ children }] });
             const blob = await Packer.toBlob(doc);

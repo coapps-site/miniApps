@@ -1082,6 +1082,13 @@
             <img id="reportReferenceDrawingImg" style="display:block; max-width: 100%; margin: 10px auto;">
             <p id="reportReferenceDrawingCaption" style="text-align:center; font-size: 10px; color: #60717a; margin-top: 4px;"></p>
         </div>
+
+        <div style="margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 8px; line-height: 1.5; color: #60717a;">
+            <strong>DESIGN-STAGE REPORT — NOT AN INSTALLATION CERTIFICATION</strong><br>
+            This report presents a design-stage structural verification based on the inputs provided and is intended to support preliminary design decisions only. It does not certify, validate, or warrant the as-built installation, and it is not a stamped or sealed engineering certification other than Airkey Envirotech Co. Ltd.<br><br>
+            It is the customer's responsibility — directly or through their own engineer of record — to obtain any structural review, validation, and stamping required by the applicable local codes, standards, and regulatory authorities for their specific project and jurisdiction prior to construction, and to verify that the installed structure matches the design reflected in this report.<br><br>
+            Airkey Envirotech Co., Ltd makes no representation that this report satisfies any specific regulatory, code, or certification requirement, and accepts no liability for its use in place of a jurisdiction-required licensed engineering review.
+        </div>
     </div>
 
     <button id="pdfExportBtn" class="action-btn" style="display:none; background-color:#16a34a; margin-top:20px;" onclick="exportToPDF()">EXPORT COMPLETE 5-PAGE PDF REPORT</button>
@@ -2817,6 +2824,23 @@
                 }));
                 children.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: referenceDrawing.name, italics: true, size: 16 })] }));
             }
+
+            // Disclaimer: small print at the very end of the report, matching the PDF's
+            // 8px end-of-report block.
+            children.push(new Paragraph({
+                spacing: { before: 300 },
+                border: { top: { color: 'CCCCCC', space: 4, style: BorderStyle.SINGLE, size: 4 } },
+                children: [new TextRun({ text: 'DESIGN-STAGE REPORT — NOT AN INSTALLATION CERTIFICATION', bold: true, size: 16, color: '60717A' })]
+            }));
+            children.push(new Paragraph({
+                children: [new TextRun({ text: "This report presents a design-stage structural verification based on the inputs provided and is intended to support preliminary design decisions only. It does not certify, validate, or warrant the as-built installation, and it is not a stamped or sealed engineering certification other than Airkey Envirotech Co. Ltd.", size: 16, color: '60717A' })]
+            }));
+            children.push(new Paragraph({
+                children: [new TextRun({ text: "It is the customer's responsibility — directly or through their own engineer of record — to obtain any structural review, validation, and stamping required by the applicable local codes, standards, and regulatory authorities for their specific project and jurisdiction prior to construction, and to verify that the installed structure matches the design reflected in this report.", size: 16, color: '60717A' })]
+            }));
+            children.push(new Paragraph({
+                children: [new TextRun({ text: 'Airkey Envirotech Co., Ltd makes no representation that this report satisfies any specific regulatory, code, or certification requirement, and accepts no liability for its use in place of a jurisdiction-required licensed engineering review.', size: 16, color: '60717A' })]
+            }));
 
             const doc = new Document({ sections: [{ children }] });
             const blob = await Packer.toBlob(doc);
