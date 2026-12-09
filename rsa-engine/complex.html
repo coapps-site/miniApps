@@ -1788,7 +1788,85 @@
         });
     });
 
+    // Core input validation: every field a check's demand or capacity actually divides or
+    // multiplies by, gated BEFORE any calculation runs -- a blank field (parseFloat('') -> NaN)
+    // or a negative load/dimension previously propagated silently into every downstream check
+    // (NaN cells, or a negative demand trivially satisfying "<= limit" and showing ACCEPTABLE
+    // even while the overall banner said REVISION REQUIRED). Returns an array of problem
+    // strings; an empty array means every core input is usable.
+    const CORE_VALIDATION_RULES = [
+        { id: 'roomLength', label: 'Room Length (L_r)', min: 0, strict: true },
+        { id: 'roomWidth', label: 'Room Width (W_r)', min: 0, strict: true },
+        { id: 'roomHeight', label: 'Room Net Height (H_r)', min: 0, strict: true },
+        { id: 'notchLength', label: 'L-Shape Notch Length (Ln)', min: 0, strict: true, requiredIf: () => document.getElementById('roomShape')?.value === 'L-Shaped' },
+        { id: 'notchWidth', label: 'L-Shape Notch Width (Wn)', min: 0, strict: true, requiredIf: () => document.getElementById('roomShape')?.value === 'L-Shaped' },
+        { id: 'braceSpacing', label: 'Effective Brace/Girt Spacing', min: 0, strict: true, requiredIf: () => document.getElementById('supportCondition').value === 'braced' },
+        { id: 'panelWidth', label: 'Panel Width (B)', min: 0, strict: true },
+        { id: 'coreThickness', label: 'Core Thickness (D_c)', min: 0, strict: true },
+        { id: 'facingThickness', label: 'Facing Thickness (t_f)', min: 0, strict: true },
+        { id: 'facingModulus', label: 'Facing Steel Modulus (E_s)', min: 0, strict: true },
+        { id: 'facingYield', label: 'Facing Yield Strength (f_y)', min: 0, strict: true },
+        { id: 'coreCompModulus', label: 'Core Compressive Modulus (E_c)', min: 0, strict: true },
+        { id: 'coreShearModulus', label: 'Core Shear Modulus (G_c)', min: 0, strict: true },
+        { id: 'coreShearStrength', label: 'Core Shear Strength (f_vk)', min: 0, strict: true },
+        { id: 'mmMrd', label: 'Derived Panel Bending Capacity (M_rd)', min: 0, strict: true },
+        { id: 'mmSigmaAllow', label: 'Derived Facing Allowable Stress', min: 0, strict: true },
+        { id: 'mmWrinkle', label: 'Derived Wrinkling Allowable Stress', min: 0, strict: true },
+        { id: 'mmBpanel', label: 'Derived Panel Flexural Rigidity', min: 0, strict: true },
+        { id: 'tempIn', label: 'Indoor Temperature (T_in)' },
+        { id: 'tempOut', label: 'Outdoor Temperature (T_out)' },
+        { id: 'coeffAlpha', label: 'Thermal Expansion Coefficient (alpha)', min: 0 },
+        { id: 'targetFreq', label: 'Target Natural Frequency (f_min)', min: 0, strict: true },
+        { id: 'postSpacing', label: 'Post Spacing (S_post)', min: 0, strict: true },
+        { id: 'trussSpacing', label: 'Truss Spacing (S_truss)', min: 0, strict: true },
+        { id: 'postInertia', label: 'Post Moment of Inertia (I_x)', min: 0, strict: true },
+        { id: 'postModulus', label: 'Post Section Modulus (Z_x)', min: 0, strict: true },
+        { id: 'postArea', label: 'Post Cross-Section Area (A_x)', min: 0, strict: true },
+        { id: 'fastenerShear', label: 'Fastener Shear Capacity (V_rd)', min: 0, strict: true },
+        { id: 'anchorSpacing', label: 'Base Anchor Spacing (s_a)', min: 0, strict: true },
+        { id: 'topAnchorSpacing', label: 'Top Anchor Spacing (s_at)', min: 0, strict: true },
+        { id: 'diffPressure', label: 'Air Differential Pressure (q_air)', min: 0 },
+        { id: 'walkoverLoad', label: 'Walkover Live Load (L_L)', min: 0 },
+        { id: 'otherServices', label: 'Services Load Allocation (I_2)', min: 0 },
+        { id: 'mepLoad', label: 'Ducting & Cable Tray Load (q_mep)', min: 0 },
+        { id: 'equipmentPoint', label: 'Concentrated Equipment Load (P_eq)', min: 0 },
+        { id: 'openingWidth', label: 'Opening Width (W_o)', min: 0, strict: true, requiredIf: () => document.getElementById('considerOpening').value !== 'no' },
+        { id: 'openingTribWidth', label: 'Jamb Tributary Width (Direct Entry)', min: 0, strict: true, requiredIf: () => document.getElementById('considerOpening').value !== 'no' && document.getElementById('openingTribMethod').value === 'direct' },
+        { id: 'openingHeight', label: 'Opening Height (H_o)', min: 0, strict: true, requiredIf: () => document.getElementById('considerOpening').value === 'full' },
+        { id: 'headerModulus', label: 'Header/Lintel Section Modulus (Z_h)', min: 0, strict: true, requiredIf: () => document.getElementById('considerOpening').value === 'full' },
+        { id: 'ffuUnitWeight', label: 'FFU Unit Weight', min: 0, strict: true, requiredIf: () => document.getElementById('considerFFU').value === 'yes' },
+        { id: 'ffuModuleWidth', label: 'FFU Module Width', min: 0, strict: true, requiredIf: () => document.getElementById('considerFFU').value === 'yes' },
+        { id: 'ffuModuleLength', label: 'FFU Module Length', min: 0, strict: true, requiredIf: () => document.getElementById('considerFFU').value === 'yes' },
+        { id: 'ffuCoverage', label: 'FFU Coverage (%)', min: 0, max: 100, requiredIf: () => document.getElementById('considerFFU').value === 'yes' && document.getElementById('ffuCoverageMode').value === 'percent' },
+        { id: 'ffuCount', label: 'Total FFU Count', min: 0, requiredIf: () => document.getElementById('considerFFU').value === 'yes' && document.getElementById('ffuCoverageMode').value === 'count' },
+    ];
+    function validateCoreInputs() {
+        const problems = [];
+        CORE_VALIDATION_RULES.forEach(rule => {
+            if (rule.requiredIf && !rule.requiredIf()) return;
+            const el = document.getElementById(rule.id);
+            if (!el) return;
+            const v = parseFloat(el.value);
+            if (!Number.isFinite(v)) { problems.push(rule.label + ' is blank or not a number.'); return; }
+            if (rule.min !== undefined) {
+                if (rule.strict ? v <= rule.min : v < rule.min) {
+                    problems.push(rule.label + ' must be ' + (rule.strict ? '> ' : '>= ') + rule.min + ' (currently ' + v + ').');
+                }
+            }
+            if (rule.max !== undefined && v > rule.max) {
+                problems.push(rule.label + ' must be <= ' + rule.max + ' (currently ' + v + ').');
+            }
+        });
+        return problems;
+    }
+
     function runCompleteAnalysis() {
+        updateMaterialMechanicsLive();
+        const coreProblems = validateCoreInputs();
+        if (coreProblems.length > 0) {
+            alert('Correct the following input(s) before running the analysis:\n\n' + coreProblems.map(p => '\u2022 ' + p).join('\n'));
+            return;
+        }
         plainFailures = [];
         plainResults = [];
         reportBlocked = false;
@@ -2004,7 +2082,11 @@
         const considerFFU = document.getElementById('considerFFU').value === 'yes';
         const ffuModuleArea = (parseFloat(document.getElementById('ffuModuleWidth').value) / 1000) * (parseFloat(document.getElementById('ffuModuleLength').value) / 1000);
         const q_ffu = considerFFU ? (parseFloat(document.getElementById('ffuUnitWeight').value) / ffuModuleArea) : 0;
-        const q_tot = q_panels + q_mep + I2 + L_L + q_ffu; 
+        // When walkover access is waived (Check 8), no load budget needs to be reserved for
+        // it anywhere else either -- L_L_for_budget drops to 0 regardless of what's left in
+        // the field, instead of relying on the user to remember to clear it themselves.
+        const L_L_for_budget = walkoverRequired ? L_L : 0;
+        const q_tot = q_panels + q_mep + I2 + L_L_for_budget + q_ffu; 
         const q_tot_for_posts = q_tot * (1 - divertedFraction);
         const q_tot_limit = 150.0; 
         const p9_pass = q_tot_for_posts <= q_tot_limit;
@@ -2535,6 +2617,19 @@
         }
     }
 
+    // A Room ID made entirely of non-ASCII characters (e.g. a Chinese-only ID) strips to an
+    // empty string under the old ASCII-only filename sanitizer, so every such room collapsed
+    // onto the same "RSA_Report_.pdf" / "RSA_Report_.docx" filename. Falls back to a short,
+    // deterministic hash of the original text so distinct non-ASCII IDs still get distinct
+    // filenames, instead of silently colliding.
+    function safeFilenameId(roomId) {
+        const stripped = (roomId || '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        if (stripped) return stripped;
+        let hash = 0;
+        for (const ch of (roomId || 'room')) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+        return 'room_' + hash.toString(36);
+    }
+
     function exportToPDF() {
         if (reportBlocked) {
             alert('Export is blocked: an input (Check 20 impact height/force) is outside the valid range. Correct it and re-run the analysis before exporting.');
@@ -2544,7 +2639,7 @@
         const roomId = document.getElementById('roomId').value;
         const opt = {
             margin:       [0.2, 0.2, 0.2, 0.2],
-            filename:     'RSA_Report_' + (roomId || 'room').replace(/[^a-zA-Z0-9]+/g, '_') + '.pdf',
+            filename:     'RSA_Report_' + safeFilenameId(roomId) + '.pdf',
             image:        { type: 'jpeg', quality: 0.98 },
             html2canvas:  { scale: 2, useCORS: true },
             jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
@@ -2856,7 +2951,7 @@
             const blob = await Packer.toBlob(doc);
             const link = Object.assign(document.createElement('a'), {
                 href: URL.createObjectURL(blob),
-                download: 'RSA_Report_' + (roomId || 'room').replace(/[^a-zA-Z0-9]+/g, '_') + '.docx'
+                download: 'RSA_Report_' + safeFilenameId(roomId) + '.docx'
             });
             link.click();
             URL.revokeObjectURL(link.href);

@@ -1891,7 +1891,87 @@
         });
     });
 
+    // Core input validation: every field a check's demand or capacity actually divides or
+    // multiplies by, gated BEFORE any calculation runs -- a blank field (parseFloat('') -> NaN)
+    // or a negative load/dimension previously propagated silently into every downstream check
+    // (NaN cells, or a negative demand trivially satisfying "<= limit" and showing ACCEPTABLE
+    // even while the overall banner said REVISION REQUIRED). Returns an array of problem
+    // strings; an empty array means every core input is usable.
+    const CORE_VALIDATION_RULES = [
+        { id: 'roomLength', label: '房间长度 (L_r)', min: 0, strict: true },
+        { id: 'roomWidth', label: '房间宽度 (W_r)', min: 0, strict: true },
+        { id: 'roomHeight', label: '房间净高 (H_r)', min: 0, strict: true },
+        { id: 'notchLength', label: 'L形缺口长度 (Ln)', min: 0, strict: true, requiredIf: () => document.getElementById('roomShape')?.value === 'L-Shaped' },
+        { id: 'notchWidth', label: 'L形缺口宽度 (Wn)', min: 0, strict: true, requiredIf: () => document.getElementById('roomShape')?.value === 'L-Shaped' },
+        { id: 'braceSpacing', label: '有效支撑/横档间距', min: 0, strict: true, requiredIf: () => document.getElementById('supportCondition').value === 'braced' },
+        { id: 'panelWidth', label: '面板宽度 (B)', min: 0, strict: true },
+        { id: 'coreThickness', label: '芯材厚度 (D_c)', min: 0, strict: true },
+        { id: 'facingThickness', label: '面层厚度 (t_f)', min: 0, strict: true },
+        { id: 'facingModulus', label: '面层钢材模量 (E_s)', min: 0, strict: true },
+        { id: 'facingYield', label: '面层屈服强度 (f_y)', min: 0, strict: true },
+        { id: 'coreCompModulus', label: '芯材压缩模量 (E_c)', min: 0, strict: true },
+        { id: 'coreShearModulus', label: '芯材剪切模量 (G_c)', min: 0, strict: true },
+        { id: 'coreShearStrength', label: '芯材抗剪承载力 (f_vk)', min: 0, strict: true },
+        { id: 'mmMrd', label: '派生面板抗弯承载力 (M_rd)', min: 0, strict: true },
+        { id: 'mmSigmaAllow', label: '派生面层许用应力', min: 0, strict: true },
+        { id: 'mmWrinkle', label: '派生起皱许用应力', min: 0, strict: true },
+        { id: 'mmBpanel', label: '派生面板抗弯刚度', min: 0, strict: true },
+        { id: 'tempIn', label: '室内温度 (T_in)' },
+        { id: 'tempOut', label: '室外温度 (T_out)' },
+        { id: 'coeffAlpha', label: '热膨胀系数 (alpha)', min: 0 },
+        { id: 'targetFreq', label: '目标固有频率 (f_min)', min: 0, strict: true },
+        { id: 'postSpacing', label: '立柱间距 (S_post)', min: 0, strict: true },
+        { id: 'trussSpacing', label: '桁架间距 (S_truss)', min: 0, strict: true },
+        { id: 'postInertia', label: '立柱惯性矩 (I_x)', min: 0, strict: true },
+        { id: 'postModulus', label: '立柱截面模量 (Z_x)', min: 0, strict: true },
+        { id: 'postArea', label: '立柱截面面积 (A_x)', min: 0, strict: true },
+        { id: 'fastenerShear', label: '紧固件抗剪承载力 (V_rd)', min: 0, strict: true },
+        { id: 'anchorSpacing', label: '底部锚栓间距 (s_a)', min: 0, strict: true },
+        { id: 'topAnchorSpacing', label: '顶部锚栓间距 (s_at)', min: 0, strict: true },
+        { id: 'diffPressure', label: '空气压差 (q_air)', min: 0 },
+        { id: 'walkoverLoad', label: '可踩踏活荷载 (L_L)', min: 0 },
+        { id: 'otherServices', label: '设备管线荷载分配 (I_2)', min: 0 },
+        { id: 'mepLoad', label: '风管及电缆桥架荷载 (q_mep)', min: 0 },
+        { id: 'equipmentPoint', label: '集中设备荷载 (P_eq)', min: 0 },
+        { id: 'openingWidth', label: '洞口宽度 (W_o)', min: 0, strict: true, requiredIf: () => document.getElementById('considerOpening').value !== 'no' },
+        { id: 'openingTribWidth', label: '侧柱分配宽度（直接输入）', min: 0, strict: true, requiredIf: () => document.getElementById('considerOpening').value !== 'no' && document.getElementById('openingTribMethod').value === 'direct' },
+        { id: 'openingHeight', label: '洞口高度 (H_o)', min: 0, strict: true, requiredIf: () => document.getElementById('considerOpening').value === 'full' },
+        { id: 'headerModulus', label: '过梁截面模量 (Z_h)', min: 0, strict: true, requiredIf: () => document.getElementById('considerOpening').value === 'full' },
+        { id: 'ffuUnitWeight', label: 'FFU单台重量', min: 0, strict: true, requiredIf: () => document.getElementById('considerFFU').value === 'yes' },
+        { id: 'ffuModuleWidth', label: 'FFU模块宽度', min: 0, strict: true, requiredIf: () => document.getElementById('considerFFU').value === 'yes' },
+        { id: 'ffuModuleLength', label: 'FFU模块长度', min: 0, strict: true, requiredIf: () => document.getElementById('considerFFU').value === 'yes' },
+        { id: 'ffuCoverage', label: 'FFU覆盖率 (%)', min: 0, max: 100, requiredIf: () => document.getElementById('considerFFU').value === 'yes' && document.getElementById('ffuCoverageMode').value === 'percent' },
+        { id: 'ffuCount', label: 'FFU总数量', min: 0, requiredIf: () => document.getElementById('considerFFU').value === 'yes' && document.getElementById('ffuCoverageMode').value === 'count' },
+        { id: 'postEffectiveArea', label: 'GB声明有效面积 (Ae)', min: 0, strict: true, requiredIf: () => document.getElementById('designStandardBasis').value === 'gb' },
+        { id: 'postEffectiveModulus', label: 'GB声明有效截面模量 (Wex)', min: 0, strict: true, requiredIf: () => document.getElementById('designStandardBasis').value === 'gb' },
+    ];
+    function validateCoreInputs() {
+        const problems = [];
+        CORE_VALIDATION_RULES.forEach(rule => {
+            if (rule.requiredIf && !rule.requiredIf()) return;
+            const el = document.getElementById(rule.id);
+            if (!el) return;
+            const v = parseFloat(el.value);
+            if (!Number.isFinite(v)) { problems.push(rule.label + ' 为空或不是有效数字。'); return; }
+            if (rule.min !== undefined) {
+                if (rule.strict ? v <= rule.min : v < rule.min) {
+                    problems.push(rule.label + ' 必须' + (rule.strict ? '大于 ' : '大于等于 ') + rule.min + '（当前值：' + v + '）。');
+                }
+            }
+            if (rule.max !== undefined && v > rule.max) {
+                problems.push(rule.label + ' 必须小于等于 ' + rule.max + '（当前值：' + v + '）。');
+            }
+        });
+        return problems;
+    }
+
     function runCompleteAnalysis() {
+        updateMaterialMechanicsLive();
+        const coreProblems = validateCoreInputs();
+        if (coreProblems.length > 0) {
+            alert('请在运行分析前修正以下输入项：\n\n' + coreProblems.map(p => '\u2022 ' + p).join('\n'));
+            return;
+        }
         plainFailures = [];
         plainResults = [];
         reportBlocked = false;
@@ -2124,7 +2204,11 @@
         const considerFFU = document.getElementById('considerFFU').value === 'yes';
         const ffuModuleArea = (parseFloat(document.getElementById('ffuModuleWidth').value) / 1000) * (parseFloat(document.getElementById('ffuModuleLength').value) / 1000);
         const q_ffu = considerFFU ? (parseFloat(document.getElementById('ffuUnitWeight').value) / ffuModuleArea) : 0;
-        const q_tot = q_panels + q_mep + I2 + L_L + q_ffu; 
+        // When walkover access is waived (Check 8), no load budget needs to be reserved for
+        // it anywhere else either -- L_L_for_budget drops to 0 regardless of what's left in
+        // the field, instead of relying on the user to remember to clear it themselves.
+        const L_L_for_budget = walkoverRequired ? L_L : 0;
+        const q_tot = q_panels + q_mep + I2 + L_L_for_budget + q_ffu; 
         // GB ultimate-check demand split: panels/MEP/FFU self-weight classified permanent
         // (1.2x); walkover live load and the services load allocation budget classified
         // variable (1.4x) -- I2 is a reserved allowance rather than a measured dead load, so
@@ -2688,6 +2772,19 @@
         if (plainResults.length > 0) plainResults[plainResults.length - 1].text += note;
     }
 
+    // A Room ID made entirely of non-ASCII characters (e.g. a Chinese-only ID) strips to an
+    // empty string under the old ASCII-only filename sanitizer, so every such room collapsed
+    // onto the same "RSA_Report_.pdf" / "RSA_Report_.docx" filename. Falls back to a short,
+    // deterministic hash of the original text so distinct non-ASCII IDs still get distinct
+    // filenames, instead of silently colliding.
+    function safeFilenameId(roomId) {
+        const stripped = (roomId || '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        if (stripped) return stripped;
+        let hash = 0;
+        for (const ch of (roomId || 'room')) hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+        return 'room_' + hash.toString(36);
+    }
+
     function exportToPDF() {
         if (reportBlocked) {
             alert('导出已阻止：某项输入（核验20的撞击高度/撞击力）超出有效范围。请先修正后再重新运行分析并导出。');
@@ -2697,7 +2794,7 @@
         const roomId = document.getElementById('roomId').value;
         const opt = {
             margin:       [0.2, 0.2, 0.2, 0.2],
-            filename:     'RSA_Report_' + (roomId || 'room').replace(/[^a-zA-Z0-9]+/g, '_') + '.pdf',
+            filename:     'RSA_Report_' + safeFilenameId(roomId) + '.pdf',
             image:        { type: 'jpeg', quality: 0.98 },
             html2canvas:  { scale: 2, useCORS: true },
             jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
@@ -3026,7 +3123,7 @@
             const blob = await Packer.toBlob(doc);
             const link = Object.assign(document.createElement('a'), {
                 href: URL.createObjectURL(blob),
-                download: 'RSA_Report_' + (roomId || 'room').replace(/[^a-zA-Z0-9]+/g, '_') + '.docx'
+                download: 'RSA_Report_' + safeFilenameId(roomId) + '.docx'
             });
             link.click();
             URL.revokeObjectURL(link.href);
