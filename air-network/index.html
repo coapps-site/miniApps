@@ -1,0 +1,218 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIRKEY Air Network Engine</title><style>
+:root{--n:#092b36;--t:#0e9b94;--c:#47d0c5;--i:#14262d;--m:#60737b;--l:#d7e2e4;--b:#f3f7f7;--a:#eda63a;--r:#bc4545}*{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--i);font-family:Arial,sans-serif}.top{height:70px;background:var(--n);color:#fff;display:flex;align-items:center;padding:0 4vw;gap:28px;position:sticky;top:0;z-index:5}.logo{font-size:22px;font-weight:900;letter-spacing:.08em}.logo span{color:var(--c)}.top nav{display:flex;gap:5px;margin:auto}.top button,.top a{border:0;background:transparent;color:#d2e0e3;padding:11px 14px;border-radius:7px;text-decoration:none;font-weight:bold}.top .primary{background:var(--t);color:#fff}.hero{background:linear-gradient(135deg,#092b36,#11515d);color:#fff;padding:54px 5vw;display:grid;grid-template-columns:1.3fr .7fr;gap:30px}.ey{color:#67ded5;font-size:12px;font-weight:bold;letter-spacing:.18em}.hero h1{font:54px Georgia,serif;margin:14px 0}.hero p{color:#c9dadd;line-height:1.7;max-width:760px}.hero-diagram{display:flex;align-items:center;justify-content:center;gap:9px}.hero-diagram b{border:1px solid #56cfc455;padding:20px 12px;border-radius:50%;font-size:11px}.hero-diagram i{color:var(--c)}.wrap{max-width:1500px;margin:auto;padding:34px 3vw}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-48px;position:relative}.metric,.panel{background:#fff;border:1px solid var(--l);border-radius:12px;box-shadow:0 8px 25px #092b360c}.metric{padding:18px}.metric small{color:var(--m);text-transform:uppercase}.metric strong{display:block;font-size:25px;margin-top:7px}.panel{margin-top:22px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--l)}h2{font:28px Georgia,serif;margin:0}.controls{display:flex;gap:8px;flex-wrap:wrap}.controls button,.btn{border:1px solid var(--l);background:#fff;padding:9px 12px;border-radius:6px;font-weight:bold}.controls .primary{background:var(--t);color:#fff;border-color:var(--t)}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#133640;color:#fff;text-align:left;padding:9px;white-space:nowrap}td{padding:7px;border-bottom:1px solid var(--l);white-space:nowrap}input,select{width:92px;padding:7px;border:1px solid #c9d7da;border-left:3px solid var(--t);border-radius:5px;background:#fff}select{width:110px}.wide{width:145px}.bad{color:var(--r);font-weight:bold}.ok{color:#2b7655;font-weight:bold}.results{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}.chart{padding:20px}.bar{display:grid;grid-template-columns:150px 1fr 80px;gap:10px;align-items:center;margin:11px 0;font-size:11px}.track{height:14px;background:#edf2f3;border-radius:20px;overflow:hidden}.fill{height:100%;background:var(--t)}.audit{padding:22px}.audit dl div{display:flex;justify-content:space-between;border-bottom:1px solid var(--l);padding:10px 0;font-size:12px}.audit dd{font-weight:bold}.report{background:#fff;max-width:1100px;margin:35px auto;box-shadow:0 10px 35px #092b3615}.report-head{background:linear-gradient(135deg,#092b36,#11515d);color:#fff;padding:42px;display:flex;justify-content:space-between}.report-head h1{font:38px Georgia,serif}.brand-box{background:#fff;color:#26373d;padding:16px;height:max-content;font-weight:900;font-size:22px}.brand-box span{color:var(--t)}.report section{padding:28px 42px}.report h2{border-bottom:1px solid var(--l);padding-bottom:9px}.report p,.report li{font-size:12px;line-height:1.7}.note{padding:14px;background:#fff4df;border-left:4px solid var(--a)}.formula{font-family:Georgia,serif;color:#08756f}.diagram{display:flex;gap:8px;align-items:center;overflow:auto;margin:18px 0}.diagram b{min-width:130px;flex:1;padding:15px;border:1px solid #bdd0d2;border-top:4px solid var(--t);text-align:center}.diagram i{font-size:22px;color:var(--t)}footer{padding:20px 42px;background:var(--n);color:#bfd0d4;font-size:10px;display:flex;justify-content:space-between}@media(max-width:850px){.hero{grid-template-columns:1fr}.hero-diagram{display:none}.metrics{grid-template-columns:1fr 1fr;margin-top:15px}.results{grid-template-columns:1fr}.top nav{display:none}}@media(max-width:520px){.hero h1{font-size:39px}.metrics{grid-template-columns:1fr}.top{padding:0 12px}.top a{display:none}.wrap{padding:18px 10px}.report section,.report-head{padding:24px}.report-head{display:block}.brand-box{margin-top:15px}}@media print{.no-print{display:none!important}body{background:#fff}.report{box-shadow:none;margin:0;max-width:none}.report-head,footer,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}.page{break-before:page}}
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="theme-color" content="#103743"><style>
+.bundle-tools{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.55rem clamp(.75rem,4vw,4rem);background:#103743;color:#fff;font:500 14px/1.4 system-ui,sans-serif}
+.bundle-tools a{color:#ddf8f6;text-decoration:underline;text-underline-offset:3px}
+.bundle-tools button{margin-left:auto;border:1px solid #86c6bf;border-radius:6px;padding:.5rem .8rem;background:#f1fffc;color:#123f42;font:600 14px system-ui;cursor:pointer}
+.bundle-tools button:disabled{opacity:.75}
+@media(max-width:850px){header.top.no-print{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 12px;gap:7px}header.top.no-print>div:last-child{display:flex;flex-wrap:wrap;gap:5px}}
+@media print{.bundle-tools{display:none!important}}
+</style></head><body><div class="bundle-tools"><a href="../index.html">All engines</a><button type="button" data-word>Download Word report (.docx)</button></div><header class="top no-print"><div class="logo">AIR<span>KEY</span></div><nav><button onclick="go('inputs')">Network</button><button onclick="go('results')">Analysis</button><button onclick="go('report')">Report</button></nav><div><button onclick="newProject()">New Project</button><button onclick="importClick()">Import Data</button><a href="./index.html" download="AIRKEY_Air_Network_Engine.html">Download HTML</a><button onclick="exportJSON()">Export JSON</button><button class="primary" onclick="window.print()">Save PDF</button></div></header>
+<section class="hero no-print"><div><div class="ey">AIR DISTRIBUTION · DUCT LOSSES · FAN DUTY</div><h1>Air Network Engine</h1><p>Independent duct-network calculator for supply, primary return, boost recirculation, outdoor air and extract systems. Calculates velocity, Darcy friction, fittings, index-run pressure and fan duty.</p></div><div class="hero-diagram"><b>AHU</b><i>→</i><b>MAIN</b><i>→</i><b>BRANCH</b><i>→</i><b>ROOM</b></div></section>
+<main class="wrap no-print"><section class="metrics"><div class="metric"><small>Total design airflow</small><strong id="mflow">—</strong></div><div class="metric"><small>Index-run pressure</small><strong id="mpress">—</strong></div><div class="metric"><small>Maximum velocity</small><strong id="mvel">—</strong></div><div class="metric"><small>Fan input power</small><strong id="mpower">—</strong></div></section>
+<section class="panel" id="inputs"><div class="panel-head"><h2>Duct section schedule</h2><div class="controls"><label>Air density <input id="rho" type="number" value="1.2" step=".01" onchange="calc()"> kg/m³</label><label>Fan η <input id="eff" type="number" value="70" step="1" onchange="calc()"> %</label><button onclick="addRow()">+ Add section</button><button onclick="importClick()">Import JSON</button><input id="file" type="file" accept=".json" hidden onchange="importJSON(event)"><button class="primary" onclick="calc()">Calculate</button></div></div><div class="scroll"><table id="grid"><thead><tr><th>ID</th><th>System</th><th>From</th><th>To</th><th>Flow m³/h</th><th>Shape</th><th>W/D mm</th><th>H mm</th><th>Length m</th><th>Rough mm</th><th>ΣK</th><th>Component Pa</th><th>Area m²</th><th>Velocity m/s</th><th>Friction Pa</th><th>Fittings Pa</th><th>Total Pa</th><th></th></tr></thead><tbody></tbody></table></div></section>
+<section class="results" id="results"><article class="panel"><div class="panel-head"><h2>Section pressure profile</h2></div><div class="chart" id="chart"></div></article><article class="panel"><div class="panel-head"><h2>Fan duty summary</h2></div><div class="audit" id="audit"></div></article></section></main>
+<article class="report" id="report"><header class="report-head"><div><div class="ey">TECHNICAL CALCULATION REPORT</div><h1>Air Distribution Network,<br>Duct Loss & Fan Duty</h1><p>Nigg, Highlands, Scotland</p></div><div class="brand-box">AIR<span>KEY</span></div></header><section><h2>1. Purpose and scope</h2><p>This report determines duct velocity, straight-duct friction, fitting losses, component losses and fan external pressure for the entered air network. Supply, return, boost recirculation, outdoor-air and extract paths are calculated independently.</p><div class="note"><b>Design limitation.</b> Fitting coefficients and equipment pressure drops must be verified against the selected manufacturer data. The calculated highest cumulative path is a design aid and must be reconciled with the actual branching topology.</div></section><section><h2>2. System methodology</h2><div class="diagram"><b>Design room airflow</b><i>→</i><b>Duct sizing</b><i>→</i><b>Velocity & friction</b><i>→</i><b>Index run</b><i>→</i><b>Fan duty</b></div><p>Boost recirculation is treated as a separate closed air path. It increases room circulation and duct/fan duty but does not automatically increase outdoor air or room pressurisation offset.</p></section><section class="page"><h2>3. Calculated duct schedule</h2><div class="scroll" id="reportTable"></div></section><section><h2>4. Fan selection summary</h2><div id="reportFan"></div></section><section class="page"><h2>5. Formula register</h2><ol><li><span class="formula">A = ab; A = πD²/4</span> — duct area.</li><li><span class="formula">v = V̇/(3600A)</span> — air velocity.</li><li><span class="formula">Dh = 2ab/(a+b)</span> — rectangular hydraulic diameter.</li><li><span class="formula">Re = ρvDh/μ</span> — Reynolds number.</li><li><span class="formula">f = 0.25/[log10(ε/(3.7Dh)+5.74/Re⁰·⁹)]²</span> — Swamee–Jain friction factor.</li><li><span class="formula">ΔPf = f(L/Dh)(ρv²/2)</span> — straight-duct loss.</li><li><span class="formula">ΔPfit = ΣK(ρv²/2)</span> — fitting loss.</li><li><span class="formula">ΔPsection = ΔPf + ΔPfit + ΔPcomponent</span>.</li><li><span class="formula">Pinput = V̇ΔP/(1000ηfan)</span> — fan input power.</li></ol></section><section><h2>6. Engineering checks</h2><ul><li>Confirm actual branch topology and index path.</li><li>Check clean and dirty filter/component conditions.</li><li>Verify terminal, HEPA, damper, louvre and attenuator losses.</li><li>Confirm velocity criteria for noise, cleanliness and erosion.</li><li>Apply project leakage and commissioning margins without double counting.</li><li>Validate fan selection against the manufacturer curve and system effect.</li></ul></section><footer><span>AIRKEY Air Network Engine</span><span>Design development · Validate before procurement</span></footer></article>
+<script>
+const defaults=[{id:'S01',system:'Supply',from:'AHU-101',to:'Main-1',flow:27944,shape:'Rect',w:1200,h:700,L:8,rough:.09,k:.5,comp:120},{id:'S02',system:'Supply',from:'Main-1',to:'XH Room',flow:18000,shape:'Rect',w:900,h:600,L:18,rough:.09,k:2.2,comp:80},{id:'R01',system:'Return',from:'XH Room',to:'AHU-101',flow:16000,shape:'Rect',w:900,h:550,L:22,rough:.09,k:3.1,comp:100},{id:'B01',system:'Boost',from:'XH Room',to:'XH Room',flow:12000,shape:'Round',w:800,h:0,L:14,rough:.09,k:2.5,comp:250},{id:'E01',system:'Extract',from:'Cleaning',to:'Exhaust',flow:9000,shape:'Round',w:630,h:0,L:20,rough:.09,k:4,comp:300}];let rows;try{rows=JSON.parse(localStorage.airkeyNetwork)||structuredClone(defaults)}catch(e){rows=structuredClone(defaults)}const $=s=>document.querySelector(s),fmt=(v,d=1)=>Number(v).toLocaleString('en-GB',{maximumFractionDigits:d});
+function rowHTML(r,i){return `<tr>${['id','system','from','to','flow','shape','w','h','L','rough','k','comp'].map(k=>`<td>${k==='system'?`<select data-i="${i}" data-k="${k}">${['Supply','Return','Boost','Outdoor','Extract'].map(x=>`<option ${r[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:k==='shape'?`<select data-i="${i}" data-k="${k}"><option ${r[k]==='Rect'?'selected':''}>Rect</option><option ${r[k]==='Round'?'selected':''}>Round</option></select>`:`<input data-i="${i}" data-k="${k}" value="${r[k]}" ${['id','from','to'].includes(k)?'class="wide"':'type="number" step="any"'}>`}</td>`).join('')}<td data-o="area"></td><td data-o="vel"></td><td data-o="fric"></td><td data-o="fit"></td><td data-o="total"></td><td><button onclick="delRow(${i})">×</button></td></tr>`}
+function render(){$('#grid tbody').innerHTML=rows.map(rowHTML).join('');document.querySelectorAll('[data-k]').forEach(el=>el.onchange=e=>{let r=rows[+e.target.dataset.i],k=e.target.dataset.k;r[k]=['id','system','from','to','shape'].includes(k)?e.target.value:+e.target.value;save();calc()});calc()}
+function section(r){let rho=+$ ('#rho').value,mu=1.81e-5,A,D;if(r.shape==='Round'){D=r.w/1000;A=Math.PI*D*D/4}else{let a=r.w/1000,b=r.h/1000;A=a*b;D=2*a*b/(a+b)}let v=r.flow/3600/A,Re=rho*v*D/mu,eps=r.rough/1000,f=Re<=0?0:Re<2300?64/Re:.25/Math.pow(Math.log10(eps/(3.7*D)+5.74/Math.pow(Re,.9)),2),q=rho*v*v/2,fric=f*(r.L/D)*q,fit=r.k*q,total=fric+fit+r.comp;return{A,D,v,area:A,vel:v,Re,f,q,fric,fit,total}}
+function calc(){let cs=rows.map(section),cum=0;document.querySelectorAll('#grid tbody tr').forEach((tr,i)=>{let c=cs[i];cum+=c.total;['area','vel','fric','fit','total'].forEach(k=>tr.querySelector(`[data-o=${k}]`).textContent=fmt(c[k],k==='area'?3:1));tr.querySelector('[data-o=vel]').className=c.v>10?'bad':'ok'});let totalFlow=Math.max(...rows.filter(x=>x.system==='Supply').map(x=>x.flow),0),press=cs.reduce((a,c)=>a+c.total,0),maxv=Math.max(...cs.map(c=>c.v),0),eff=+$('#eff').value/100,power=(totalFlow/3600)*press/(1000*eff);$('#mflow').textContent=fmt(totalFlow,0)+' m³/h';$('#mpress').textContent=fmt(press)+' Pa';$('#mvel').textContent=fmt(maxv)+' m/s';$('#mpower').textContent=fmt(power,2)+' kW';let mx=Math.max(...cs.map(c=>c.total),1);$('#chart').innerHTML=cs.map((c,i)=>`<div class="bar"><span>${rows[i].id} · ${rows[i].system}</span><div class="track"><div class="fill" style="width:${100*c.total/mx}%"></div></div><b>${fmt(c.total)} Pa</b></div>`).join('');$('#audit').innerHTML=`<dl><div><dt>Supply design airflow</dt><dd>${fmt(totalFlow,0)} m³/h</dd></div><div><dt>Sum of entered section losses</dt><dd>${fmt(press)} Pa</dd></div><div><dt>Maximum duct velocity</dt><dd>${fmt(maxv)} m/s</dd></div><div><dt>Air power</dt><dd>${fmt(power*eff,2)} kW</dd></div><div><dt>Fan input at ${fmt(eff*100,0)}%</dt><dd>${fmt(power,2)} kW</dd></div></dl><div class="note">For a branched system, confirm the connected index path rather than summing mutually parallel branches.</div>`;let original=$('#grid'),table=original.cloneNode(true);table.removeAttribute('id');table.querySelectorAll('select').forEach((select,i)=>select.value=original.querySelectorAll('select')[i].value);table.querySelectorAll('input,select,button').forEach(el=>el.replaceWith(document.createTextNode(el.value||'')));$('#reportTable').innerHTML=table.outerHTML;$('#reportFan').innerHTML=$('#audit').innerHTML;save()}
+function addRow(){rows.push({id:'N'+(rows.length+1),system:'Supply',from:'Node',to:'Node',flow:1000,shape:'Rect',w:400,h:300,L:5,rough:.09,k:1,comp:0});render()}function delRow(i){rows.splice(i,1);render()}function newProject(){if(!confirm('Start a new Air Network project? Current unsaved changes will be cleared.'))return;rows=structuredClone(defaults);localStorage.removeItem('airkeyNetwork');$('#rho').value=1.2;$('#eff').value=70;render();go('inputs')}function save(){localStorage.airkeyNetwork=JSON.stringify(rows)}function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}function exportJSON(){let data={schema:'airkey-hvac-project',schemaVersion:'1.0.0',origin:'AIRKEY Air Network Engine',project:{name:'Nigg Subsea Cable Factory',location:'Nigg, Highlands, Scotland'},airNetwork:{airDensity:+$('#rho').value,fanEfficiency:+$('#eff').value,sections:rows}};download(JSON.stringify(data,null,2),'airkey-hvac-project.json','application/json')}function download(s,n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();URL.revokeObjectURL(a.href)}function importClick(){$('#file').value='';$('#file').click()}function importJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader;rd.onload=()=>{try{let d=JSON.parse(rd.result);if(d.schema!=='airkey-hvac-project'||!d.airNetwork)throw Error();rows=d.airNetwork.sections;$('#rho').value=d.airNetwork.airDensity||1.2;$('#eff').value=d.airNetwork.fanEfficiency||70;render();alert('Project data imported successfully.')}catch(x){alert('This is not a compatible AIRKEY Air Network file.')}};rd.readAsText(f)}render();
+
+</script><script>// Convert the engine's rendered technical report to editable Word paragraphs and tables.
+(() => {
+  const xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const packageNS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const markup = value => String(value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  const clean = text => text.replace(/\s+/g, ' ').trim();
+
+  function paragraph(text, size = 21, color = '213C46', bold = false) {
+    const heading = size >= 25;
+    return '<w:p><w:pPr>' + (heading ? '<w:keepNext/>' : '') +
+      '<w:spacing w:before="' + (heading ? 160 : 0) + '" w:after="90"/></w:pPr><w:r><w:rPr>' +
+      (bold ? '<w:b/>' : '') + '<w:color w:val="' + color + '"/><w:sz w:val="' + size +
+      '"/></w:rPr><w:t xml:space="preserve">' + markup(clean(text)) + '</w:t></w:r></w:p>';
+  }
+
+  function textOf(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.data;
+    if (node.matches('button, script, style')) return '';
+    if (node.matches('br')) return ' ';
+    if (node.matches('input,select')) return node.value;
+    return Array.from(node.childNodes, textOf).join('');
+  }
+
+  function wordTable(table) {
+    const rows = [...table.rows].map(row => [...row.cells].map(cell => clean(textOf(cell))));
+    if (!rows.length) return '';
+    const columns = rows[0].map((_, i) => i).filter(i => rows.some(row => row[i]));
+    if (!columns.length) return '';
+    // Repeat the identifier when a full engineering schedule is too wide for one page.
+    const groups = [];
+    if (columns.length <= 9) groups.push(columns);
+    else for (let i = 1; i < columns.length; i += 8) groups.push([columns[0], ...columns.slice(i, i + 8)]);
+    return groups.map(cols => {
+      const weights = cols.map(i => Math.min(60, Math.max(9, ...rows.map(row => (row[i] || '').length))));
+      const total = weights.reduce((sum, w) => sum + w, 0);
+      const widths = weights.map(w => Math.round(14798 * w / total));
+      const borders = ['top','left','bottom','right','insideH','insideV'].map(edge =>
+        '<w:' + edge + ' w:val="single" w:sz="4" w:color="D7E2E5"/>').join('');
+      return '<w:tbl><w:tblPr><w:tblW w:w="14798" w:type="dxa"/><w:tblBorders>' + borders +
+        '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' +
+        widths.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>' +
+        rows.map((row, ri) => '<w:tr><w:trPr>' + (ri === 0 ? '<w:tblHeader/>' : '') + '</w:trPr>' +
+          cols.map((i, n) => '<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="' + widths[n] +
+            '"/><w:shd w:fill="' + (ri === 0 ? '163F4B' : ri % 2 ? 'FFFFFF' : 'EFF5F5') + '"/></w:tcPr>' +
+            paragraph(row[i] || '', 18, ri === 0 ? 'FFFFFF' : '20363E', ri === 0) + '</w:tc>').join('') +
+          '</w:tr>').join('') + '</w:tbl>' + paragraph('', 10);
+    }).join('');
+  }
+
+  async function chartImage(svg) {
+    const copy = svg.cloneNode(true);
+    const elements = [...svg.querySelectorAll('*')];
+    [...copy.querySelectorAll('*')].forEach((element, index) => {
+      const css = getComputedStyle(elements[index]);
+      for (const prop of ['fill','stroke','stroke-width','stroke-dasharray','font-size','font-family','font-weight','text-anchor','opacity']) {
+        element.style.setProperty(prop, css.getPropertyValue(prop));
+      }
+    });
+    const {width, height} = svg.viewBox.baseVal;
+    copy.setAttribute('width', width);
+    copy.setAttribute('height', height);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], {type:'image/svg+xml;charset=utf-8'}));
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = width * 2; canvas.height = height * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      return {data: new Uint8Array(await blob.arrayBuffer()), width, height};
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  function drawing(id, label, width, height) {
+    const cx = 6300000, cy = Math.round(cx * height / width);
+    const drawingNS = 'http://schemas.openxmlformats.org/drawingml/2006/';
+    return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="' + drawingNS + 'wordprocessingDrawing"><wp:extent cx="' +
+      cx + '" cy="' + cy + '"/><wp:docPr id="' + id + '" name="' + markup(label) + '"/><a:graphic xmlns:a="' +
+      drawingNS + 'main"><a:graphicData uri="' + drawingNS + 'picture"><pic:pic xmlns:pic="' + drawingNS +
+      'picture"><pic:nvPicPr><pic:cNvPr id="0" name="Chart.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>' +
+      '<a:blip r:embed="chart' + id + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr>' +
+      '<a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect">' +
+      '<a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  }
+
+  window.saveWordReport = async (report, filename, extraTable) => {
+    const parts = {}, media = [];
+    async function block(node) {
+      if (node.matches('table')) return wordTable(node);
+      if (node.matches('img,button,style,script,.brand-box,.no-print')) return '';
+      if (node.matches('svg')) {
+        const image = await chartImage(node);
+        const id = media.length + 1, path = 'media/chart-' + id + '.png';
+        parts['word/' + path] = image.data;
+        media.push('<Relationship Id="chart' + id + '" Type="' + office + '/image" Target="' + path + '"/>');
+        return drawing(id, node.getAttribute('aria-label') || 'Psychrometric chart', image.width, image.height);
+      }
+      if (node.matches('h1,h2,h3,h4')) return paragraph(textOf(node), ({H1:38,H2:29,H3:25,H4:24})[node.tagName], '086A68', true);
+      if (node.matches('dl > div,.diagram,.schematic,.psych-title,.psych-legend,footer')) return paragraph([...node.children].map(textOf).join('  '));
+      if (node.matches('li')) return paragraph((node.parentElement.matches('ol') ? ([...node.parentElement.children].indexOf(node) + 1) + '. ' : '• ') + textOf(node));
+      if (!node.querySelector('div,section,article,header,footer,h1,h2,h3,h4,p,table,ul,ol,li,dl,svg,figure')) {
+        const value = clean(textOf(node)); return value ? paragraph(value) : '';
+      }
+      const blocks = [];
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.ELEMENT_NODE) blocks.push(await block(child));
+        else if (child.nodeType === Node.TEXT_NODE && clean(child.data)) blocks.push(paragraph(child.data));
+      }
+      return blocks.join('');
+    }
+    let body = await block(report);
+    if (extraTable) body += paragraph('Model input schedule', 29, '086A68', true) + wordTable(extraTable);
+    parts['[Content_Types].xml'] = xmlHeader + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+    parts['_rels/.rels'] = xmlHeader + '<Relationships xmlns="' + packageNS + '"><Relationship Id="doc" Type="' + office + '/officeDocument" Target="word/document.xml"/></Relationships>';
+    if (media.length) parts['word/_rels/document.xml.rels'] = xmlHeader + '<Relationships xmlns="' + packageNS + '">' + media.join('') + '</Relationships>';
+    parts['word/document.xml'] = xmlHeader + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="' + office + '"><w:body>' + body + '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="1020" w:bottom="850" w:left="1020" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    const url = URL.createObjectURL(new Blob([zipReportParts(parts)], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+    const link = Object.assign(document.createElement('a'), {href:url, download:filename + '.docx'});
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+
+function zipReportParts(files) {
+  const encoder = new TextEncoder();
+  const entries = [];
+  const directory = [];
+  let offset = 0;
+  let directorySize = 0;
+  function record(size, fields) {
+    const bytes = new Uint8Array(size);
+    const view = new DataView(bytes.buffer);
+    for (const [position, value, short] of fields) {
+      if (short) view.setUint16(position, value, true);
+      else view.setUint32(position, value, true);
+    }
+    return bytes;
+  }
+  for (const [path, xml] of Object.entries(files)) {
+    const name = encoder.encode(path);
+    const data = typeof xml === "string" ? encoder.encode(xml) : xml;
+    let crc = 0xffffffff;
+    for (const byte of data) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    crc ^= 0xffffffff;
+    const local = record(30, [[0, 0x04034b50], [4, 20, true], [12, 33, true],
+      [14, crc], [18, data.length], [22, data.length], [26, name.length, true]]);
+    const central = record(46, [[0, 0x02014b50], [4, 20, true], [6, 20, true], [14, 33, true],
+      [16, crc], [20, data.length], [24, data.length], [28, name.length, true], [42, offset]]);
+    entries.push(local, name, data);
+    directory.push(central, name);
+    offset += local.length + name.length + data.length;
+    directorySize += central.length + name.length;
+  }
+  const count = Object.keys(files).length;
+  const end = record(22, [[0, 0x06054b50], [8, count, true], [10, count, true],
+    [12, directorySize], [16, offset]]);
+  return new Blob([...entries, ...directory, end]);
+}
+
+})();
+
+document.querySelectorAll('[data-word]').forEach(button => button.addEventListener('click', async () => {
+  const buttons = document.querySelectorAll('[data-word]');
+  buttons.forEach(b => b.disabled = true);
+  const initial = button.textContent;
+  button.textContent = 'Preparing Word report…';
+  try {
+    calc();
+    const report = document.getElementById("report").cloneNode(true);
+    const basis=document.createElement('p');basis.textContent='Air density: '+document.querySelector('#rho').value+' kg/m³. Fan efficiency: '+document.querySelector('#eff').value+'%.';
+  report.querySelector('header').after(basis);
+    await saveWordReport(report, 'AIRKEY_Air_Network_Engine', null);
+  } catch (error) {
+    console.error(error);
+    alert('The Word report could not be created. ' + error.message);
+  } finally {
+    button.textContent = initial;
+    buttons.forEach(b => b.disabled = false);
+  }
+}));
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('../sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    const status = document.querySelector('#offlineStatus');
+    if (status) status.textContent = 'Ready for offline use';
+  }).catch(() => {
+    const status = document.querySelector('#offlineStatus');
+    if (status) status.textContent = 'Offline setup failed. Reopen while connected.';
+  });
+}</script></body></html>

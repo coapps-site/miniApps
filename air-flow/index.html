@@ -1,0 +1,216 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIRKEY Air Flow Engine</title><style>
+:root{--n:#092b36;--t:#0e9b94;--c:#47d0c5;--i:#14262d;--m:#60737b;--l:#d7e2e4;--b:#f3f7f7;--a:#eda63a;--r:#bc4545;--g:#2b7655}*{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--i);font-family:Arial,sans-serif}.top{height:70px;background:var(--n);color:#fff;display:flex;align-items:center;padding:0 4vw;gap:28px;position:sticky;top:0;z-index:5}.logo{font-size:22px;font-weight:900;letter-spacing:.08em}.logo span{color:var(--c)}.top nav{display:flex;gap:5px;margin:auto}.top button,.top a{border:0;background:transparent;color:#d2e0e3;padding:11px 14px;border-radius:7px;text-decoration:none;font-weight:bold}.top .primary{background:var(--t);color:#fff}.hero{background:linear-gradient(135deg,#092b36,#11515d);color:#fff;padding:54px 5vw;display:grid;grid-template-columns:1.25fr .75fr;gap:30px}.ey{color:#67ded5;font-size:12px;font-weight:bold;letter-spacing:.18em}.hero h1{font:54px Georgia,serif;margin:14px 0}.hero p{color:#c9dadd;line-height:1.7;max-width:760px}.cascade{display:flex;flex-direction:column;gap:8px;justify-content:center}.cascade b{padding:12px 18px;border:1px solid #54cfc455;border-radius:8px;text-align:center}.cascade i{text-align:center;color:var(--c)}.wrap{max-width:1500px;margin:auto;padding:34px 3vw}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-48px;position:relative}.metric,.panel{background:#fff;border:1px solid var(--l);border-radius:12px;box-shadow:0 8px 25px #092b360c}.metric{padding:18px}.metric small{color:var(--m);text-transform:uppercase}.metric strong{display:block;font-size:25px;margin-top:7px}.panel{margin-top:22px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--l)}h2{font:28px Georgia,serif;margin:0}.controls{display:flex;gap:8px;flex-wrap:wrap}.controls button,.btn{border:1px solid var(--l);background:#fff;padding:9px 12px;border-radius:6px;font-weight:bold}.controls .primary{background:var(--t);color:#fff;border-color:var(--t)}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#133640;color:#fff;text-align:left;padding:9px;white-space:nowrap}td{padding:7px;border-bottom:1px solid var(--l);white-space:nowrap}input,select{width:88px;padding:7px;border:1px solid #c9d7da;border-left:3px solid var(--t);border-radius:5px;background:#fff}.wide{width:150px}.ok{color:var(--g);font-weight:bold}.warn{color:#a36b18;font-weight:bold}.bad{color:var(--r);font-weight:bold}.analysis{display:grid;grid-template-columns:1fr 1fr;gap:20px}.map{padding:28px;min-height:300px}.roomnode{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:12px;margin:11px 0}.roomnode b{border:1px solid var(--l);border-left:5px solid var(--t);padding:14px}.roomnode span{text-align:center;color:var(--t);font-weight:bold}.chart{padding:20px}.bar{display:grid;grid-template-columns:145px 1fr 75px;gap:10px;align-items:center;margin:11px 0;font-size:11px}.track{height:14px;background:#edf2f3;border-radius:20px;overflow:hidden}.fill{height:100%;background:var(--t)}.fill.neg{background:var(--r)}.report{background:#fff;max-width:1100px;margin:35px auto;box-shadow:0 10px 35px #092b3615}.report-head{background:linear-gradient(135deg,#092b36,#11515d);color:#fff;padding:42px;display:flex;justify-content:space-between}.report-head h1{font:38px Georgia,serif}.brand-box{background:#fff;color:#26373d;padding:16px;height:max-content;font-weight:900;font-size:22px}.brand-box span{color:var(--t)}.report section{padding:28px 42px}.report h2{border-bottom:1px solid var(--l);padding-bottom:9px}.report p,.report li{font-size:12px;line-height:1.7}.note{padding:14px;background:#fff4df;border-left:4px solid var(--a)}.formula{font-family:Georgia,serif;color:#08756f}.diagram{display:flex;gap:8px;align-items:center;overflow:auto;margin:18px 0}.diagram b{min-width:130px;flex:1;padding:15px;border:1px solid #bdd0d2;border-top:4px solid var(--t);text-align:center}.diagram i{font-size:22px;color:var(--t)}footer{padding:20px 42px;background:var(--n);color:#bfd0d4;font-size:10px;display:flex;justify-content:space-between}@media(max-width:850px){.hero{grid-template-columns:1fr}.cascade{display:none}.metrics{grid-template-columns:1fr 1fr;margin-top:15px}.analysis{grid-template-columns:1fr}.top nav{display:none}}@media(max-width:520px){.hero h1{font-size:39px}.metrics{grid-template-columns:1fr}.top{padding:0 12px}.top a{display:none}.wrap{padding:18px 10px}.report section,.report-head{padding:24px}.report-head{display:block}.brand-box{margin-top:15px}}@media print{.no-print{display:none!important}body{background:#fff}.report{box-shadow:none;margin:0;max-width:none}.report-head,footer,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}.page{break-before:page}}
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="theme-color" content="#103743"><style>
+.bundle-tools{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.55rem clamp(.75rem,4vw,4rem);background:#103743;color:#fff;font:500 14px/1.4 system-ui,sans-serif}
+.bundle-tools a{color:#ddf8f6;text-decoration:underline;text-underline-offset:3px}
+.bundle-tools button{margin-left:auto;border:1px solid #86c6bf;border-radius:6px;padding:.5rem .8rem;background:#f1fffc;color:#123f42;font:600 14px system-ui;cursor:pointer}
+.bundle-tools button:disabled{opacity:.75}
+@media(max-width:850px){header.top.no-print{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 12px;gap:7px}header.top.no-print>div:last-child{display:flex;flex-wrap:wrap;gap:5px}}
+@media print{.bundle-tools{display:none!important}}
+</style></head><body><div class="bundle-tools"><a href="../index.html">All engines</a><button type="button" data-word>Download Word report (.docx)</button></div><header class="top no-print"><div class="logo">AIR<span>KEY</span></div><nav><button onclick="go('rooms')">Rooms</button><button onclick="go('analysis')">Cascade</button><button onclick="go('report')">Report</button></nav><div><button onclick="newProject()">New Project</button><button onclick="importClick()">Import Data</button><a href="./index.html" download="AIRKEY_Air_Flow_Engine.html">Download HTML</a><button onclick="exportJSON()">Export JSON</button><button class="primary" onclick="window.print()">Save PDF</button></div></header>
+<section class="hero no-print"><div><div class="ey">ROOM AIR BALANCE · LEAKAGE · PRESSURE CASCADE</div><h1>Air Flow Engine</h1><p>Independent room-pressure network calculator for supply, return, boost, extract and transfer air. Solves airflow offset, leakage-based pressure, cascade direction and open-door demand.</p></div><div class="cascade"><b>Clean corridor +15 Pa</b><i>↓</i><b>Extrusion +10 Pa</b><i>↓</i><b>Factory 0 Pa</b></div></section>
+<main class="wrap no-print"><section class="metrics"><div class="metric"><small>Rooms modelled</small><strong id="mrooms">—</strong></div><div class="metric"><small>Passing cascades</small><strong id="mpass">—</strong></div><div class="metric"><small>Largest positive pressure</small><strong id="mpos">—</strong></div><div class="metric"><small>Largest negative pressure</small><strong id="mneg">—</strong></div></section>
+<section class="panel" id="rooms"><div class="panel-head"><h2>Room airflow and leakage schedule</h2><div class="controls"><label>Mode <select id="mode" onchange="calc()"><option>Normal</option><option>Boost</option><option>Maintenance</option><option>Purge</option></select></label><button onclick="addRoom()">+ Add room</button><button onclick="importClick()">Import JSON</button><input id="file" type="file" accept=".json" hidden onchange="importJSON(event)"><button class="primary" onclick="calc()">Calculate cascade</button></div></div><div class="scroll"><table id="grid"><thead><tr><th>Room ID</th><th>Room name</th><th>Volume m³</th><th>Supply</th><th>Return</th><th>Boost*</th><th>Extract</th><th>Transfer in</th><th>Transfer out</th><th>Leak coeff. C</th><th>Exponent n</th><th>Target Pa</th><th>Offset m³/h</th><th>Pressure Pa</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div><p style="padding:0 20px 15px;color:var(--m);font-size:11px">*Boost recirculation remains within the same pressure boundary and is excluded from room offset.</p></section>
+<section class="analysis" id="analysis"><article class="panel"><div class="panel-head"><h2>Pressure cascade map</h2></div><div class="map" id="map"></div></article><article class="panel"><div class="panel-head"><h2>Pressure and target comparison</h2></div><div class="chart" id="chart"></div></article></section></main>
+<article class="report" id="report"><header class="report-head"><div><div class="ey">TECHNICAL CALCULATION REPORT</div><h1>Room Air Balance,<br>Leakage & Pressure Cascade</h1><p>Nigg, Highlands, Scotland</p></div><div class="brand-box">AIR<span>KEY</span></div></header><section><h2>1. Purpose and scope</h2><p>This report evaluates room airflow offsets, leakage-dependent pressure and pressure-cascade intent for the selected operating mode. It distinguishes closed-door pressure control from open-door directional airflow.</p><div class="note"><b>Critical limitation.</b> Airflow offset alone does not prove room pressure. Leakage coefficients and exponents must be established or validated through airtightness testing, and the multi-room network must be commissioned using calibrated pressure instruments.</div></section><section><h2>2. Calculation methodology</h2><div class="diagram"><b>Mechanical air balance</b><i>→</i><b>Net offset</b><i>→</i><b>Leakage law</b><i>→</i><b>Room pressure</b><i>→</i><b>Cascade check</b></div><p>Internal boost air is recorded for total room circulation but does not enter or leave the room pressure boundary. Process extract and transfer flows remain part of the pressure balance.</p></section><section class="page"><h2>3. Room pressure results</h2><div class="scroll" id="reportTable"></div></section><section><h2>4. Pressure cascade narrative</h2><div id="narrative"></div></section><section class="page"><h2>5. Formula register</h2><ol><li><span class="formula">V̇offset = V̇supply + V̇transfer,in − V̇return − V̇extract − V̇transfer,out</span>.</li><li><span class="formula">V̇boost,pressure = 0</span> for internal recirculation.</li><li><span class="formula">V̇leak = C|ΔP|ⁿ</span> — room leakage power law.</li><li><span class="formula">ΔP = sign(V̇offset)(|V̇offset|/C)^(1/n)</span>.</li><li><span class="formula">V̇opening = 3600CdA√(2|ΔP|/ρ)</span>.</li><li><span class="formula">V̇door = 3600Adoorvtarget</span> — open-door directional airflow.</li><li><span class="formula">ACHtotal = (V̇primary + V̇boost)/Vroom</span>.</li><li><span class="formula">Imbalance % = |ΣVin−ΣVout|/max(ΣVin,ΣVout)×100</span>.</li></ol></section><section><h2>6. Engineering actions</h2><ul><li>Define room adjacency and explicit leakage/transfer paths in detailed design.</li><li>Test 50 mm sandwich-panel envelope airtightness.</li><li>Verify clean, normal and dirty-filter conditions.</li><li>Check door-open directional airflow and interlocked airlocks.</li><li>Test failure responses for supply, return, boost and extract fans.</li><li>Provide pressure sensors, alarms and control sequences appropriate to each room.</li></ul></section><footer><span>AIRKEY Air Flow Engine</span><span>Design development · Validate through commissioning</span></footer></article>
+<script>
+const defaults=[{id:'COR',name:'Clean corridor',volume:500,supply:12000,ret:10500,boost:0,extract:0,tin:0,tout:500,C:420,n:.65,target:15},{id:'XH',name:'XH assembling room',volume:347,supply:42000,ret:39000,boost:12000,extract:0,tin:500,tout:1000,C:500,n:.65,target:10},{id:'EXT',name:'Extrusion room',volume:399,supply:28000,ret:26000,boost:8000,extract:500,tin:1000,tout:1000,C:520,n:.65,target:5},{id:'SEM',name:'Semiconductor loading',volume:792,supply:15000,ret:8000,boost:0,extract:9500,tin:500,tout:0,C:400,n:.65,target:-5},{id:'FAC',name:'General factory',volume:5000,supply:0,ret:0,boost:0,extract:0,tin:1000,tout:1000,C:1000,n:.65,target:0}];let rooms;try{rooms=JSON.parse(localStorage.airkeyFlow)||structuredClone(defaults)}catch(e){rooms=structuredClone(defaults)}const $=s=>document.querySelector(s),fmt=(v,d=1)=>Number(v).toLocaleString('en-GB',{maximumFractionDigits:d});
+function roomHTML(r,i){let keys=['id','name','volume','supply','ret','boost','extract','tin','tout','C','n','target'];return `<tr>${keys.map(k=>`<td><input data-i="${i}" data-k="${k}" value="${r[k]}" ${['id','name'].includes(k)?'class="wide"':`type="number" step="any"`}></td>`).join('')}<td data-o="offset"></td><td data-o="pressure"></td><td data-o="status"></td><td><button onclick="delRoom(${i})">×</button></td></tr>`}
+function render(){$('#grid tbody').innerHTML=rooms.map(roomHTML).join('');document.querySelectorAll('[data-k]').forEach(el=>el.onchange=e=>{let r=rooms[+e.target.dataset.i],k=e.target.dataset.k;r[k]=['id','name'].includes(k)?e.target.value:+e.target.value;save();calc()});calc()}
+function solve(r){let offset=r.supply+r.tin-r.ret-r.extract-r.tout,pressure=Math.sign(offset)*Math.pow(Math.abs(offset)/Math.max(1,r.C),1/Math.max(.1,r.n)),tol=Math.max(1,Math.abs(r.target)*.2),pass=Math.abs(pressure-r.target)<=tol;return{offset,pressure,pass,ach:(r.supply+r.boost)/Math.max(1,r.volume)}}
+function calc(){let cs=rooms.map(solve);document.querySelectorAll('#grid tbody tr').forEach((tr,i)=>{let c=cs[i];tr.querySelector('[data-o=offset]').textContent=fmt(c.offset,0);tr.querySelector('[data-o=pressure]').textContent=fmt(c.pressure);let s=tr.querySelector('[data-o=status]');s.textContent=c.pass?'Pass':'Review';s.className=c.pass?'ok':Math.sign(c.pressure)===Math.sign(rooms[i].target)?'warn':'bad'});let pass=cs.filter(c=>c.pass).length,max=Math.max(...cs.map(c=>c.pressure),0),min=Math.min(...cs.map(c=>c.pressure),0);$('#mrooms').textContent=rooms.length;$('#mpass').textContent=pass+' / '+rooms.length;$('#mpos').textContent=fmt(max)+' Pa';$('#mneg').textContent=fmt(min)+' Pa';let ordered=rooms.map((r,i)=>({r,c:cs[i]})).sort((a,b)=>b.c.pressure-a.c.pressure);$('#map').innerHTML=ordered.map((x,i)=>`<div class="roomnode"><b>${x.r.name}</b><span>${fmt(x.c.pressure)} Pa ${i<ordered.length-1?'↓':''}</span><small>${x.c.offset>=0?'+':''}${fmt(x.c.offset,0)} m³/h<br>Total ${fmt(x.c.ach)} ACH</small></div>`).join('');let scale=Math.max(...cs.map((c,i)=>Math.max(Math.abs(c.pressure),Math.abs(rooms[i].target))),1);$('#chart').innerHTML=rooms.map((r,i)=>`<div class="bar"><span>${r.name}</span><div class="track"><div class="fill ${cs[i].pressure<0?'neg':''}" style="width:${100*Math.abs(cs[i].pressure)/scale}%"></div></div><b>${fmt(cs[i].pressure)} Pa</b></div>`).join('');let original=$('#grid'),table=original.cloneNode(true);table.removeAttribute('id');table.querySelectorAll('select').forEach((select,i)=>select.value=original.querySelectorAll('select')[i].value);table.querySelectorAll('input,button').forEach(el=>el.replaceWith(document.createTextNode(el.value||'')));$('#reportTable').innerHTML=table.outerHTML;$('#narrative').innerHTML=`<p><b>Operating mode:</b> ${$('#mode').value}. ${pass} of ${rooms.length} rooms are within the model tolerance of their entered targets.</p><p>The calculated range is ${fmt(min)} Pa to ${fmt(max)} Pa. Rooms marked Review require corrected airflow offset, verified leakage data, or both. Direction must be checked at every physical boundary; sorting room pressures does not replace a complete adjacency model.</p><div class="note">Boost recirculation is included in total room ACH but excluded from pressure offset because it remains inside the room boundary.</div>`;save()}
+function addRoom(){rooms.push({id:'R'+(rooms.length+1),name:'New room',volume:100,supply:1000,ret:800,boost:0,extract:0,tin:0,tout:0,C:300,n:.65,target:5});render()}function delRoom(i){rooms.splice(i,1);render()}function newProject(){if(!confirm('Start a new Air Flow project? Current unsaved changes will be cleared.'))return;rooms=structuredClone(defaults);localStorage.removeItem('airkeyFlow');$('#mode').value='Normal';render();go('rooms')}function save(){localStorage.airkeyFlow=JSON.stringify(rooms)}function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}function exportJSON(){let data={schema:'airkey-hvac-project',schemaVersion:'1.0.0',origin:'AIRKEY Air Flow Engine',project:{name:'Nigg Subsea Cable Factory',location:'Nigg, Highlands, Scotland'},operatingMode:$('#mode').value,rooms:rooms,airFlow:{rooms:rooms}};download(JSON.stringify(data,null,2),'airkey-hvac-project.json','application/json')}function download(s,n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();URL.revokeObjectURL(a.href)}function importClick(){$('#file').value='';$('#file').click()}function importJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader;rd.onload=()=>{try{let d=JSON.parse(rd.result);if(d.schema!=='airkey-hvac-project')throw Error();if(d.airFlow&&d.airFlow.rooms)rooms=d.airFlow.rooms;else if(d.rooms)rooms=d.rooms;else if(d.airNetwork){alert('This Network file does not contain room-level data for the Air Flow Engine.');return}else throw Error();$('#mode').value=d.operatingMode||'Normal';render();alert('Project data imported successfully.')}catch(x){alert('This is not a compatible AIRKEY HVAC project file.')}};rd.readAsText(f)}render();
+</script><script>// Convert the engine's rendered technical report to editable Word paragraphs and tables.
+(() => {
+  const xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const packageNS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const markup = value => String(value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  const clean = text => text.replace(/\s+/g, ' ').trim();
+
+  function paragraph(text, size = 21, color = '213C46', bold = false) {
+    const heading = size >= 25;
+    return '<w:p><w:pPr>' + (heading ? '<w:keepNext/>' : '') +
+      '<w:spacing w:before="' + (heading ? 160 : 0) + '" w:after="90"/></w:pPr><w:r><w:rPr>' +
+      (bold ? '<w:b/>' : '') + '<w:color w:val="' + color + '"/><w:sz w:val="' + size +
+      '"/></w:rPr><w:t xml:space="preserve">' + markup(clean(text)) + '</w:t></w:r></w:p>';
+  }
+
+  function textOf(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.data;
+    if (node.matches('button, script, style')) return '';
+    if (node.matches('br')) return ' ';
+    if (node.matches('input,select')) return node.value;
+    return Array.from(node.childNodes, textOf).join('');
+  }
+
+  function wordTable(table) {
+    const rows = [...table.rows].map(row => [...row.cells].map(cell => clean(textOf(cell))));
+    if (!rows.length) return '';
+    const columns = rows[0].map((_, i) => i).filter(i => rows.some(row => row[i]));
+    if (!columns.length) return '';
+    // Repeat the identifier when a full engineering schedule is too wide for one page.
+    const groups = [];
+    if (columns.length <= 9) groups.push(columns);
+    else for (let i = 1; i < columns.length; i += 8) groups.push([columns[0], ...columns.slice(i, i + 8)]);
+    return groups.map(cols => {
+      const weights = cols.map(i => Math.min(60, Math.max(9, ...rows.map(row => (row[i] || '').length))));
+      const total = weights.reduce((sum, w) => sum + w, 0);
+      const widths = weights.map(w => Math.round(14798 * w / total));
+      const borders = ['top','left','bottom','right','insideH','insideV'].map(edge =>
+        '<w:' + edge + ' w:val="single" w:sz="4" w:color="D7E2E5"/>').join('');
+      return '<w:tbl><w:tblPr><w:tblW w:w="14798" w:type="dxa"/><w:tblBorders>' + borders +
+        '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' +
+        widths.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>' +
+        rows.map((row, ri) => '<w:tr><w:trPr>' + (ri === 0 ? '<w:tblHeader/>' : '') + '</w:trPr>' +
+          cols.map((i, n) => '<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="' + widths[n] +
+            '"/><w:shd w:fill="' + (ri === 0 ? '163F4B' : ri % 2 ? 'FFFFFF' : 'EFF5F5') + '"/></w:tcPr>' +
+            paragraph(row[i] || '', 18, ri === 0 ? 'FFFFFF' : '20363E', ri === 0) + '</w:tc>').join('') +
+          '</w:tr>').join('') + '</w:tbl>' + paragraph('', 10);
+    }).join('');
+  }
+
+  async function chartImage(svg) {
+    const copy = svg.cloneNode(true);
+    const elements = [...svg.querySelectorAll('*')];
+    [...copy.querySelectorAll('*')].forEach((element, index) => {
+      const css = getComputedStyle(elements[index]);
+      for (const prop of ['fill','stroke','stroke-width','stroke-dasharray','font-size','font-family','font-weight','text-anchor','opacity']) {
+        element.style.setProperty(prop, css.getPropertyValue(prop));
+      }
+    });
+    const {width, height} = svg.viewBox.baseVal;
+    copy.setAttribute('width', width);
+    copy.setAttribute('height', height);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], {type:'image/svg+xml;charset=utf-8'}));
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = width * 2; canvas.height = height * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      return {data: new Uint8Array(await blob.arrayBuffer()), width, height};
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  function drawing(id, label, width, height) {
+    const cx = 6300000, cy = Math.round(cx * height / width);
+    const drawingNS = 'http://schemas.openxmlformats.org/drawingml/2006/';
+    return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="' + drawingNS + 'wordprocessingDrawing"><wp:extent cx="' +
+      cx + '" cy="' + cy + '"/><wp:docPr id="' + id + '" name="' + markup(label) + '"/><a:graphic xmlns:a="' +
+      drawingNS + 'main"><a:graphicData uri="' + drawingNS + 'picture"><pic:pic xmlns:pic="' + drawingNS +
+      'picture"><pic:nvPicPr><pic:cNvPr id="0" name="Chart.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>' +
+      '<a:blip r:embed="chart' + id + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr>' +
+      '<a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect">' +
+      '<a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  }
+
+  window.saveWordReport = async (report, filename, extraTable) => {
+    const parts = {}, media = [];
+    async function block(node) {
+      if (node.matches('table')) return wordTable(node);
+      if (node.matches('img,button,style,script,.brand-box,.no-print')) return '';
+      if (node.matches('svg')) {
+        const image = await chartImage(node);
+        const id = media.length + 1, path = 'media/chart-' + id + '.png';
+        parts['word/' + path] = image.data;
+        media.push('<Relationship Id="chart' + id + '" Type="' + office + '/image" Target="' + path + '"/>');
+        return drawing(id, node.getAttribute('aria-label') || 'Psychrometric chart', image.width, image.height);
+      }
+      if (node.matches('h1,h2,h3,h4')) return paragraph(textOf(node), ({H1:38,H2:29,H3:25,H4:24})[node.tagName], '086A68', true);
+      if (node.matches('dl > div,.diagram,.schematic,.psych-title,.psych-legend,footer')) return paragraph([...node.children].map(textOf).join('  '));
+      if (node.matches('li')) return paragraph((node.parentElement.matches('ol') ? ([...node.parentElement.children].indexOf(node) + 1) + '. ' : '• ') + textOf(node));
+      if (!node.querySelector('div,section,article,header,footer,h1,h2,h3,h4,p,table,ul,ol,li,dl,svg,figure')) {
+        const value = clean(textOf(node)); return value ? paragraph(value) : '';
+      }
+      const blocks = [];
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.ELEMENT_NODE) blocks.push(await block(child));
+        else if (child.nodeType === Node.TEXT_NODE && clean(child.data)) blocks.push(paragraph(child.data));
+      }
+      return blocks.join('');
+    }
+    let body = await block(report);
+    if (extraTable) body += paragraph('Model input schedule', 29, '086A68', true) + wordTable(extraTable);
+    parts['[Content_Types].xml'] = xmlHeader + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+    parts['_rels/.rels'] = xmlHeader + '<Relationships xmlns="' + packageNS + '"><Relationship Id="doc" Type="' + office + '/officeDocument" Target="word/document.xml"/></Relationships>';
+    if (media.length) parts['word/_rels/document.xml.rels'] = xmlHeader + '<Relationships xmlns="' + packageNS + '">' + media.join('') + '</Relationships>';
+    parts['word/document.xml'] = xmlHeader + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="' + office + '"><w:body>' + body + '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="1020" w:bottom="850" w:left="1020" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    const url = URL.createObjectURL(new Blob([zipReportParts(parts)], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+    const link = Object.assign(document.createElement('a'), {href:url, download:filename + '.docx'});
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+
+function zipReportParts(files) {
+  const encoder = new TextEncoder();
+  const entries = [];
+  const directory = [];
+  let offset = 0;
+  let directorySize = 0;
+  function record(size, fields) {
+    const bytes = new Uint8Array(size);
+    const view = new DataView(bytes.buffer);
+    for (const [position, value, short] of fields) {
+      if (short) view.setUint16(position, value, true);
+      else view.setUint32(position, value, true);
+    }
+    return bytes;
+  }
+  for (const [path, xml] of Object.entries(files)) {
+    const name = encoder.encode(path);
+    const data = typeof xml === "string" ? encoder.encode(xml) : xml;
+    let crc = 0xffffffff;
+    for (const byte of data) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    crc ^= 0xffffffff;
+    const local = record(30, [[0, 0x04034b50], [4, 20, true], [12, 33, true],
+      [14, crc], [18, data.length], [22, data.length], [26, name.length, true]]);
+    const central = record(46, [[0, 0x02014b50], [4, 20, true], [6, 20, true], [14, 33, true],
+      [16, crc], [20, data.length], [24, data.length], [28, name.length, true], [42, offset]]);
+    entries.push(local, name, data);
+    directory.push(central, name);
+    offset += local.length + name.length + data.length;
+    directorySize += central.length + name.length;
+  }
+  const count = Object.keys(files).length;
+  const end = record(22, [[0, 0x06054b50], [8, count, true], [10, count, true],
+    [12, directorySize], [16, offset]]);
+  return new Blob([...entries, ...directory, end]);
+}
+
+})();
+
+document.querySelectorAll('[data-word]').forEach(button => button.addEventListener('click', async () => {
+  const buttons = document.querySelectorAll('[data-word]');
+  buttons.forEach(b => b.disabled = true);
+  const initial = button.textContent;
+  button.textContent = 'Preparing Word report…';
+  try {
+    calc();
+    const report = document.getElementById("report");
+    
+    await saveWordReport(report, 'AIRKEY_Air_Flow_Engine', null);
+  } catch (error) {
+    console.error(error);
+    alert('The Word report could not be created. ' + error.message);
+  } finally {
+    button.textContent = initial;
+    buttons.forEach(b => b.disabled = false);
+  }
+}));
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('../sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    const status = document.querySelector('#offlineStatus');
+    if (status) status.textContent = 'Ready for offline use';
+  }).catch(() => {
+    const status = document.querySelector('#offlineStatus');
+    if (status) status.textContent = 'Offline setup failed. Reopen while connected.';
+  });
+}</script></body></html>

@@ -1,0 +1,219 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIRKEY AHU Service Fluid Network Engine</title><style>
+:root{--n:#092b36;--t:#0e9b94;--c:#47d0c5;--i:#14262d;--m:#60737b;--l:#d7e2e4;--b:#f3f7f7;--a:#eda63a;--r:#bc4545;--g:#2b7655}*{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--i);font-family:Arial,sans-serif}.top{min-height:70px;background:var(--n);color:#fff;display:flex;align-items:center;padding:10px 3vw;gap:20px;position:sticky;top:0;z-index:5}.logo{font-size:21px;font-weight:900;letter-spacing:.08em;white-space:nowrap}.logo span{color:var(--c)}.top nav{display:flex;gap:4px;margin:auto}.top button,.top a{border:0;background:transparent;color:#d2e0e3;padding:10px 11px;border-radius:7px;text-decoration:none;font-weight:bold;white-space:nowrap}.top .primary{background:var(--t);color:#fff}.hero{background:linear-gradient(135deg,#092b36,#11515d);color:#fff;padding:54px 5vw;display:grid;grid-template-columns:1.25fr .75fr;gap:30px}.ey{color:#67ded5;font-size:12px;font-weight:bold;letter-spacing:.18em}.hero h1{font:52px Georgia,serif;margin:14px 0;line-height:1.03}.hero p{color:#c9dadd;line-height:1.7;max-width:780px}.loop{display:flex;align-items:center;justify-content:center;gap:8px}.loop b{border:1px solid #56cfc455;padding:18px 12px;border-radius:50%;font-size:11px}.loop i{color:var(--c)}.wrap{max-width:1550px;margin:auto;padding:34px 3vw}.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-top:-48px;position:relative}.metric,.panel{background:#fff;border:1px solid var(--l);border-radius:12px;box-shadow:0 8px 25px #092b360c}.metric{padding:17px}.metric small{color:var(--m);text-transform:uppercase}.metric strong{display:block;font-size:23px;margin-top:7px}.panel{margin-top:22px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:19px 21px;border-bottom:1px solid var(--l);gap:15px}h2{font:27px Georgia,serif;margin:0}.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.controls button{border:1px solid var(--l);background:#fff;padding:9px 12px;border-radius:6px;font-weight:bold}.controls .primary{background:var(--t);color:#fff;border-color:var(--t)}label{font-size:11px;color:var(--m)}input,select{width:90px;padding:7px;border:1px solid #c9d7da;border-left:3px solid var(--t);border-radius:5px;background:#fff}.controls select{width:145px}.wide{width:145px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:10.5px}th{background:#133640;color:#fff;text-align:left;padding:9px;white-space:nowrap}td{padding:7px;border-bottom:1px solid var(--l);white-space:nowrap}.ok{color:var(--g);font-weight:bold}.bad{color:var(--r);font-weight:bold}.results{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}.chart{padding:20px}.bar{display:grid;grid-template-columns:155px 1fr 80px;gap:10px;align-items:center;margin:11px 0;font-size:11px}.track{height:14px;background:#edf2f3;border-radius:20px;overflow:hidden}.fill{height:100%;background:var(--t)}.audit{padding:22px}.audit dl div{display:flex;justify-content:space-between;border-bottom:1px solid var(--l);padding:10px 0;font-size:12px}.audit dd{font-weight:bold}.note{padding:14px;background:#fff4df;border-left:4px solid var(--a);font-size:12px;line-height:1.6}.report{background:#fff;max-width:1100px;margin:35px auto;box-shadow:0 10px 35px #092b3615}.report-head{background:linear-gradient(135deg,#092b36,#11515d);color:#fff;padding:42px;display:flex;justify-content:space-between}.report-head h1{font:37px Georgia,serif}.brand-box{background:#fff;color:#26373d;padding:16px;height:max-content;font-weight:900;font-size:22px}.brand-box span{color:var(--t)}.report section{padding:28px 42px}.report h2{border-bottom:1px solid var(--l);padding-bottom:9px}.report p,.report li{font-size:12px;line-height:1.7}.formula{font-family:Georgia,serif;color:#08756f}.diagram{display:flex;gap:8px;align-items:center;overflow:auto;margin:18px 0}.diagram b{min-width:125px;flex:1;padding:15px;border:1px solid #bdd0d2;border-top:4px solid var(--t);text-align:center}.diagram i{font-size:22px;color:var(--t)}footer{padding:20px 42px;background:var(--n);color:#bfd0d4;font-size:10px;display:flex;justify-content:space-between}@media(max-width:1050px){.top nav{display:none}.metrics{grid-template-columns:1fr 1fr}.hero{grid-template-columns:1fr}.loop{display:none}.results{grid-template-columns:1fr}}@media(max-width:600px){.top{align-items:flex-start;flex-wrap:wrap}.top a{display:none}.hero h1{font-size:38px}.metrics{grid-template-columns:1fr;margin-top:15px}.wrap{padding:18px 10px}.report section,.report-head{padding:24px}.report-head{display:block}.brand-box{margin-top:15px}}@media print{.no-print{display:none!important}body{background:#fff}.report{box-shadow:none;margin:0;max-width:none}.report-head,footer,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}.page{break-before:page}}
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="theme-color" content="#103743"><style>
+.bundle-tools{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.55rem clamp(.75rem,4vw,4rem);background:#103743;color:#fff;font:500 14px/1.4 system-ui,sans-serif}
+.bundle-tools a{color:#ddf8f6;text-decoration:underline;text-underline-offset:3px}
+.bundle-tools button{margin-left:auto;border:1px solid #86c6bf;border-radius:6px;padding:.5rem .8rem;background:#f1fffc;color:#123f42;font:600 14px system-ui;cursor:pointer}
+.bundle-tools button:disabled{opacity:.75}
+@media(max-width:850px){header.top.no-print{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 12px;gap:7px}header.top.no-print>div:last-child{display:flex;flex-wrap:wrap;gap:5px}}
+@media print{.bundle-tools{display:none!important}}
+</style></head><body><div class="bundle-tools"><a href="../index.html">All engines</a><button type="button" data-word>Download Word report (.docx)</button></div><header class="top no-print"><div class="logo">AIR<span>KEY</span></div><nav><button onclick="go('inputs')">Network</button><button onclick="go('results')">Analysis</button><button onclick="go('report')">Report</button></nav><div><button onclick="newProject()">New Project</button><button onclick="importClick()">Import Data</button><a href="./index.html" download="AIRKEY_AHU_Service_Fluid_Network_Engine.html">Download HTML</a><button onclick="exportJSON()">Export JSON</button><button class="primary" onclick="window.print()">Save PDF</button></div></header>
+<section class="hero no-print"><div><div class="ey">AHU COILS · HYDRONIC NETWORKS · PUMP DUTY</div><h1>AHU Service Fluid<br>Network Engine</h1><p>Independent chilled-water, heating-water and glycol network calculator for design flow, pipe velocity, Darcy–Weisbach losses, valves and equipment, index-run head, pump power and NPSH screening.</p></div><div class="loop"><b>PLANT</b><i>→</i><b>PUMP</b><i>→</i><b>COIL</b><i>→</i><b>RETURN</b></div></section>
+<main class="wrap no-print"><section class="metrics"><div class="metric"><small>Calculated design flow</small><strong id="mflow">—</strong></div><div class="metric"><small>Network pressure</small><strong id="mpress">—</strong></div><div class="metric"><small>Pump head</small><strong id="mhead">—</strong></div><div class="metric"><small>Max. velocity</small><strong id="mvel">—</strong></div><div class="metric"><small>Pump input</small><strong id="mpower">—</strong></div></section>
+<section class="panel" id="inputs"><div class="panel-head"><h2>Fluid and load basis</h2><div class="controls"><label>Service <select id="service" onchange="preset()"><option>Chilled water</option><option>Heating water</option><option>Ethylene glycol</option><option>Propylene glycol</option><option>Custom fluid</option></select></label><label>Duty <input id="duty" type="number" value="440" onchange="calc()"> kW</label><label>ΔT <input id="dt" type="number" value="6" step=".1" onchange="calc()"> K</label><label>ρ <input id="rho" type="number" value="998" onchange="calc()"> kg/m³</label><label>cp <input id="cp" type="number" value="4.186" step=".001" onchange="calc()"> kJ/kgK</label><label>μ <input id="mu" type="number" value="1.002" step=".001" onchange="calc()"> mPa·s</label><label>Pump η <input id="eff" type="number" value="72" onchange="calc()"> %</label></div></div><div class="note" style="margin:18px">Calculated coil flow = duty ÷ (ρ × cp × ΔT). Individual pipe-section flows remain editable for branches, bypasses and diversity.</div></section>
+<section class="panel"><div class="panel-head"><h2>Pipe section schedule</h2><div class="controls"><button onclick="addRow()">+ Add section</button><button onclick="importClick()">Import JSON</button><input id="file" type="file" accept=".json" hidden onchange="importJSON(event)"><button class="primary" onclick="calc()">Calculate network</button></div></div><div class="scroll"><table id="grid"><thead><tr><th>ID</th><th>Service</th><th>From</th><th>To</th><th>Flow m³/h</th><th>ID mm</th><th>Length m</th><th>Rough mm</th><th>ΣK</th><th>Component kPa</th><th>Static lift m*</th><th>Velocity m/s</th><th>Re</th><th>Pipe kPa</th><th>Fittings kPa</th><th>Total kPa</th><th></th></tr></thead><tbody></tbody></table></div><p style="padding:0 20px 15px;color:var(--m);font-size:11px">*Static lift is included only for open systems. In a closed hydronic loop, elevation gains and falls cancel.</p></section>
+<section class="results" id="results"><article class="panel"><div class="panel-head"><h2>Section pressure-loss profile</h2></div><div class="chart" id="chart"></div></article><article class="panel"><div class="panel-head"><h2>Pump duty and NPSH screening</h2></div><div class="audit" id="audit"></div></article></section></main>
+<article class="report" id="report"><header class="report-head"><div><div class="ey">TECHNICAL CALCULATION REPORT</div><h1>AHU Service Fluid Network,<br>Pressure Loss & Pump Duty</h1><p>Nigg, Highlands, Scotland</p></div><div class="brand-box">AIR<span>KEY</span></div></header><section><h2>1. Purpose and scope</h2><p>This report calculates AHU coil service-fluid flow, pipe velocity, Reynolds number, Darcy friction, fitting/component losses and pump duty for chilled-water, heating-water or glycol networks.</p><div class="note"><b>Design-development limitation.</b> Fluid properties, valve coefficients, coil pressure drops, strainers, control valves and pump curves must be verified against selected manufacturer data. For branched networks, sum only sections on the connected index circuit.</div></section><section><h2>2. Design and calculation methodology</h2><div class="diagram"><b>Coil duty & ΔT</b><i>→</i><b>Design flow</b><i>→</i><b>Pipe sizing</b><i>→</i><b>Index pressure</b><i>→</i><b>Pump duty</b></div><p>The engine applies Darcy–Weisbach pressure loss with fluid-specific density and dynamic viscosity. Minor losses use entered loss coefficients. Equipment losses are entered directly in kPa.</p></section><section><h2>3. Fluid and thermal-load basis</h2><div id="reportBasis"></div></section><section class="page"><h2>4. Calculated pipe schedule</h2><div class="scroll" id="reportTable"></div></section><section><h2>5. Pump selection summary</h2><div id="reportPump"></div></section><section class="page"><h2>6. Complete formula register</h2><ol><li><span class="formula">ṁ = Q/(cpΔT)</span> — mass flow.</li><li><span class="formula">V̇ = 3600ṁ/ρ</span> — volume flow in m³/h.</li><li><span class="formula">A = πD²/4</span> — pipe internal area.</li><li><span class="formula">v = V̇/(3600A)</span> — fluid velocity.</li><li><span class="formula">Re = ρvD/μ</span> — Reynolds number.</li><li><span class="formula">f = 64/Re</span> for laminar flow.</li><li><span class="formula">f = 0.25/[log10(ε/(3.7D)+5.74/Re⁰·⁹)]²</span> — turbulent Swamee–Jain approximation.</li><li><span class="formula">ΔPpipe = f(L/D)(ρv²/2)</span>.</li><li><span class="formula">ΔPfit = ΣK(ρv²/2)</span>.</li><li><span class="formula">ΔPstatic = ρgH</span> for an open system.</li><li><span class="formula">Hpump = ΔPtotal/(ρg)</span>.</li><li><span class="formula">Phyd = V̇ΔP</span>; <span class="formula">Pinput = Phyd/ηpump</span>.</li><li><span class="formula">NPSHa = Psurface/(ρg) + Hstatic,suction − Hloss,suction − Pvapour/(ρg)</span>.</li></ol></section><section><h2>7. Engineering checks and actions</h2><ul><li>Verify pipe internal diameters rather than nominal sizes.</li><li>Confirm fluid properties at the actual mean operating temperature and glycol concentration.</li><li>Use manufacturer coil, valve, strainer, heat exchanger and meter losses at design flow.</li><li>Check control-valve authority and balancing-valve setting.</li><li>Confirm closed-loop versus open-system static-head treatment.</li><li>Complete expansion-vessel, pressurisation, air separation and water-treatment design separately.</li><li>Verify NPSH available against pump NPSH required with margin.</li><li>Select the pump from the manufacturer curve and assess part-load/VSD operation.</li></ul></section><footer><span>AIRKEY AHU Service Fluid Network Engine</span><span>Design development · Validate before procurement</span></footer></article>
+<script>
+const defaults=[{id:'CHW-01',service:'CHW supply',from:'CHW pump',to:'Main header',flow:63.2,d:150,L:18,rough:.045,k:2.2,comp:12,lift:0},{id:'CHW-02',service:'CHW supply',from:'Main header',to:'AHU coil',flow:20,d:100,L:35,rough:.045,k:5.5,comp:45,lift:0},{id:'CHW-03',service:'CHW return',from:'AHU coil',to:'Return header',flow:20,d:100,L:35,rough:.045,k:4.8,comp:18,lift:0},{id:'CHW-04',service:'CHW return',from:'Return header',to:'Plant',flow:63.2,d:150,L:20,rough:.045,k:2.4,comp:10,lift:0}];let rows;try{rows=JSON.parse(localStorage.airkeyFluid)||structuredClone(defaults)}catch(e){rows=structuredClone(defaults)}const $=s=>document.querySelector(s),fmt=(v,d=1)=>Number(v).toLocaleString('en-GB',{maximumFractionDigits:d});
+function preset(){let s=$('#service').value,p={"Chilled water":[998,4.186,1.002],"Heating water":[983,4.185,.467],"Ethylene glycol":[1045,3.75,3.8],"Propylene glycol":[1035,3.85,5.2],"Custom fluid":[1000,4,1]}[s];$('#rho').value=p[0];$('#cp').value=p[1];$('#mu').value=p[2];calc()}
+function rowHTML(r,i){let keys=['id','service','from','to','flow','d','L','rough','k','comp','lift'];return `<tr>${keys.map(k=>`<td><input data-i="${i}" data-k="${k}" value="${r[k]}" ${['id','service','from','to'].includes(k)?'class="wide"':`type="number" step="any"`}></td>`).join('')}<td data-o="v"></td><td data-o="Re"></td><td data-o="pipe"></td><td data-o="fit"></td><td data-o="total"></td><td><button onclick="delRow(${i})">×</button></td></tr>`}
+function render(){$('#grid tbody').innerHTML=rows.map(rowHTML).join('');document.querySelectorAll('[data-k]').forEach(el=>el.onchange=e=>{let r=rows[+e.target.dataset.i],k=e.target.dataset.k;r[k]=['id','service','from','to'].includes(k)?e.target.value:+e.target.value;save();calc()});calc()}
+function section(r){let rho=+$('#rho').value,mu=+$('#mu').value/1000,D=r.d/1000,A=Math.PI*D*D/4,v=r.flow/3600/A,Re=rho*v*D/mu,eps=r.rough/1000,f=Re<2300?64/Math.max(1,Re):.25/Math.pow(Math.log10(eps/(3.7*D)+5.74/Math.pow(Re,.9)),2),q=rho*v*v/2,pipe=f*(r.L/D)*q/1000,fit=r.k*q/1000,staticP=rho*9.80665*r.lift/1000,total=pipe+fit+r.comp+staticP;return{v,Re,f,pipe,fit,staticP,total}}
+function calc(){let rho=+$('#rho').value,cp=+$('#cp').value,duty=+$('#duty').value,dt=+$('#dt').value,design=3600*duty/(rho*cp*Math.max(.1,dt)),cs=rows.map(section);document.querySelectorAll('#grid tbody tr').forEach((tr,i)=>{let c=cs[i];['v','Re','pipe','fit','total'].forEach(k=>tr.querySelector(`[data-o=${k}]`).textContent=fmt(c[k],k==='Re'?0:2));tr.querySelector('[data-o=v]').className=c.v>.5&&c.v<2.5?'ok':'bad'});let press=cs.reduce((a,c)=>a+c.total,0),head=press*1000/(rho*9.80665),maxv=Math.max(...cs.map(c=>c.v),0),eff=+$('#eff').value/100,pumpFlow=Math.max(...rows.map(r=>r.flow),design),phyd=(pumpFlow/3600)*(press*1000)/1000,power=phyd/Math.max(.01,eff);$('#mflow').textContent=fmt(design,1)+' m³/h';$('#mpress').textContent=fmt(press,1)+' kPa';$('#mhead').textContent=fmt(head,1)+' m';$('#mvel').textContent=fmt(maxv,2)+' m/s';$('#mpower').textContent=fmt(power,2)+' kW';let mx=Math.max(...cs.map(c=>c.total),1);$('#chart').innerHTML=cs.map((c,i)=>`<div class="bar"><span>${rows[i].id} · ${rows[i].service}</span><div class="track"><div class="fill" style="width:${100*c.total/mx}%"></div></div><b>${fmt(c.total,1)} kPa</b></div>`).join('');let audit=`<dl><div><dt>Thermal design flow</dt><dd>${fmt(design,1)} m³/h</dd></div><div><dt>Maximum entered circuit flow</dt><dd>${fmt(pumpFlow,1)} m³/h</dd></div><div><dt>Sum of entered section losses</dt><dd>${fmt(press,1)} kPa</dd></div><div><dt>Equivalent pump head</dt><dd>${fmt(head,1)} m</dd></div><div><dt>Hydraulic power</dt><dd>${fmt(phyd,2)} kW</dd></div><div><dt>Pump input at ${fmt(eff*100,0)}%</dt><dd>${fmt(power,2)} kW</dd></div></dl><div class="note">NPSH available requires site-specific suction pressure, fluid vapour pressure, suction lift and suction-line losses. Confirm against the selected pump NPSHr plus project margin.</div>`;$('#audit').innerHTML=audit;let original=$('#grid'),table=original.cloneNode(true);table.removeAttribute('id');table.querySelectorAll('select').forEach((select,i)=>select.value=original.querySelectorAll('select')[i].value);table.querySelectorAll('input,button').forEach(el=>el.replaceWith(document.createTextNode(el.value||'')));$('#reportTable').innerHTML=table.outerHTML;$('#reportBasis').innerHTML=`<table><tr><th>Service</th><th>Duty</th><th>ΔT</th><th>Density</th><th>Specific heat</th><th>Viscosity</th><th>Calculated flow</th></tr><tr><td>${$('#service').value}</td><td>${fmt(duty)} kW</td><td>${fmt(dt)} K</td><td>${fmt(rho)} kg/m³</td><td>${fmt(cp,3)} kJ/kgK</td><td>${fmt(+$('#mu').value,3)} mPa·s</td><td>${fmt(design,1)} m³/h</td></tr></table>`;$('#reportPump').innerHTML=audit;save()}
+function addRow(){rows.push({id:'NEW-'+(rows.length+1),service:'Branch',from:'Node',to:'AHU coil',flow:10,d:80,L:10,rough:.045,k:2,comp:20,lift:0});render()}function delRow(i){rows.splice(i,1);render()}function newProject(){if(!confirm('Start a new Service Fluid Network project? Current unsaved changes will be cleared.'))return;rows=structuredClone(defaults);localStorage.removeItem('airkeyFluid');$('#service').value='Chilled water';$('#duty').value=440;$('#dt').value=6;$('#eff').value=72;preset();render();go('inputs')}function save(){localStorage.airkeyFluid=JSON.stringify(rows)}function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+function exportJSON(){let data={schema:'airkey-hvac-project',schemaVersion:'1.0.0',origin:'AIRKEY AHU Service Fluid Network Engine',project:{name:'Nigg Subsea Cable Factory',location:'Nigg, Highlands, Scotland'},serviceFluidNetwork:{service:$('#service').value,duty_kW:+$('#duty').value,deltaT_K:+$('#dt').value,density_kgm3:+$('#rho').value,cp_kJkgK:+$('#cp').value,viscosity_mPas:+$('#mu').value,pumpEfficiency_pct:+$('#eff').value,sections:rows}};download(JSON.stringify(data,null,2),'airkey-hvac-project.json','application/json')}function download(s,n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();URL.revokeObjectURL(a.href)}function importClick(){$('#file').value='';$('#file').click()}function importJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader;rd.onload=()=>{try{let d=JSON.parse(rd.result),x=d.serviceFluidNetwork;if(d.schema!=='airkey-hvac-project'||!x)throw Error();rows=x.sections;$('#service').value=x.service||'Custom fluid';$('#duty').value=x.duty_kW;$('#dt').value=x.deltaT_K;$('#rho').value=x.density_kgm3;$('#cp').value=x.cp_kJkgK;$('#mu').value=x.viscosity_mPas;$('#eff').value=x.pumpEfficiency_pct;render();alert('Project data imported successfully.')}catch(x){alert('This is not a compatible AIRKEY Service Fluid Network file.')}};rd.readAsText(f)}render();
+</script><script>// Convert the engine's rendered technical report to editable Word paragraphs and tables.
+(() => {
+  const xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const packageNS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const markup = value => String(value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  const clean = text => text.replace(/\s+/g, ' ').trim();
+
+  function paragraph(text, size = 21, color = '213C46', bold = false) {
+    const heading = size >= 25;
+    return '<w:p><w:pPr>' + (heading ? '<w:keepNext/>' : '') +
+      '<w:spacing w:before="' + (heading ? 160 : 0) + '" w:after="90"/></w:pPr><w:r><w:rPr>' +
+      (bold ? '<w:b/>' : '') + '<w:color w:val="' + color + '"/><w:sz w:val="' + size +
+      '"/></w:rPr><w:t xml:space="preserve">' + markup(clean(text)) + '</w:t></w:r></w:p>';
+  }
+
+  function textOf(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.data;
+    if (node.matches('button, script, style')) return '';
+    if (node.matches('br')) return ' ';
+    if (node.matches('input,select')) return node.value;
+    return Array.from(node.childNodes, textOf).join('');
+  }
+
+  function wordTable(table) {
+    const rows = [...table.rows].map(row => [...row.cells].map(cell => clean(textOf(cell))));
+    if (!rows.length) return '';
+    const columns = rows[0].map((_, i) => i).filter(i => rows.some(row => row[i]));
+    if (!columns.length) return '';
+    // Repeat the identifier when a full engineering schedule is too wide for one page.
+    const groups = [];
+    if (columns.length <= 9) groups.push(columns);
+    else for (let i = 1; i < columns.length; i += 8) groups.push([columns[0], ...columns.slice(i, i + 8)]);
+    return groups.map(cols => {
+      const weights = cols.map(i => Math.min(60, Math.max(9, ...rows.map(row => (row[i] || '').length))));
+      const total = weights.reduce((sum, w) => sum + w, 0);
+      const widths = weights.map(w => Math.round(14798 * w / total));
+      const borders = ['top','left','bottom','right','insideH','insideV'].map(edge =>
+        '<w:' + edge + ' w:val="single" w:sz="4" w:color="D7E2E5"/>').join('');
+      return '<w:tbl><w:tblPr><w:tblW w:w="14798" w:type="dxa"/><w:tblBorders>' + borders +
+        '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' +
+        widths.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>' +
+        rows.map((row, ri) => '<w:tr><w:trPr>' + (ri === 0 ? '<w:tblHeader/>' : '') + '</w:trPr>' +
+          cols.map((i, n) => '<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="' + widths[n] +
+            '"/><w:shd w:fill="' + (ri === 0 ? '163F4B' : ri % 2 ? 'FFFFFF' : 'EFF5F5') + '"/></w:tcPr>' +
+            paragraph(row[i] || '', 18, ri === 0 ? 'FFFFFF' : '20363E', ri === 0) + '</w:tc>').join('') +
+          '</w:tr>').join('') + '</w:tbl>' + paragraph('', 10);
+    }).join('');
+  }
+
+  async function chartImage(svg) {
+    const copy = svg.cloneNode(true);
+    const elements = [...svg.querySelectorAll('*')];
+    [...copy.querySelectorAll('*')].forEach((element, index) => {
+      const css = getComputedStyle(elements[index]);
+      for (const prop of ['fill','stroke','stroke-width','stroke-dasharray','font-size','font-family','font-weight','text-anchor','opacity']) {
+        element.style.setProperty(prop, css.getPropertyValue(prop));
+      }
+    });
+    const {width, height} = svg.viewBox.baseVal;
+    copy.setAttribute('width', width);
+    copy.setAttribute('height', height);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], {type:'image/svg+xml;charset=utf-8'}));
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = width * 2; canvas.height = height * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      return {data: new Uint8Array(await blob.arrayBuffer()), width, height};
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  function drawing(id, label, width, height) {
+    const cx = 6300000, cy = Math.round(cx * height / width);
+    const drawingNS = 'http://schemas.openxmlformats.org/drawingml/2006/';
+    return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="' + drawingNS + 'wordprocessingDrawing"><wp:extent cx="' +
+      cx + '" cy="' + cy + '"/><wp:docPr id="' + id + '" name="' + markup(label) + '"/><a:graphic xmlns:a="' +
+      drawingNS + 'main"><a:graphicData uri="' + drawingNS + 'picture"><pic:pic xmlns:pic="' + drawingNS +
+      'picture"><pic:nvPicPr><pic:cNvPr id="0" name="Chart.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>' +
+      '<a:blip r:embed="chart' + id + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr>' +
+      '<a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect">' +
+      '<a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  }
+
+  window.saveWordReport = async (report, filename, extraTable) => {
+    const parts = {}, media = [];
+    async function block(node) {
+      if (node.matches('table')) return wordTable(node);
+      if (node.matches('img,button,style,script,.brand-box,.no-print')) return '';
+      if (node.matches('svg')) {
+        const image = await chartImage(node);
+        const id = media.length + 1, path = 'media/chart-' + id + '.png';
+        parts['word/' + path] = image.data;
+        media.push('<Relationship Id="chart' + id + '" Type="' + office + '/image" Target="' + path + '"/>');
+        return drawing(id, node.getAttribute('aria-label') || 'Psychrometric chart', image.width, image.height);
+      }
+      if (node.matches('h1,h2,h3,h4')) return paragraph(textOf(node), ({H1:38,H2:29,H3:25,H4:24})[node.tagName], '086A68', true);
+      if (node.matches('dl > div,.diagram,.schematic,.psych-title,.psych-legend,footer')) return paragraph([...node.children].map(textOf).join('  '));
+      if (node.matches('li')) return paragraph((node.parentElement.matches('ol') ? ([...node.parentElement.children].indexOf(node) + 1) + '. ' : '• ') + textOf(node));
+      if (!node.querySelector('div,section,article,header,footer,h1,h2,h3,h4,p,table,ul,ol,li,dl,svg,figure')) {
+        const value = clean(textOf(node)); return value ? paragraph(value) : '';
+      }
+      const blocks = [];
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.ELEMENT_NODE) blocks.push(await block(child));
+        else if (child.nodeType === Node.TEXT_NODE && clean(child.data)) blocks.push(paragraph(child.data));
+      }
+      return blocks.join('');
+    }
+    let body = await block(report);
+    if (extraTable) body += paragraph('Model input schedule', 29, '086A68', true) + wordTable(extraTable);
+    parts['[Content_Types].xml'] = xmlHeader + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+    parts['_rels/.rels'] = xmlHeader + '<Relationships xmlns="' + packageNS + '"><Relationship Id="doc" Type="' + office + '/officeDocument" Target="word/document.xml"/></Relationships>';
+    if (media.length) parts['word/_rels/document.xml.rels'] = xmlHeader + '<Relationships xmlns="' + packageNS + '">' + media.join('') + '</Relationships>';
+    parts['word/document.xml'] = xmlHeader + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="' + office + '"><w:body>' + body + '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="1020" w:bottom="850" w:left="1020" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    const url = URL.createObjectURL(new Blob([zipReportParts(parts)], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+    const link = Object.assign(document.createElement('a'), {href:url, download:filename + '.docx'});
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+
+function zipReportParts(files) {
+  const encoder = new TextEncoder();
+  const entries = [];
+  const directory = [];
+  let offset = 0;
+  let directorySize = 0;
+  function record(size, fields) {
+    const bytes = new Uint8Array(size);
+    const view = new DataView(bytes.buffer);
+    for (const [position, value, short] of fields) {
+      if (short) view.setUint16(position, value, true);
+      else view.setUint32(position, value, true);
+    }
+    return bytes;
+  }
+  for (const [path, xml] of Object.entries(files)) {
+    const name = encoder.encode(path);
+    const data = typeof xml === "string" ? encoder.encode(xml) : xml;
+    let crc = 0xffffffff;
+    for (const byte of data) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    crc ^= 0xffffffff;
+    const local = record(30, [[0, 0x04034b50], [4, 20, true], [12, 33, true],
+      [14, crc], [18, data.length], [22, data.length], [26, name.length, true]]);
+    const central = record(46, [[0, 0x02014b50], [4, 20, true], [6, 20, true], [14, 33, true],
+      [16, crc], [20, data.length], [24, data.length], [28, name.length, true], [42, offset]]);
+    entries.push(local, name, data);
+    directory.push(central, name);
+    offset += local.length + name.length + data.length;
+    directorySize += central.length + name.length;
+  }
+  const count = Object.keys(files).length;
+  const end = record(22, [[0, 0x06054b50], [8, count, true], [10, count, true],
+    [12, directorySize], [16, offset]]);
+  return new Blob([...entries, ...directory, end]);
+}
+
+})();
+
+document.querySelectorAll('[data-word]').forEach(button => button.addEventListener('click', async () => {
+  const buttons = document.querySelectorAll('[data-word]');
+  buttons.forEach(b => b.disabled = true);
+  const initial = button.textContent;
+  button.textContent = 'Preparing Word report…';
+  try {
+    calc();
+    const report = document.getElementById("report");
+    
+    await saveWordReport(report, 'AIRKEY_AHU_Service_Fluid_Network_Engine', null);
+  } catch (error) {
+    console.error(error);
+    alert('The Word report could not be created. ' + error.message);
+  } finally {
+    button.textContent = initial;
+    buttons.forEach(b => b.disabled = false);
+  }
+}));
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('../sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    const status = document.querySelector('#offlineStatus');
+    if (status) status.textContent = 'Ready for offline use';
+  }).catch(() => {
+    const status = document.querySelector('#offlineStatus');
+    if (status) status.textContent = 'Offline setup failed. Reopen while connected.';
+  });
+}</script></body></html>
