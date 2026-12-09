@@ -245,6 +245,9 @@
         .formula-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         .formula-table th, .formula-table td { border: 1px solid var(--border); padding: 5px 8px; font-size: 9.5px; text-align: left; vertical-align: middle; }
         .formula-table th { background-color: #12384b; color: white; font-weight: 600; }
+        .gb-ref-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        .gb-ref-table th, .gb-ref-table td { border: 1px solid var(--border); padding: 5px 8px; font-size: 9.5px; text-align: left; vertical-align: middle; }
+        .gb-ref-table th { background-color: #12384b; color: white; font-weight: 600; }
         .formula-code { font-family: "Courier New", Courier, monospace; font-weight: bold; color: #0c8e87; }
 
         .page-break { page-break-before: always; margin-top: 15px; }
@@ -355,6 +358,21 @@
                 <span id="referenceDrawingFileName" style="font-size: 11px; color: var(--text-muted);"></span>
             </div>
             <img id="referenceDrawingPreview" style="display:none; max-width: 100%; max-height: 220px; margin-top: 10px; border: 1px solid var(--border); border-radius: 4px;">
+        </div>
+
+        <!-- SECTION 1C: DESIGN STANDARD BASIS (GB TOGGLE) -->
+        <div class="section-panel">
+            <div class="panel-title">设计标准基础</div>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>设计标准基础</label>
+                    <select id="designStandardBasis">
+                        <option value="international" selected>国际标准（EN 14509 / Eurocode 3 / Roark's Formulas）</option>
+                        <option value="gb">中国国家标准 GB（GB 50009 / GB 50017 / GB 50018 / GB/T 23932）</option>
+                    </select>
+                </div>
+            </div>
+            <p class="hint">选择"中国国家标准 GB"后，承载能力/强度类核验（核验1-4、11-16、19、21-23）的荷载需求将按 GB 50009 标准组合（1.2&times;永久荷载 + 1.4&times;可变荷载）计算；挠度、频率及荷载预算类核验（核验5-10、17、18、24，使用性核验）在两种模式下均采用未经放大的特征荷载，不作改变。核验20（撞击）为事故荷载工况，不适用1.2/1.4标准组合，仍按声明的撞击力直接核验。<strong>项目实际控制的荷载组合（例如以永久荷载效应为主的1.35系数组合）须由 Airkey 签约工程师按项目具体情况另行确认，本工具仅计算标准组合作为参考。</strong>面板承载力（核验1/2/3/4）如需采用 GB/T 23932 认证检测数据，请在"材料力学性能"中手动覆盖对应的派生值（将标记为"OVERRIDDEN"已声明值）；未覆盖前，相关核验结果将标注"初步筛查，待认证数据确认"。立柱有效截面（核验13/14）同理，请在"立柱、桁架与紧固件力学"中手动填写 GB 50018 有效截面计算结果；未覆盖前默认等于毛截面特性，并标注"初步筛查，需完整有效截面验算"。</p>
         </div>
 
         <!-- SECTION 2: GEOMETRY -->
@@ -645,6 +663,32 @@
                     <label>立柱截面面积 A<sub>x</sub> (cm&sup2;)</label>
                     <input type="number" id="postArea" step="0.1" value="8.5">
                 </div>
+            </div>
+            <div class="gb-field" hidden>
+                <div class="derived-box" style="margin-top:0;">
+                    <div class="derived-title">GB 50018 声明有效截面特性（默认取自毛截面，可编辑覆盖）</div>
+                    <div class="derived-grid">
+                        <div class="derived-item">
+                            <div class="derived-item-head">
+                                <label class="derived-label" for="postEffectiveArea">声明有效面积 A<sub>e</sub> (cm&sup2;)</label>
+                                <button type="button" class="derived-reset" id="postEffectiveAreaReset" title="恢复为毛截面值" aria-label="将声明有效面积恢复为毛截面值">&#8635;</button>
+                            </div>
+                            <input type="number" step="0.01" class="derived-input" id="postEffectiveArea" value="8.5">
+                            <span class="derived-status" id="postEffectiveAreaStatus">自动</span>
+                        </div>
+                        <div class="derived-item">
+                            <div class="derived-item-head">
+                                <label class="derived-label" for="postEffectiveModulus">声明有效截面模量 W<sub>ex</sub> (cm&sup3;)</label>
+                                <button type="button" class="derived-reset" id="postEffectiveModulusReset" title="恢复为毛截面值" aria-label="将声明有效截面模量恢复为毛截面值">&#8635;</button>
+                            </div>
+                            <input type="number" step="0.01" class="derived-input" id="postEffectiveModulus" value="22">
+                            <span class="derived-status" id="postEffectiveModulusStatus">自动</span>
+                        </div>
+                    </div>
+                    <p class="hint">默认等于上方立柱毛截面特性(A<sub>x</sub>/Z<sub>x</sub>)，随其变化自动更新。若已取得 GB 50018 有效截面（扣除局部屈曲影响）计算结果，请在此处手动填写声明值 &mdash; 填写后将停止跟随毛截面值并在核验13/14中采用该声明值，核验结果也将不再标注"初步筛查"提示。</p>
+                </div>
+            </div>
+            <div class="input-grid">
                 <div class="input-group">
                     <label>紧固件抗剪承载力 V<sub>rd</sub> (kN)</label>
                     <input type="number" id="fastenerShear" step="0.1" value="2.2">
@@ -1039,7 +1083,7 @@
                 <p>控制方程、力学公式与验证标准</p>
                 <div class="room-meta-banner">
                     <div>房间编号：<span id="rptRoomId3">RM-101</span></div>
-                    <div>计算方法：EN 14509 / Eurocode 3 / Roark's Formulas</div>
+                    <div id="methodologyBanner">计算方法：EN 14509 / Eurocode 3 / Roark's Formulas</div>
                 </div>
             </div>
 
@@ -1079,6 +1123,39 @@
                     <tr><td>24</td><td>桁架静态挠度（下挠）</td><td class="formula-code">&delta; = 5wL<sup>4</sup>/(384EI)，按控制性区段计算（w = q<sub>tot</sub>&middot;S<sub>truss</sub> + 自重）</td><td>&lt;= L/240（控制性区段）</td></tr>
                 </tbody>
             </table>
+
+            <div id="gbReferenceList" style="display:none; margin-top:14px;">
+                <p class="hint" style="margin-top:0; padding-top:0; border-top:none;"><strong>GB 标准依据对照（本报告采用 GB 50009 标准组合 1.2&times;永久荷载+1.4&times;可变荷载，适用于标注为"强度"的核验；核验20为事故荷载工况，不适用该组合；核验5-10/17/18/24为使用性核验，始终采用特征荷载）：</strong></p>
+                <table class="gb-ref-table">
+                    <thead><tr><th style="width:8%;">#</th><th style="width:30%;">核验项目</th><th style="width:62%;">主要 GB 依据标准</th></tr></thead>
+                    <tbody id="gbReferenceTableBody">
+                    <tr><td>1</td><td>面板弯矩</td><td>GB/T 23932, GB 50009</td></tr>
+                    <tr><td>2</td><td>面层弯曲应力</td><td>GB/T 23932, GB 50018, GB 50017</td></tr>
+                    <tr><td>3</td><td>芯材剪切应力</td><td>GB/T 23932</td></tr>
+                    <tr><td>4</td><td>面层起皱应力</td><td>GB/T 23932</td></tr>
+                    <tr><td>5</td><td>热致弯曲挠度</td><td>GB/T 23932, GB 50009, GB 50591</td></tr>
+                    <tr><td>6</td><td>压力弹性挠度</td><td>GB/T 23932, GB 50009, GB 50017</td></tr>
+                    <tr><td>7</td><td>总组合挠度</td><td>GB 50009, GB/T 23932</td></tr>
+                    <tr><td>8</td><td>可踩踏活荷载</td><td>GB 50009, GB 50073</td></tr>
+                    <tr><td>9</td><td>吊顶总荷载</td><td>GB 50009, GB 50073, GB 50591</td></tr>
+                    <tr><td>10</td><td>吊顶固有频率</td><td>GB 50009, GB 50017</td></tr>
+                    <tr><td>11</td><td>立柱轴向荷载</td><td>GB 50009, GB 50018</td></tr>
+                    <tr><td>12</td><td>立柱屈曲承载力</td><td>GB 50018, GB 50017</td></tr>
+                    <tr><td>13</td><td>立柱弯矩</td><td>GB 50018, GB 50017</td></tr>
+                    <tr><td>14</td><td>应力组合作用比</td><td>GB 50018, GB 50017</td></tr>
+                    <tr><td>15</td><td>底部紧固件剪力</td><td>GB 50017, GB 50367</td></tr>
+                    <tr><td>16</td><td>洞口过梁弯矩</td><td>GB 50017, GB 50018</td></tr>
+                    <tr><td>17</td><td>设备管线分配限值</td><td>GB 50009, GB 50073</td></tr>
+                    <tr><td>18</td><td>桁架跨度/支撑规则</td><td>GB 50018, GB 50073</td></tr>
+                    <tr><td>19</td><td>顶部紧固件剪力</td><td>GB 50017, GB 50367</td></tr>
+                    <tr><td>20</td><td>立柱抗撞击能力（可选）</td><td>GB 50009, GB 50017（事故工况组合，非1.2/1.4标准组合 — 见下方说明）</td></tr>
+                    <tr><td>21</td><td>洞口侧柱弯曲（可选）</td><td>GB 50018, GB 50017</td></tr>
+                    <tr><td>22</td><td>过梁弯曲（可选）</td><td>GB 50018, GB 50017</td></tr>
+                    <tr><td>23</td><td>吊杆反力（可选）</td><td>GB 50009, GB 50591</td></tr>
+                    <tr><td>24</td><td>桁架静态挠度（下挠）</td><td>GB 50009, GB 50017, GB 50018</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <!-- PAGE 4: ATTACHMENT 3 - REFERENCE DRAWING (only rendered if the user attached one) -->
@@ -1096,7 +1173,8 @@
             <strong>设计阶段报告 — 非安装验证证明</strong><br>
             本报告基于所提供的输入参数，提供设计阶段的结构核验，仅用于支持初步设计决策。本报告不对实际安装情况进行认证、验证或担保，除 AIRKEY ENVIROTECH CO., LTD 以外，不构成任何盖章或密封工程认证文件。<br><br>
             客户有责任（可自行或通过其工程负责人）在施工前，依据其项目所在地适用的法规、标准及监管机构要求，获取相应的结构审查、验证及盖章认证，并确认已安装的结构与本报告所反映的设计相符。<br><br>
-            AIRKEY ENVIROTECH CO., LTD 不对本报告满足任何特定法规、规范或认证要求作出任何保证，亦不对以本报告替代司法管辖区要求的注册工程师审查所产生的后果承担责任。
+            AIRKEY ENVIROTECH CO., LTD 不对本报告满足任何特定法规、规范或认证要求作出任何保证，亦不对以本报告替代司法管辖区要求的注册工程师审查所产生的后果承担责任。<br><br>
+            <span id="standardBasisClause"></span>
         </div>
     </div>
 
@@ -1126,10 +1204,11 @@
         postModulus: "22", postArea: "8.5", fastenerShear: "2.2", anchorSpacing: "4.50", topAnchorSpacing: "1.20",
         considerImpact: "no", impactForce: "25", impactHeight: "0.75", considerOpening: "no", openingWidth: "1.00", openingTribMethod: "halfhalf", openingTribWidth: "1.80", openingHeight: "2.10", headerModulus: "15",
         diffPressure: "50", walkoverLoad: "100.0", walkoverRequired: "yes", otherServices: "10.0",
-        mepLoad: "8.5", equipmentPoint: "25.0", considerFFU: "no", ffuUnitWeight: "15", ffuModuleWidth: "600", ffuModuleLength: "1200", ffuCoverageMode: "percent", ffuCoverage: "30", ffuCount: "10"
+        mepLoad: "8.5", equipmentPoint: "25.0", considerFFU: "no", ffuUnitWeight: "15", ffuModuleWidth: "600", ffuModuleLength: "1200", ffuCoverageMode: "percent", ffuCoverage: "30", ffuCount: "10",
+        designStandardBasis: "international"
     };
 
-    const MM_DERIVED_FIELDS = ['mmMrd', 'mmSigmaAllow', 'mmWrinkle', 'mmBpanel'];
+    const MM_DERIVED_FIELDS = ['mmMrd', 'mmSigmaAllow', 'mmWrinkle', 'mmBpanel', 'postEffectiveArea', 'postEffectiveModulus'];
     let mmDirty = new Set();
 
     function updateMaterialMechanicsLive() {
@@ -1157,6 +1236,14 @@
         if (!mmDirty.has('mmWrinkle')) document.getElementById('mmWrinkle').value = sigma_w_allow.toFixed(2);
         if (!mmDirty.has('mmBpanel')) document.getElementById('mmBpanel').value = Math.round(B_panel);
 
+        // GB 50018 declared effective section properties (Section 6, GB mode only): default
+        // to the post's current gross section properties, tracking live unless the user has
+        // manually overridden with their own GB 50018 effective-width calculation result.
+        const A_x_cur = parseFloat(document.getElementById('postArea').value);
+        const Z_x_cur = parseFloat(document.getElementById('postModulus').value);
+        if (Number.isFinite(A_x_cur) && !mmDirty.has('postEffectiveArea')) document.getElementById('postEffectiveArea').value = A_x_cur.toFixed(2);
+        if (Number.isFinite(Z_x_cur) && !mmDirty.has('postEffectiveModulus')) document.getElementById('postEffectiveModulus').value = Z_x_cur.toFixed(2);
+
         refreshDerivedStatusUI();
     }
 
@@ -1183,6 +1270,7 @@
     const INPUT_SUMMARY_SECTIONS = [
         { title: '房间标识与元数据', fields: [
             { id: 'roomId', label: '房间编号/标签' },
+            { id: 'designStandardBasis', label: '设计标准基础' },
             { id: 'roomDesc', label: '房间描述' }
         ] },
         { title: 'Room Dimensions & Panel Geometry (Polygon Footprint)', fields: () => {
@@ -1231,6 +1319,8 @@
             { id: 'postInertia', label: '立柱惯性矩 Ix', unit: 'cm⁴' },
             { id: 'postModulus', label: '立柱截面模量 Zx', unit: 'cm³' },
             { id: 'postArea', label: '立柱截面面积 Ax', unit: 'cm²' },
+            { id: 'postEffectiveArea', label: 'GB声明有效面积 Ae', unit: 'cm²', dirtyTag: true, showIf: () => document.getElementById('designStandardBasis').value === 'gb' },
+            { id: 'postEffectiveModulus', label: 'GB声明有效截面模量 Wex', unit: 'cm³', dirtyTag: true, showIf: () => document.getElementById('designStandardBasis').value === 'gb' },
             { id: 'fastenerShear', label: '紧固件抗剪承载力 Vrd', unit: 'kN' },
             { id: 'anchorSpacing', label: '底部锚栓间距 sa', unit: 'm' },
             { id: 'topAnchorSpacing', label: '顶部锚栓间距 sat', unit: 'm' },
@@ -1521,6 +1611,17 @@
         document.querySelectorAll('.hanger-field').forEach(el => { el.hidden = !show; });
     }
 
+    function updateGBModeUI() {
+        const gbMode = document.getElementById('designStandardBasis').value === 'gb';
+        document.querySelectorAll('.gb-field').forEach(el => { el.hidden = !gbMode; });
+        const methodologyBanner = document.getElementById('methodologyBanner');
+        const gbReferenceList = document.getElementById('gbReferenceList');
+        if (methodologyBanner) methodologyBanner.innerText = gbMode
+            ? '计算方法：中国国家标准 GB（GB 50009 / GB 50017 / GB 50018 / GB/T 23932）— 强度类核验采用 GB 50009 标准组合 1.2×永久荷载+1.4×可变荷载'
+            : '计算方法：EN 14509 / Eurocode 3 / Roark\'s Formulas';
+        if (gbReferenceList) gbReferenceList.style.display = gbMode ? 'block' : 'none';
+    }
+
     function updateFFUUI() {
         const show = document.getElementById('considerFFU').value === 'yes';
         const byCount = document.getElementById('ffuCoverageMode').value === 'count';
@@ -1594,6 +1695,7 @@
         updateOpeningUI();
         updateHangerUI();
         updateFFUUI();
+        updateGBModeUI();
         updateMaterialMechanicsLive();
     }
 
@@ -1752,6 +1854,7 @@
         renderHangerTable();
         updateHangerUI();
         updateFFUUI();
+        updateGBModeUI();
         updateMaterialMechanicsLive();
         renderTruss(2);
         let heroCollapsed = true;
@@ -1776,6 +1879,7 @@
         document.getElementById("addHangerBtn").addEventListener("click", addHangerPosition);
         document.getElementById("considerFFU").addEventListener("change", () => { updateFFUUI(); saveDraft(); });
         document.getElementById("ffuCoverageMode").addEventListener("change", () => { updateFFUUI(); saveDraft(); });
+        document.getElementById("designStandardBasis").addEventListener("change", () => { updateGBModeUI(); saveDraft(); });
         document.querySelectorAll(".topology-card").forEach(card => {
             card.addEventListener("click", () => selectTopologyCard(card.dataset.value));
             card.addEventListener("keydown", e => {
@@ -1835,6 +1939,19 @@
         const q_mep = parseFloat(document.getElementById('mepLoad').value); // kg/m2
         const P_eq = parseFloat(document.getElementById('equipmentPoint').value); // kg
 
+        // GB 50009 standard governing combination (1.2x permanent + 1.4x variable), applied
+        // ONLY to ultimate/strength checks' demand side -- never to serviceability checks
+        // (5,6,7,8,9,10,17,18,24), which stay on unfactored characteristic loads in both
+        // modes per the engineer's own note. q_air (air differential pressure) is treated as
+        // 100% variable/environmental for this purpose, so its factored demand is simply
+        // 1.4x (no permanent component to combine it with) wherever it drives an ultimate
+        // check (1,2,3,4,13,15,19,21,22). Check 20 (impact) is an accidental-load case per
+        // the engineer's own classification, NOT the standard 1.2/1.4 combination, so it is
+        // deliberately left unfactored in both modes -- flagged in the GB reference list
+        // rather than silently amplified.
+        const gbMode = document.getElementById('designStandardBasis').value === 'gb';
+        const q_air_demand = gbMode ? q_air * 1.4 : q_air;
+
         const recommendations = [];
         let allChecksAcceptable = true;
 
@@ -1881,28 +1998,32 @@
         // "Derived Section Properties" fields — auto-calculated live from B/D_c/t_f, but
         // user-editable there, so an override takes effect here too.
         updateMaterialMechanicsLive();
-        const M_act = (q_air * Math.pow(L, 2) * coef.momentCoef) / 1000;
+        const M_act = (q_air_demand * Math.pow(L, 2) * coef.momentCoef) / 1000;
         const M_rd = parseFloat(document.getElementById('mmMrd').value);
         const p1_pass = M_act <= M_rd;
         setParamRow('p1', M_act.toFixed(4) + " kNm/m", "<= " + M_rd.toFixed(3) + " kNm/m（承载力）", p1_pass);
         if (!p1_pass) { recommendations.push("面板弯矩需求超过承载力。请增加面层厚度(t_f)或芯材厚度(D_c)。"); allChecksAcceptable = false; }
+        if (gbMode && !mmDirty.has('mmMrd')) appendGBPreliminaryNote('p1', 'GB/T 23932 认证检测数据');
 
         const sigma_f = (M_act * 1000 * 1000) / (t_f * D_c * 1000);
         const sigma_f_allow = parseFloat(document.getElementById('mmSigmaAllow').value);
         const p2_pass = sigma_f <= sigma_f_allow;
         setParamRow('p2', sigma_f.toFixed(2) + " MPa", "<= " + sigma_f_allow.toFixed(2) + " MPa（屈服极限）", p2_pass);
         if (!p2_pass) { recommendations.push("面层应力超过许用屈服极限。请提高面层钢材屈服强度(f_y)或厚度(t_f)。"); allChecksAcceptable = false; }
+        if (gbMode && !mmDirty.has('mmSigmaAllow')) appendGBPreliminaryNote('p2', 'GB/T 23932 认证检测数据');
 
-        const V_max = q_air * L * coef.reactionFrac;
+        const V_max = q_air_demand * L * coef.reactionFrac;
         const tau_max = V_max / (D_c * 1000);
         const p3_pass = tau_max <= f_vk;
         setParamRow('p3', tau_max.toFixed(4) + " MPa", "<= " + f_vk.toFixed(2) + " MPa（材料极限）", p3_pass);
         if (!p3_pass) { recommendations.push("芯材剪切应力超过材料抗剪强度。请增加芯材厚度(D_c)或采用更高密度的芯材。"); allChecksAcceptable = false; }
+        if (gbMode) appendGBPreliminaryNote('p3', 'GB/T 23932 认证检测数据');
 
         const sigma_w_allow = parseFloat(document.getElementById('mmWrinkle').value);
         const p4_pass = sigma_f <= sigma_w_allow;
         setParamRow('p4', sigma_f.toFixed(2) + " MPa", "<= " + sigma_w_allow.toFixed(2) + " MPa（起皱）", p4_pass);
         if (!p4_pass) { recommendations.push("压力荷载下存在面层起皱风险。请提高芯材压缩模量或剪切模量。"); allChecksAcceptable = false; }
+        if (gbMode && !mmDirty.has('mmWrinkle')) appendGBPreliminaryNote('p4', 'GB/T 23932 认证检测数据');
         document.getElementById('diag3SigmaW').textContent = sigma_f.toFixed(2);
         document.getElementById('diag3Allow').textContent = sigma_w_allow.toFixed(2);
         document.getElementById('diag3SigmaW').parentNode.style.fill = p4_pass ? '#287552' : '#b84242';
@@ -2004,7 +2125,17 @@
         const ffuModuleArea = (parseFloat(document.getElementById('ffuModuleWidth').value) / 1000) * (parseFloat(document.getElementById('ffuModuleLength').value) / 1000);
         const q_ffu = considerFFU ? (parseFloat(document.getElementById('ffuUnitWeight').value) / ffuModuleArea) : 0;
         const q_tot = q_panels + q_mep + I2 + L_L + q_ffu; 
+        // GB ultimate-check demand split: panels/MEP/FFU self-weight classified permanent
+        // (1.2x); walkover live load and the services load allocation budget classified
+        // variable (1.4x) -- I2 is a reserved allowance rather than a measured dead load, so
+        // conservatively bucketed as variable per the "when ambiguous, use the conservative
+        // classification" instruction. q_tot itself (characteristic) is unchanged and still
+        // drives every serviceability check (9, 10, 17, 24) and the Check 8 comparison.
+        const q_tot_permanent = q_panels + q_mep + q_ffu;
+        const q_tot_variable = I2 + L_L;
+        const q_tot_demand = gbMode ? (1.2 * q_tot_permanent + 1.4 * q_tot_variable) : q_tot;
         const q_tot_for_posts = q_tot * (1 - divertedFraction);
+        const q_tot_demand_for_posts = q_tot_demand * (1 - divertedFraction);
         const q_tot_limit = 150.0; 
         const p9_pass = q_tot_for_posts <= q_tot_limit;
         setParamRow('p9', q_tot_for_posts.toFixed(1) + " kg/m²", "<= " + q_tot_limit.toFixed(1) + " kg/m²（规定值）", p9_pass);
@@ -2022,7 +2153,7 @@
         setParamRow('p10', f_n.toFixed(1) + " Hz", ">= " + f_min.toFixed(1) + " Hz（共振限值）", p10_pass);
         if (!p10_pass) { recommendations.push("吊顶固有频率(" + f_n.toFixed(1) + " Hz)低于目标值" + f_min.toFixed(1) + " Hz。请减小桁架间距(S_truss)或提高面板刚度。"); allChecksAcceptable = false; }
 
-        const P_ax = (q_tot_for_posts * (S_post * (S_truss / 2))) + P_eq;
+        const P_ax = gbMode ? ((q_tot_demand_for_posts * (S_post * (S_truss / 2))) + 1.4 * P_eq) : ((q_tot_for_posts * (S_post * (S_truss / 2))) + P_eq);
         const P_ax_limit = 450.0; 
         const p11_pass = P_ax <= P_ax_limit;
         setParamRow('p11', P_ax.toFixed(1) + " kg", "<= " + P_ax_limit.toFixed(1) + " kg（规定值）", p11_pass);
@@ -2047,14 +2178,20 @@
             allChecksAcceptable = false;
         }
 
-        const M_post = (q_air * S_post * Math.pow(L, 2) * coef.momentCoef) / 1000;
-        const M_post_rd = (240 * Z_x * 1000) / 1000000; 
+        // GB 50018 declared effective section properties: default to gross A_x/Z_x
+        // (handled by updateMaterialMechanicsLive's auto-sync), overridable by the user with
+        // their own GB 50018 effective-width calculation result -- see Section 6.
+        const A_eff = gbMode ? parseFloat(document.getElementById('postEffectiveArea').value) : A_x;
+        const Z_eff = gbMode ? parseFloat(document.getElementById('postEffectiveModulus').value) : Z_x;
+        const M_post = (q_air_demand * S_post * Math.pow(L, 2) * coef.momentCoef) / 1000;
+        const M_post_rd = (240 * Z_eff * 1000) / 1000000; 
         const p13_pass = M_post <= M_post_rd;
         setParamRow('p13', M_post.toFixed(4) + " kNm", "<= " + M_post_rd.toFixed(3) + " kNm（屈服）", p13_pass);
         if (!p13_pass) { recommendations.push("压力作用下立柱弯矩超过承载力。请提高铝合金立柱截面模量(Z_x)。"); allChecksAcceptable = false; }
+        if (gbMode && !mmDirty.has('postEffectiveModulus')) appendGBPreliminaryNote('p13', 'GB 50018 有效截面验算');
 
-        const post_axial_stress = (P_ax * 9.81) / (A_x * 100); // A_x cm2 -> mm2
-        const post_bending_stress = (M_post * 1000 * 1000) / (Z_x * 1000);
+        const post_axial_stress = (P_ax * 9.81) / (A_eff * 100); // A_eff cm2 -> mm2
+        const post_bending_stress = (M_post * 1000 * 1000) / (Z_eff * 1000);
         const interaction_pct = ((post_axial_stress / 160) + (post_bending_stress / 160)) * 100;
         const p14_pass = interaction_pct <= 100.0;
         setParamRow('p14', interaction_pct.toFixed(1) + " %", "<= 100.0 %（组合作用）", p14_pass);
@@ -2064,16 +2201,17 @@
             recommendations.push(rec14);
             allChecksAcceptable = false;
         }
+        if (gbMode && (!mmDirty.has('postEffectiveModulus') || !mmDirty.has('postEffectiveArea'))) appendGBPreliminaryNote('p14', 'GB 50018 有效截面验算');
 
         // Base track anchor shear demand: tributary width is the anchor spacing along the
         // base track, not the post spacing — anchors and posts are independent elements.
-        const V_act = (q_air * anchorSpacing * L * coef.reactionFrac) / 1000;
+        const V_act = (q_air_demand * anchorSpacing * L * coef.reactionFrac) / 1000;
         const p15_pass = V_act <= V_rd;
         setParamRow('p15', V_act.toFixed(3) + " kN", "<= " + V_rd.toFixed(2) + " kN/每个锚栓", p15_pass);
         if (!p15_pass) { recommendations.push("压力作用下底部龙骨紧固件剪力需求超过承载力。请减小锚栓间距(s_a)或提高锚栓直径。"); allChecksAcceptable = false; }
 
         const door_width = 1.2; 
-        const M_lintel = (q_tot * 9.81 / 1000 * door_width * Math.pow(door_width, 2)) / 8; 
+        const M_lintel = ((gbMode ? q_tot_demand : q_tot) * 9.81 / 1000 * door_width * Math.pow(door_width, 2)) / 8; 
         const M_lintel_rd = 1.20; 
         const p16_pass = M_lintel <= M_lintel_rd;
         setParamRow('p16', M_lintel.toFixed(3) + " kNm", "<= " + M_lintel_rd.toFixed(3) + " kNm（过梁）", p16_pass);
@@ -2101,7 +2239,7 @@
 
         // Top track anchor shear demand: same tributary-width logic as Check 15 (base anchors),
         // but using the top reaction fraction, which is zero for Cantilever (free top).
-        const V_act_top = (q_air * topAnchorSpacing * L * coef.topReactionFrac) / 1000;
+        const V_act_top = (q_air_demand * topAnchorSpacing * L * coef.topReactionFrac) / 1000;
         const p19_pass = V_act_top <= V_rd;
         setParamRow('p19', V_act_top.toFixed(3) + " kN", "<= " + V_rd.toFixed(2) + " kN/每个锚栓", p19_pass);
         if (!p19_pass) { recommendations.push("压力作用下顶部龙骨紧固件剪力需求超过承载力。请减小顶部锚栓间距(s_at)或提高锚栓直径。"); allChecksAcceptable = false; }
@@ -2175,7 +2313,7 @@
                 p21_plain.innerText = '洞口宽度或由此得出的侧柱负荷宽度为零或负值。在此问题被修正前，报告导出将被阻止。';
                 recommendations.push("核验21（洞口侧柱弯曲）输入超出范围：洞口宽度必须为正值，且所得负荷宽度（直接输入或计算所得）也必须为正值。请先修正输入，方可导出本报告。");
             } else {
-                const M_jamb = (q_air * tribWidth * Math.pow(L, 2) * coef.momentCoef) / 1000;
+                const M_jamb = (q_air_demand * tribWidth * Math.pow(L, 2) * coef.momentCoef) / 1000;
                 const p21_pass = M_jamb <= M_post_rd;
                 setParamRow('p21', M_jamb.toFixed(4) + " kNm", "<= " + M_post_rd.toFixed(3) + " kNm（屈服）", p21_pass);
                 if (!p21_pass) { recommendations.push("在负荷宽度" + tribWidth.toFixed(2) + "m处，洞口侧柱弯矩（核验21，可选）超过承载力。请提高侧柱截面、减小洞口宽度，或减小洞口两侧的常规立柱间距。"); allChecksAcceptable = false; }
@@ -2201,7 +2339,7 @@
                     recommendations.push("核验22（过梁弯曲）输入超出范围：洞口高度必须介于0与房间净高(" + H_r.toFixed(2) + "m)之间，且过梁截面模量必须为正值。请先修正输入，方可导出本报告。");
                 } else {
                     const tribHeight = H_r - openingHeight;
-                    const M_header = (q_air * tribHeight * Math.pow(openingWidth, 2)) / 8000;
+                    const M_header = (q_air_demand * tribHeight * Math.pow(openingWidth, 2)) / 8000;
                     const M_header_rd = (240 * Z_h * 1000) / 1000000;
                     const p22_pass = M_header <= M_header_rd;
                     setParamRow('p22', M_header.toFixed(4) + " kNm", "<= " + M_header_rd.toFixed(3) + " kNm（屈服）", p22_pass);
@@ -2258,7 +2396,7 @@
                 recommendations.push("核验23（吊杆反力）输入超出范围：每个吊杆位置必须是严格介于0与桁架跨度" + trussSpanDim.toFixed(2) + "m之间且互不相同的数值，且吊杆额定承载力必须为正值。请先修正输入，方可导出本报告。");
             } else {
                 const sorted = positions.slice().sort((a, b) => a - b);
-                const w = q_tot * S_truss; // kg/m tributary load along the truss run
+                const w = (gbMode ? q_tot_demand : q_tot) * S_truss; // kg/m tributary load along the truss run
                 let governing = 0, governingPos = sorted[0];
                 sorted.forEach((pos, i) => {
                     const before = i === 0 ? pos / 2 : (pos - sorted[i - 1]) / 2;
@@ -2355,6 +2493,10 @@
         }
 
         // Dynamic Updates to Banners & Captions
+        updateGBModeUI();
+        document.getElementById('standardBasisClause').innerText = gbMode
+            ? '本报告按中国国家标准（GB）计算基础编制，采用 GB 50009 标准组合（1.2×永久荷载 + 1.4×可变荷载）。项目实际控制组合（如以永久荷载效应为主的 1.35 系数组合）、GB/T 23932 面板认证数据及 GB 50018 有效截面完整验算，均需由 Airkey 签约工程师在正式提交前确认。'
+            : '本报告按国际标准（EN 14509 / Eurocode 3）计算基础编制。';
         document.getElementById('diag1DT').textContent = deltaT.toFixed(0);
         document.getElementById('diag2I2').textContent = (L_L + I2).toFixed(0);
         document.getElementById('diag2Truss').textContent = S_truss.toFixed(2);
@@ -2534,6 +2676,18 @@
         }
     }
 
+    // Appends a "preliminary screening, pending certified/verified GB data" note to a check's
+    // displayed plain-language result -- used in GB mode when the relevant declared-value field
+    // (panel capacity or post effective section) is still at its auto-computed default rather
+    // than a value the user has actually entered from certified test data / a GB 50018
+    // effective-width calculation. Mirrors the pattern already used for Check 24's reference note.
+    function appendGBPreliminaryNote(prefix, sourceLabel) {
+        const note = '（初步筛查 — 待' + sourceLabel + '确认）';
+        const el = document.getElementById(prefix + '_plain');
+        if (el) el.innerText += note;
+        if (plainResults.length > 0) plainResults[plainResults.length - 1].text += note;
+    }
+
     function exportToPDF() {
         if (reportBlocked) {
             alert('导出已阻止：某项输入（核验20的撞击高度/撞击力）超出有效范围。请先修正后再重新运行分析并导出。');
@@ -2696,6 +2850,11 @@
                 .map(tr => Array.from(tr.children).map(cellText));
             const formulaRows = Array.from(document.querySelectorAll('#reportExportArea .formula-table tbody tr'))
                 .map(tr => Array.from(tr.children).map(cellText));
+            const gbMode = document.getElementById('designStandardBasis').value === 'gb';
+            const methodologyText = cellText(document.getElementById('methodologyBanner'));
+            const gbReferenceRows = gbMode ? Array.from(document.querySelectorAll('#gbReferenceTableBody tr'))
+                .map(tr => Array.from(tr.children).map(cellText)) : [];
+            const standardBasisClauseText = cellText(document.getElementById('standardBasisClause'));
             const recommendations = Array.from(document.querySelectorAll('#recommendationsList li')).map(cellText);
             const diagramsNarrative = cellText(document.querySelector('#diagramsNarrativeSheet .narrative-box'));
 
@@ -2813,7 +2972,14 @@
             });
 
             children.push(new Paragraph({ text: '公式参考表', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }));
+            children.push(new Paragraph({ children: [new TextRun({ text: methodologyText, italics: true })] }));
+            children.push(new Paragraph({ text: '' }));
             children.push(tableFromRows(['#', '分析参数', '公式', '验收标准'], formulaRows));
+            if (gbMode && gbReferenceRows.length) {
+                children.push(new Paragraph({ text: '' }));
+                children.push(new Paragraph({ children: [new TextRun({ text: 'GB 标准依据对照', bold: true })] }));
+                children.push(tableFromRows(['#', '核验项目', '主要 GB 依据标准'], gbReferenceRows));
+            }
 
             if (referenceDrawing) {
                 children.push(new Paragraph({ text: '附件3：参考图纸', heading: HeadingLevel.HEADING_1, pageBreakBefore: true }));
@@ -2850,6 +3016,11 @@
             children.push(new Paragraph({
                 children: [new TextRun({ text: 'AIRKEY ENVIROTECH CO., LTD 不对本报告满足任何特定法规、规范或认证要求作出任何保证，亦不对以本报告替代司法管辖区要求的注册工程师审查所产生的后果承担责任。', size: 16, color: '60717A' })]
             }));
+            if (standardBasisClauseText) {
+                children.push(new Paragraph({
+                    children: [new TextRun({ text: standardBasisClauseText, size: 16, color: '60717A' })]
+                }));
+            }
 
             const doc = new Document({ sections: [{ children }] });
             const blob = await Packer.toBlob(doc);
