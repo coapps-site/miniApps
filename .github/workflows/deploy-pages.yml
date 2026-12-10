@@ -42,6 +42,12 @@ jobs:
       - name: Bump service-worker cache version
         run: node scripts/bump-sw-cache.js "${{ github.sha }}"
 
+      - name: Sync AIR-ZH launcher offline bundle
+        run: node scripts/sync-launcher-bundle-zh.js
+
+      - name: Bump AIR-ZH service-worker cache version
+        run: node scripts/bump-sw-cache-zh.js "${{ github.sha }}"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
