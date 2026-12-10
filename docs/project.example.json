@@ -1,0 +1,22 @@
+{
+  "manifest": "airkey-project-manifest",
+  "manifestVersion": "1.0.0",
+  "project": {
+    "name": "Nigg Subsea Cable Factory",
+    "client": "Nigg Subsea Cable Factory Ltd",
+    "location": "Nigg, Highlands, Scotland"
+  },
+  "rooms": [
+    { "id": "RM-101", "description": "ISO Class 7 Cleanroom Buffer Area" },
+    { "id": "RM-102", "description": "ISO Class 8 Cable Lay-up Hall" }
+  ],
+  "files": [
+    { "engine": "particleModel", "path": "nigg-subsea-cable-factory-particle-model.json" },
+    { "engine": "ahuReport", "path": "nigg-subsea-cable-factory-ahu-report-indoor.json" },
+    { "engine": "serviceFluidNetwork", "path": "nigg-subsea-cable-factory-service-fluid.json" },
+    { "engine": "airNetwork", "path": "nigg-subsea-cable-factory-air-network.json" },
+    { "engine": "airFlow", "path": "nigg-subsea-cable-factory-air-flow.json" },
+    { "engine": "rsa", "path": "nigg-subsea-cable-factory-rsa-rm-101.json" },
+    { "engine": "rsa", "path": "nigg-subsea-cable-factory-rsa-complex-rm-102.json" }
+  ]
+}
