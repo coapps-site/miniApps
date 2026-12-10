@@ -51,10 +51,10 @@ const $=s=>document.querySelector(s),fmt=(v,d=1)=>Number(v).toLocaleString('en-G
 const NODE_TYPES={chiller:{label:'Chiller bank',color:'#18a999'},pump:{label:'Pump skid',color:'#12384b'},compressor:{label:'Compressor',color:'#12384b'},header:{label:'Header / manifold',color:'#60717a'},coil:{label:'AHU coil',color:'#eea53b'},return:{label:'Return header',color:'#8a5a0a'},plant:{label:'Plant / equipment',color:'#b84242'}};
 const DRIVER_TYPE={'Non-R':'pump','R':'compressor'};
 function paletteTypesFor(topo){let drv=DRIVER_TYPE[topo];return ['chiller',drv,'header','coil','return','plant']}
-function slug(s){return 'n_'+String(s).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||('n_'+Math.random().toString(36).slice(2))}
+function nodeSlug(s){return 'n_'+String(s).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||('n_'+Math.random().toString(36).slice(2))}
 function guessType(name){let n=String(name).toLowerCase();if(/pump/.test(n))return 'pump';if(/compress/.test(n))return 'compressor';if(/header|manifold/.test(n))return 'header';if(/coil|ahu/.test(n))return 'coil';if(/return/.test(n))return 'return';if(/chiller|chw/.test(n))return 'chiller';return 'plant'}
-function autoNodesFromRows(rs){let seen={},out=[],i=0,cols=5;rs.forEach(r=>{[r.from,r.to].forEach(name=>{let id=slug(name);if(!seen[id]){seen[id]=1;out.push({id:id,type:guessType(name),name:String(name),x:30+(i%cols)*170,y:30+Math.floor(i/cols)*110});i++}})});
-  rs.forEach(r=>{r.from=slug(r.from);r.to=slug(r.to)});
+function autoNodesFromRows(rs){let seen={},out=[],i=0,cols=5;rs.forEach(r=>{[r.from,r.to].forEach(name=>{let id=nodeSlug(name);if(!seen[id]){seen[id]=1;out.push({id:id,type:guessType(name),name:String(name),x:30+(i%cols)*170,y:30+Math.floor(i/cols)*110});i++}})});
+  rs.forEach(r=>{r.from=nodeSlug(r.from);r.to=nodeSlug(r.to)});
   return out}
 let rows,nodes,topology,subcoolMargin,nextNodeSeq,linking=null,project={name:'',location:''};
 try{
