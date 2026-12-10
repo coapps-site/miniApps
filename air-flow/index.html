@@ -413,7 +413,9 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
     <p>Rooms are laid out spatially with arrows showing the net airflow direction between adjacent spaces — the direction that follows from each room's pressure relative to its neighbors. Use it to visually confirm the design cascade (e.g. cleanest room most positive) before relying on the numeric balance.</p>
     <h3>4. Data management</h3>
     <p><strong>Export JSON</strong> saves your current inputs to reload later with Import Data. <strong>New Project</strong> clears the form back to blank defaults — export first if you want to keep your work.</p>
-    <h3>5. Important — Disclaimer</h3>
+    <h3>5. Building a project folder for handover</h3>
+    <p>Each AIRKEY engine you use on a job can declare the same project name (either here, or once at the launcher, which pre-fills it). Export this engine's JSON into a single folder alongside the JSON exports from the other engines used on the same job, plus a hand-written <code>project.json</code> manifest listing the files and rooms. Zip that folder — it is a self-contained, project-identified bundle that can be handed to another engineer or uploaded for handover. The first time you run the main calculation without a project name set, you'll be asked to declare one so your exports are identifiable in that folder.</p>
+    <h3>6. Important — Disclaimer</h3>
     <p><strong>DESIGN-DEVELOPMENT CALCULATION — NOT A CERTIFIED TEST REPORT.</strong> This report supports design development only and does not certify as-built performance. It is the customer's responsibility — directly or through their own engineer of record — to obtain any review, validation and certification required by applicable codes, standards and regulatory authorities for their project and jurisdiction. Airkey Envirotech Co., Ltd accepts no liability for its use in place of a required licensed engineering review.</p>
     <div class="help-close-actions"><button type="button" onclick="closeHelpModal()">Close</button></div>
   </div>
