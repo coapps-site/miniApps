@@ -342,6 +342,15 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
 .bundle-tools button:disabled{opacity:.75}
 @media(max-width:850px){header.top.no-print{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 12px;gap:7px}header.top.no-print>div:last-child{display:flex;flex-wrap:wrap;gap:5px}}
 @media print{.bundle-tools{display:none!important}}
+.help-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,32,.55);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.help-overlay.active{display:flex}
+.help-modal{background:#fff;border-radius:10px;max-width:700px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.help-modal h2{margin-top:0;color:var(--navy)}
+.help-modal h3{color:var(--navy);margin:18px 0 6px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.help-modal p,.help-modal li{font-size:13px;line-height:1.6;color:#334155}
+.help-modal ol,.help-modal ul{margin:6px 0 6px 20px;padding:0}
+.help-close-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.help-close-actions button{background:var(--navy);color:#fff;border:0;border-radius:6px;padding:8px 18px;font-size:13px;cursor:pointer}
 </style></head>
 <body data-installation="outdoor"><div class="bundle-tools"><a href="../index.html">All engines</a><a href="index.html">Indoor AHUs</a><button type="button" data-word>Download Word report (.docx)</button></div>
   <div class="app">
@@ -359,6 +368,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       </nav>
       <div class="top-actions">
         <button class="ghost" id="installBtn" hidden>Install app</button>
+        <button class="ghost" id="helpBtn" onclick="openHelpModal()">Help</button>
         
         <button class="ghost" id="exportBtn">Export data</button>
         <button class="primary" id="printBtn">Print / PDF</button>
@@ -1515,5 +1525,36 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
     const status = document.querySelector('#offlineStatus');
     if (status) status.textContent = 'Offline setup failed. Reopen while connected.';
   });
-}const HERO_KEY="ahureportoutdoorHeroCollapsed";function setHeroCollapsed(c){const hero=document.getElementById("hero"),btn=document.getElementById("heroToggle");if(!hero||!btn)return;hero.classList.toggle("collapsed",c);btn.setAttribute("aria-expanded",String(!c));btn.querySelector(".hero-toggle-label").textContent=c?"Expand":"Collapse";try{localStorage.setItem(HERO_KEY,c?"1":"0")}catch(e){}}document.addEventListener("DOMContentLoaded",()=>{let c=false;try{const s=localStorage.getItem(HERO_KEY);if(s!==null)c=s==="1"}catch(e){}setHeroCollapsed(c);const btn=document.getElementById("heroToggle");if(btn)btn.addEventListener("click",()=>{setHeroCollapsed(!document.getElementById("hero").classList.contains("collapsed"))})});</script></body>
+}const HERO_KEY="ahureportoutdoorHeroCollapsed";function setHeroCollapsed(c){const hero=document.getElementById("hero"),btn=document.getElementById("heroToggle");if(!hero||!btn)return;hero.classList.toggle("collapsed",c);btn.setAttribute("aria-expanded",String(!c));btn.querySelector(".hero-toggle-label").textContent=c?"Expand":"Collapse";try{localStorage.setItem(HERO_KEY,c?"1":"0")}catch(e){}}document.addEventListener("DOMContentLoaded",()=>{let c=false;try{const s=localStorage.getItem(HERO_KEY);if(s!==null)c=s==="1"}catch(e){}setHeroCollapsed(c);const btn=document.getElementById("heroToggle");if(btn)btn.addEventListener("click",()=>{setHeroCollapsed(!document.getElementById("hero").classList.contains("collapsed"))})});</script>
+<div class="help-overlay" id="helpOverlay">
+  <div class="help-modal">
+    <h2>AHU Engineering Calculation Report (Outdoor AHUs) — Help</h2>
+    <h3>1. What this tool does</h3>
+    <p>This is the outdoor-installation variant of the AHU airflow, cooling, heating, humidification and fan duty calculator. It works from room-level loads and project design temperatures, and additionally accounts for outdoor-installed AHU casing exposure, frost/trace-heating allowances and weather-exposed assumptions. Everything runs in your browser — no data is uploaded or leaves your device.</p>
+    <h3>2. Quick start</h3>
+    <ol>
+      <li>Open <strong>Inputs</strong> and fill in document control, psychrometric design states, and engineering allowances, including the outdoor AHU casing/exposure fields.</li>
+      <li>Optionally pick a <strong>location preset</strong> (24-cell latitude/longitude grid) to auto-fill summer/winter design DB/RH from ASHRAE Pocket Guide data and local monthly climate context, where available.</li>
+      <li>Edit each AHU's rooms, areas, occupancy and internal loads, and its casing area/frost-heat allowance.</li>
+      <li>Review <strong>Psychrometrics</strong> (toggle Summer/Winter) and <strong>Calculations</strong> for the full audit trail.</li>
+      <li>Open <strong>Technical Report</strong> and export as PDF (Print/PDF) or Word (.docx).</li>
+    </ol>
+    <h3>3. Location presets &amp; confidence badges</h3>
+    <p>Selecting a preset city sets Location, PWA sector (grid cell) and peak design DB/RH where ASHRAE Pocket Guide data exists, citing the exact source/page. The monthly climate-context narrative carries a confidence badge: <strong>GOOD</strong> (official/primary source), <strong>MODERATE</strong> (secondary source, cross-checked), <strong>LOW</strong> (secondary source, unconfirmed/incomplete), or <strong>N/A</strong> (peak design values unavailable for that location — you must enter them manually). This badge reflects the monthly context only, never the peak design values used in the calculation.</p>
+    <h3>4. Outdoor-specific allowances</h3>
+    <p>Casing U-value, mean internal casing temperature and per-AHU frost/trace-heating duty are additional inputs for this variant, feeding the winter heating calculation alongside the standard outdoor-air and fabric terms. Verify coastal corrosion class, drainage protection and minimum equipment ambient limits separately — these are not modelled here.</p>
+    <h3>5. Export &amp; data</h3>
+    <p><strong>Print/PDF</strong> and <strong>Download Word report (.docx)</strong> produce the same report content. <strong>Export data</strong> saves your current inputs as JSON to reload later. <strong>Restore source dataset</strong> resets the form back to its defaults.</p>
+    <h3>6. Important — Disclaimer</h3>
+    <p><strong>DESIGN-DEVELOPMENT CALCULATION — NOT A CERTIFIED TEST REPORT.</strong> This report supports design development only and does not certify as-built performance. It is the customer's responsibility — directly or through their own engineer of record — to obtain any review, validation and certification required by applicable codes, standards and regulatory authorities for their project and jurisdiction. Airkey Envirotech Co., Ltd accepts no liability for its use in place of a required licensed engineering review.</p>
+    <div class="help-close-actions"><button type="button" onclick="closeHelpModal()">Close</button></div>
+  </div>
+</div>
+<script>
+function openHelpModal(){document.getElementById('helpOverlay').classList.add('active');}
+function closeHelpModal(){document.getElementById('helpOverlay').classList.remove('active');}
+document.addEventListener('click',e=>{if(e.target.id==='helpOverlay')closeHelpModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('helpOverlay').classList.contains('active'))closeHelpModal();});
+</script>
+</body>
 </html>
