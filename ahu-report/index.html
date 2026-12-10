@@ -20,6 +20,7 @@
   --muted: #61717b;
   --amber: #d89022;
   --red: #c44e4e;
+  --grey: #8a97a0;
   --shadow: 0 15px 40px rgba(20, 47, 61, .09);
   --radius: 14px;
 }
@@ -283,6 +284,15 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
 .formula-audit td:nth-child(3) { font-weight: 800; color: var(--navy); }
 .narrative-box { background: #eff6f7; border: 1px solid #c6d9df; padding: 12px; margin: 10px 0; }
 .warning-box { background: #fff7e7; border-left: 4px solid var(--amber); padding: 11px; margin: 10px 0; }
+.conf-badge { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; padding: 2px 8px; border-radius: 10px; color: #fff; vertical-align: middle; }
+.conf-badge.conf-good { background: var(--teal); }
+.conf-badge.conf-moderate { background: var(--amber); }
+.conf-badge.conf-low { background: var(--red); }
+.conf-badge.conf-none { background: var(--grey); }
+.preset-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 4px 0 10px; }
+.preset-row select { flex: 1; min-width: 220px; }
+.conf-legend { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.conf-legend .conf-badge { margin-right: 3px; }
 .report-diagram { border: 1px solid #cbd8dd; padding: 14px; margin: 14px 0; background: #fbfdfd; }
 .schematic { display: grid; grid-template-columns: repeat(9, auto); align-items: center; justify-content: center; gap: 5px; }
 .scheme-box { border: 1px solid var(--navy); padding: 10px 7px; min-width: 60px; text-align: center; font-size: 9px; background: white; }
@@ -451,6 +461,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
         <div class="page-heading">
           <div><p class="eyebrow">MOIST-AIR PROCESS ANALYSIS</p><h1>Psychrometric analysis</h1><p>Calculated state properties and AHU-specific mixing, cooling, dehumidification and reheat paths.</p></div>
           <div class="field psych-selector"><label for="psychAhuSelect">Select AHU</label><select id="psychAhuSelect" aria-label="Select AHU for psychrometric chart"></select></div>
+          <div class="field psych-selector"><label for="psychSeasonSelect">Season</label><select id="psychSeasonSelect" aria-label="Select season for psychrometric chart"><option value="summer">Summer (cooling)</option><option value="winter">Winter (heating)</option></select></div>
         </div>
         <div class="panel psych-panel">
           <div id="psychChartHost"></div>
@@ -514,6 +525,9 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       installation: INSTALLATION_LABEL,
       weatherBasis: "Project/client ASHRAE design basis — verify against final approved CIBSE/ASHRAE weather file",
       climateReference: "Met Office Tain Range 1991–2020 climate normals (context only; not peak HVAC design extremes)",
+      climateConfidence: "good",
+      locationPreset: "",
+      locationSector: "",
       roomDataBasis: "Europlan Engineering SEI Calculation Sheet, page 11 of 13 (user-supplied room details)",
       panelConstruction: "50 mm rockwool sandwich panels",
       panelBoundaryBasis: "Conservative gross wall + ceiling panel area against outdoor design state; revise areas for internal/conditioned adjacencies",
@@ -595,7 +609,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
   const stored = localStorage.getItem(`${STORAGE_PREFIX}:data`);
   let state;
   try { state = stored ? JSON.parse(stored) : clone(SOURCE); } catch { state = clone(SOURCE); }
-  const DATA_VERSION = 4;
+  const DATA_VERSION = 5;
   const storedVersion = Number(localStorage.getItem(`${STORAGE_PREFIX}:version`) || 0);
   if (storedVersion < DATA_VERSION) {
     state = clone(SOURCE);
@@ -650,6 +664,100 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
     const t = (h - 2501 * w) / (1.006 + 1.86 * w);
     return stateFromTW(t, w, pressure);
   }
+  function rhFromWetBulb(t, wb, pressure=100.8) {
+    if (wb >= t) return 100;
+    let lo = 0, hi = 100;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      const pv = Math.max(0, Math.min(1, mid / 100)) * saturationPressure(t);
+      if (wetBulbPressureAware(t, mid, pv, pressure) < wb) lo = mid; else hi = mid;
+    }
+    return Math.round(((lo + hi) / 2) * 10) / 10;
+  }
+  function pressureFromElevation(elevationM) {
+    return Math.round(101.325 * Math.pow(1 - 2.25577e-5 * Math.max(0, n(elevationM)), 5.25588) * 10) / 10;
+  }
+
+  // 24-cell latitude/longitude grid preset list (6 latitude bands x 4 longitude sectors).
+  // Peak design values: ASHRAE Pocket Guide for Air Conditioning, "Climatic Design Conditions
+  // for Selected Locations" appendix (annual 0.4%/1%/2% cooling DB/MCWB, 99.6%/99% heating DB).
+  // Monthly context values are sourced externally (national met services / NOAA / JMA / etc.)
+  // at varying confidence; see each entry's monthly.source and monthly.confidence.
+  const LOCATION_PRESETS = [
+    { id:"anchorage", label:"Anchorage, USA (cell A1)", elevation:3,
+      peak:{ source:"ASHRAE Pocket Guide, Ted Stevens Anchorage Intl, p.376", heatDb996:-22.6, heatDb99:-20.3, coolDb04:21.9, coolWb04:15.0, coolDb1:20.2, coolWb1:14.1, coolDb2:18.9, coolWb2:13.5 },
+      monthly:{ confidence:"moderate", source:"NOAA-derived secondary sources (station USW00026451)", coldLabel:"January", coldMax:-6, coldMin:-12, warmLabel:"July", warmMax:18.9, warmMin:11.1 } },
+    { id:"reykjavik", label:"Reykjavik, Iceland (cell A2)", elevation:61,
+      peak:null,
+      monthly:{ confidence:"low", source:"Secondary sites disagree 1–2°C; no vedur.is/NOAA primary table confirmed", coldLabel:"January", coldMax:1, coldMin:-3, warmLabel:"July", warmMax:14, warmMin:null } },
+    { id:"murmansk", label:"Murmansk, Russia (cell A3)", elevation:10,
+      peak:{ source:"ASHRAE Pocket Guide, Murmansk, p.430", heatDb996:-32.2, heatDb99:-29.0, coolDb04:24.2, coolWb04:16.1, coolDb1:21.9, coolWb1:14.9, coolDb2:19.6, coolWb2:13.9 },
+      monthly:{ confidence:"low", source:"Secondary sources differ 1–3°C; no Roshydromet primary table confirmed", coldLabel:"January", coldMax:-6.5, coldMin:-13, warmLabel:"July", warmMax:17.3, warmMin:9.2 } },
+    { id:"yakutsk", label:"Yakutsk, Russia (cell A4)", elevation:103,
+      peak:null,
+      monthly:{ confidence:"moderate", source:"Cross-checked secondary tables, ~1°C agreement", coldLabel:"January", coldMax:-34, coldMin:-40, warmLabel:"July", warmMax:26, warmMin:13, extra:"record low -63.0°C (1898)" } },
+    { id:"vancouver", label:"Vancouver, Canada (cell B1)", elevation:46,
+      peak:{ source:"ASHRAE Pocket Guide, Vancouver Intl, p.400", heatDb996:-6.1, heatDb99:-3.4, coolDb04:25.1, coolWb04:18.5, coolDb1:23.6, coolWb1:17.9, coolDb2:22.4, coolWb2:17.2 },
+      monthly:{ confidence:"low", source:"Third-party only; Environment Canada primary table not retrieved", coldLabel:"January", coldMax:6.5, coldMin:1.0, warmLabel:"July", warmMax:22.5, warmMin:13.5 } },
+    { id:"glasgow", label:"Glasgow, UK (cell B2)", elevation:7,
+      peak:{ source:"ASHRAE Pocket Guide, Glasgow, p.436", heatDb996:-6.0, heatDb99:-3.9, coolDb04:23.1, coolWb04:17.1, coolDb1:21.2, coolWb1:16.2, coolDb2:19.8, coolWb2:15.5 },
+      monthly:{ confidence:"good", source:"Met Office Springburn station, 1991–2020", coldLabel:"January", coldMax:6.26, coldMin:1.30, warmLabel:"July", warmMax:19.21, warmMin:11.18 } },
+    { id:"frankfurt", label:"Frankfurt, Germany (cell B3)", elevation:194,
+      peak:{ source:"ASHRAE Pocket Guide, Frankfurt am Main, p.414", heatDb996:-8.8, heatDb99:-6.5, coolDb04:31.4, coolWb04:19.1, coolDb1:29.3, coolWb1:18.7, coolDb2:27.6, coolWb2:18.1 },
+      monthly:{ confidence:"low", source:"Climatestotravel citing DWD station 106370; means only, no max/min split", coldLabel:"January", coldMax:null, coldMin:null, warmLabel:"July", warmMax:null, warmMin:null, extra:"Jan mean ~2.2°C; Jul mean ~20.6°C" } },
+    { id:"harbin", label:"Harbin, China (cell B4)", elevation:171,
+      peak:{ source:"ASHRAE Pocket Guide, Harbin, p.408", heatDb996:-27.8, heatDb99:-25.5, coolDb04:31.4, coolWb04:20.4, coolDb1:29.9, coolWb1:20.9, coolDb2:28.6, coolWb2:20.6 },
+      monthly:{ confidence:"moderate", source:"climate-data.org (labeled 1991–2021) + spot daily-normal checks", coldLabel:"January", coldMax:-12.5, coldMin:-23, warmLabel:"July", warmMax:28, warmMin:19 } },
+    { id:"denver", label:"Denver, USA (cell C1)", elevation:451,
+      peak:{ source:"ASHRAE Pocket Guide, Denver Intl, p.380", heatDb996:-18.2, heatDb99:-14.8, coolDb04:34.9, coolWb04:15.4, coolDb1:33.5, coolWb1:15.4, coolDb2:31.9, coolWb2:15.3 },
+      monthly:{ confidence:"good", source:"NWS Boulder office, explicitly 1991–2020 (means; max/min split from secondary source)", coldLabel:"January", coldMax:7.9, coldMin:-8.3, warmLabel:"July", warmMax:31.8, warmMin:16.0, extra:"Jan mean -0.2°C; Jul mean 23.9°C" } },
+    { id:"newyork", label:"New York, USA (cell C2)", elevation:269,
+      peak:{ source:"ASHRAE Pocket Guide, New York JFK Intl, p.390", heatDb996:-21.0, heatDb99:-17.4, coolDb04:31.1, coolWb04:22.2, coolDb1:29.5, coolWb1:21.2, coolDb2:28.1, coolWb2:20.4 },
+      monthly:{ confidence:"good", source:"NWS Upton (OKX) Central Park almanac, explicitly 1991–2020", coldLabel:"January", coldMax:4.2, coldMin:-2.3, warmLabel:"July", warmMax:29.4, warmMin:21.2 } },
+    { id:"rome", label:"Rome, Italy (cell C3)", elevation:681,
+      peak:{ source:"ASHRAE Pocket Guide, Rome Ciampino, p.418", heatDb996:-1.1, heatDb99:0.1, coolDb04:33.9, coolWb04:21.7, coolDb1:32.6, coolWb1:21.6, coolDb2:31.1, coolWb2:21.2 },
+      monthly:{ confidence:"low", source:"Mixed secondary sources; no clean Fiumicino/Ciampino max/min split confirmed", coldLabel:"January", coldMax:12, coldMin:4, warmLabel:"August", warmMax:null, warmMin:null, extra:"Aug mean ~24.6°C" } },
+    { id:"tokyo", label:"Tokyo, Japan (cell C4)", elevation:968,
+      peak:{ source:"ASHRAE Pocket Guide, Tokyo, p.420", heatDb996:0.9, heatDb99:1.7, coolDb04:33.5, coolWb04:25.2, coolDb1:32.4, coolWb1:24.9, coolDb2:31.4, coolWb2:24.5 },
+      monthly:{ confidence:"low", source:"climate-data.org, inconsistent period labeling; JMA primary table not retrieved", coldLabel:"January", coldMax:8.5, coldMin:0.4, warmLabel:"August", warmMax:26.5, warmMin:null } },
+    { id:"mexicocity", label:"Mexico City, Mexico (cell D1)", elevation:581,
+      peak:{ source:"ASHRAE Pocket Guide, Mexico City Intl, p.424", heatDb996:3.1, heatDb99:4.9, coolDb04:29.1, coolWb04:12.6, coolDb1:28.1, coolWb1:12.4, coolDb2:27.0, coolWb2:12.3 },
+      monthly:{ confidence:"moderate", source:"Secondary source labeled 1991–2020 at the international airport station; not confirmed as SMN's own", coldLabel:"January", coldMax:21.6, coldMin:6.5, warmLabel:"May", warmMax:26.7, warmMin:13.2 } },
+    { id:"havana", label:"Havana, Cuba (cell D2)", elevation:30,
+      peak:{ source:"ASHRAE Pocket Guide, Havana José Martí Intl, p.410 (approx.)", heatDb996:10.1, heatDb99:12.0, coolDb04:33.1, coolWb04:25.0, coolDb1:32.7, coolWb1:25.0, coolDb2:32.1, coolWb2:25.0 },
+      monthly:{ confidence:"moderate", source:"weathermonth.com (states 1991–2020); climate-zone.com's own table based on only 14 years, flagged", coldLabel:"January", coldMax:28, coldMin:21, warmLabel:"July", warmMax:32, warmMin:25 } },
+    { id:"riyadh", label:"Riyadh, Saudi Arabia (cell D3)", elevation:276,
+      peak:{ source:"ASHRAE Pocket Guide, Riyadh King Salman AB, p.432 (approx.)", heatDb996:5.9, heatDb99:7.8, coolDb04:44.7, coolWb04:19.3, coolDb1:43.9, coolWb1:18.9, coolDb2:43.0, coolWb2:18.6 },
+      monthly:{ confidence:"moderate", source:"JMA normals table, explicitly 1991–2020 (means only, no max/min split)", coldLabel:"January", coldMax:null, coldMin:null, warmLabel:"July", warmMax:null, warmMin:null, extra:"Jan mean 14.0°C; Jul mean 36.2°C" } },
+    { id:"taipei", label:"Taipei, Taiwan (cell D4)", elevation:219,
+      peak:{ source:"ASHRAE Pocket Guide, Taipei, p.434", heatDb996:9.8, heatDb99:11.0, coolDb04:34.9, coolWb04:26.9, coolDb1:34.1, coolWb1:26.7, coolDb2:33.4, coolWb2:26.4 },
+      monthly:{ confidence:"moderate", source:"Taiwan CWA official 1991–2020 tables (max only; min not found)", coldLabel:"January", coldMax:19.4, coldMin:null, warmLabel:"July", warmMax:34.8, warmMin:null } },
+    { id:"panama", label:"Panama City, Panama (cell E1)", elevation:0,
+      peak:{ source:"ASHRAE Pocket Guide, Panama Pacífico Intl, p.426 (approx.)", heatDb996:22.2, heatDb99:22.9, coolDb04:35.0, coolWb04:25.4, coolDb1:34.1, coolWb1:25.3, coolDb2:33.8, coolWb2:25.2 },
+      monthly:{ confidence:"low", source:"weathermonth.com (ERA5-based) vs climate-data.org disagree ~3–4°C", coldLabel:"January", coldMax:29, coldMin:24, warmLabel:"April", warmMax:30, warmMin:25 } },
+    { id:"cartagena", label:"Cartagena, Colombia — substitute for Caracas (cell E2)", elevation:2,
+      peak:{ source:"ASHRAE Pocket Guide, Cartagena Rafael Núñez AP, p.406", heatDb996:23.2, heatDb99:23.9, coolDb04:33.1, coolWb04:27.6, coolDb1:32.2, coolWb1:27.2, coolDb2:32.1, coolWb2:27.1 },
+      monthly:{ confidence:"low", source:"No IDEAM primary table retrieved; synthesized from multiple secondary sites, broadly consistent", coldLabel:"January", coldMax:31, coldMin:23.5, warmLabel:"July", warmMax:31.5, warmMin:25.5 } },
+    { id:"chennai", label:"Chennai, India (cell E3)", elevation:7,
+      peak:{ source:"ASHRAE Pocket Guide, Chennai Intl, p.416 (approx.)", heatDb996:19.9, heatDb99:20.8, coolDb04:38.9, coolWb04:25.9, coolDb1:37.4, coolWb1:25.8, coolDb2:36.2, coolWb2:25.8 },
+      monthly:{ confidence:"good", source:"climatestotravel, explicitly 1991–2020; means cross-checked against JMA WMO normals (exact match)", coldLabel:"January", coldMax:30.1, coldMin:20.7, warmLabel:"May", warmMax:38.4, warmMin:27.5 } },
+    { id:"manila", label:"Manila, Philippines (cell E4)", elevation:14,
+      peak:{ source:"ASHRAE Pocket Guide, Manila, p.428 (approx.)", heatDb996:23.1, heatDb99:23.8, coolDb04:34.6, coolWb04:26.4, coolDb1:33.9, coolWb1:26.4, coolDb2:33.2, coolWb2:26.3 },
+      monthly:{ confidence:"low", source:"climate-data.org only, period unstated; PAGASA primary 1991–2020 table not retrieved", coldLabel:"January", coldMax:null, coldMin:null, warmLabel:"May", warmMax:null, warmMin:null, extra:"Jan mean ~24.9°C; May mean ~28.4°C" } },
+    { id:"lima", label:"Lima, Peru (cell F1)", elevation:182,
+      peak:{ source:"ASHRAE Pocket Guide, Lima Callao Intl, p.428 (approx.)", heatDb996:14.0, heatDb99:14.4, coolDb04:28.8, coolWb04:22.7, coolDb1:27.8, coolWb1:22.2, coolDb2:26.9, coolWb2:21.9 },
+      monthly:{ confidence:"low", source:"SENAMHI 1991–2020 normals cited by secondary source; only cold-season (Aug) figure found, warm-season missing", coldLabel:"August", coldMax:null, coldMin:null, warmLabel:"January", warmMax:null, warmMin:null, extra:"Aug (cold season, SH winter) mean ~11.7°C" } },
+    { id:"belem", label:"Belem, Brazil (cell F2)", elevation:10,
+      peak:{ source:"ASHRAE Pocket Guide, Belém Val de Cans Intl, p.406", heatDb996:22.8, heatDb99:22.9, coolDb04:33.2, coolWb04:25.9, coolDb1:33.0, coolWb1:25.8, coolDb2:32.2, coolWb2:25.8 },
+      monthly:{ confidence:"low", source:"INMET uses 1991–2020 normals officially, but no temperature max/min table surfaced (rainfall data only)", coldLabel:"January", coldMax:31, coldMin:null, warmLabel:"August", warmMax:null, warmMin:null, extra:"Aug precipitation 41% below 1991–2020 norm (128.7 mm)" } },
+    { id:"nairobi", label:"Nairobi, Kenya (cell F3)", elevation:84,
+      peak:{ source:"ASHRAE Pocket Guide, Nairobi Jomo Kenyatta Intl, p.422", heatDb996:10.0, heatDb99:11.2, coolDb04:29.0, coolWb04:15.8, coolDb1:28.2, coolWb1:15.8, coolDb2:27.4, coolWb2:16.0 },
+      monthly:{ confidence:"moderate", source:"weathermonth.com labeled 1991–2020; climate-data.org July figures roughly consistent", coldLabel:"January", coldMax:26, coldMin:14, warmLabel:"July", warmMax:22, warmMin:12, extra:"diurnal range ~12°C (separate 1981–2010 technical profile, period mismatch flagged)" } },
+    { id:"jakarta", label:"Jakarta, Indonesia (cell F4)", elevation:8,
+      peak:{ source:"ASHRAE Pocket Guide, Jakarta Soekarno-Hatta Intl, p.425", heatDb996:22.2, heatDb99:22.8, coolDb04:34.0, coolWb04:25.5, coolDb1:33.2, coolWb1:25.6, coolDb2:33.0, coolWb2:25.7 },
+      monthly:{ confidence:"low", source:"weather-and-climate.com figures are a 1976–2025 average, not WMO 1991–2020; flagged as wrong period", coldLabel:"January", coldMax:31, coldMin:24, warmLabel:"July", warmMax:null, warmMin:null, extra:"minimal seasonal swing" } }
+  ];
+
   function standardMotor(kw) {
     const sizes = [.37,.55,.75,1.1,1.5,2.2,3,4,5.5,7.5,11,15,18.5,22,30,37,45,55,75,90,110];
     return sizes.find(size => size >= kw) || Math.ceil(kw / 10) * 10;
@@ -710,6 +818,9 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       const mixedH = oaRatio * summer.h + (1 - oaRatio) * indoor.h;
       const mixedW = oaRatio * summer.w + (1 - oaRatio) * indoor.w;
       const mixed = stateFromHW(mixedH, mixedW, n(p.altitudePressure,100.8));
+      const winterMixedH = oaRatio * winter.h + (1 - oaRatio) * indoor.h;
+      const winterMixedW = oaRatio * winter.w + (1 - oaRatio) * indoor.w;
+      const winterMixed = stateFromHW(winterMixedH, winterMixedW, n(p.altitudePressure,100.8));
       const coilMass = coilAir * rho / 3600;
       const cooling = Math.max(0, coilMass * (mixedH - coilOff.h)) * (1 + n(p.coilMargin)/100);
       const reheat = Math.max(0, coilMass * (supply.h - coilOff.h)) * (1 + n(p.coilMargin)/100);
@@ -733,7 +844,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       if (rooms.some(r => r.supplyAir < r.exhaust + r.leakage)) warnings.push("Room supply below exhaust + leakage");
       if (n(ahu.secondaryReturn) > Math.max(0, supplyAir - freshRequired)) warnings.push("Secondary return exceeds available recirculation — value has been capped");
       if (!n(ahu.pressurePa)) warnings.push("Fan pressure not entered");
-      return {...ahu, rooms, supplyAir, freshAir, secondaryReturn, coilAir, primaryReturn, oaRatio, mixedH, mixedW, mixed,
+      return {...ahu, rooms, supplyAir, freshAir, secondaryReturn, coilAir, primaryReturn, oaRatio, mixedH, mixedW, mixed, winterMixed,
         cooling, reheat, heating, casingLoss, frostHeat, humidification, absorbedFan, motorRequired, motorSelected,
         thermalAir, cleanAir, driver: cleanAir >= thermalAir ? "Cleanliness" : "Thermal", warnings};
     });
@@ -815,7 +926,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
 
     const issues = [];
     calc.ahus.forEach(a => a.warnings.forEach(text => issues.push({level:"warn",title:a.id,text})));
-    issues.unshift({level:"good",title:"Nigg weather basis",text:"Project design states retained; Tain Range normals are reported as local climate context."});
+    issues.unshift({level:"good",title:"Weather basis",text:`Project design states retained; local climate context is reported at ${(calc.project.climateConfidence||"good").toUpperCase()} confidence.`});
     issues.unshift({level:"good",title:"Room schedule incorporated",text:"Six principal rooms use the attached Europlan geometry, ACH, occupancy, lighting and internal loads."});
     issues.push({level:"warn",title:"50 mm panel U-value",text:"0.75 W/m²K and gross wall + ceiling exposure are provisional; replace with certified U-value and confirmed boundary areas."});
     if (IS_OUTDOOR) {
@@ -839,6 +950,44 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
     return `<thead><tr><th>AHU</th><th>Driver</th><th>Supply<br>m³/h</th><th>Outdoor<br>m³/h</th><th>OA ratio</th><th>Cooling<br>kW</th><th>Reheat<br>kW</th><th>Heating<br>kW</th><th>Humidifier<br>kg/h</th><th>ESP<br>Pa</th><th>Fan absorbed<br>kW</th><th>Motor<br>kW</th></tr></thead><tbody>${rows}</tbody>${foot}`;
   }
 
+  function confBadge(tier) {
+    const labels = { good:"GOOD", moderate:"MODERATE", low:"LOW", none:"N/A" };
+    const key = labels[tier] ? tier : "none";
+    return `<span class="conf-badge conf-${key}">${labels[key]}</span>`;
+  }
+  function presetConfidenceOf(id) {
+    const loc = LOCATION_PRESETS.find(l => l.id === id);
+    return loc ? (loc.peak ? loc.monthly.confidence : "none") : "none";
+  }
+  function applyLocationPreset(id) {
+    const p = state.project;
+    const loc = LOCATION_PRESETS.find(l => l.id === id);
+    p.locationPreset = id;
+    if (!loc) return;
+    const cellMatch = loc.label.match(/\(cell\s+([A-F][1-4])\)/);
+    p.locationSector = cellMatch ? cellMatch[1] : "";
+    p.location = loc.label.replace(/\s*\(cell.*\)$/,"").replace(/\s*—.*$/,"");
+    const monthlyBits = [];
+    if (loc.monthly.coldMax!=null || loc.monthly.coldMin!=null) {
+      monthlyBits.push(`${loc.monthly.coldLabel} mean ${loc.monthly.coldMax!=null?fmt(loc.monthly.coldMax,1)+"°C max":""}${loc.monthly.coldMin!=null?" / "+fmt(loc.monthly.coldMin,1)+"°C min":""}`);
+    }
+    if (loc.monthly.warmMax!=null || loc.monthly.warmMin!=null) {
+      monthlyBits.push(`${loc.monthly.warmLabel} mean ${loc.monthly.warmMax!=null?fmt(loc.monthly.warmMax,1)+"°C max":""}${loc.monthly.warmMin!=null?" / "+fmt(loc.monthly.warmMin,1)+"°C min":""}`);
+    }
+    if (loc.monthly.extra) monthlyBits.push(loc.monthly.extra);
+    p.climateReference = `${monthlyBits.join("; ")} (${loc.monthly.source}; context only, not peak HVAC design extremes).`;
+    p.climateConfidence = loc.monthly.confidence;
+    if (loc.peak) {
+      p.altitudePressure = pressureFromElevation(loc.elevation);
+      p.winterDb = loc.peak.heatDb996;
+      p.winterRh = 90;
+      p.summerDb = loc.peak.coolDb04;
+      p.summerRh = rhFromWetBulb(loc.peak.coolDb04, loc.peak.coolWb04, p.altitudePressure);
+      p.weatherBasis = `${loc.peak.source} — ASHRAE 0.4% annual cooling DB/MCWB and 99.6% annual heating DB. Winter RH is an unsourced placeholder (90%); verify against the final approved CIBSE/ASHRAE weather file before use.`;
+    } else {
+      p.weatherBasis = `No ASHRAE peak design-day data available for this location in the current source document. Summer/winter design DB/RH below are carried over from the previous entry and MUST be replaced with a verified project/client design basis before use.`;
+    }
+  }
   function field(path, label, value, unit="", options=null, span=false) {
     const control = options
       ? `<select data-path="${path}">${options.map(o => `<option value="${esc(o)}" ${String(value)===String(o)?"selected":""}>${esc(o)}</option>`).join("")}</select>`
@@ -855,14 +1004,29 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
         ${field("project.name","Project",p.name,"",null,true)}
         ${field("project.client","Client",p.client)}
         ${field("project.location","Location",p.location)}
+        ${field("project.locationSector","PWA sector (24-cell grid)",p.locationSector,"e.g. C2 — set automatically by a location preset, or enter manually")}
         <div class="field"><label>Installation option</label><input value="${esc(INSTALLATION_LABEL)}" disabled></div>
         ${field("project.document","Document title",p.document,"",null,true)}
         ${field("project.revision","Revision",p.revision)}
         ${field("project.preparedBy","Prepared by",p.preparedBy)}
         ${field("project.checkedBy","Checked by",p.checkedBy)}
         <h3>Psychrometric design states</h3>
+        <div class="field span-2">
+          <label>Location preset (24-cell latitude/longitude grid)</label>
+          <div class="preset-row">
+            <select id="locationPresetSelect">
+              <option value="">— manual entry / none —</option>
+              ${LOCATION_PRESETS.map(loc => `<option value="${esc(loc.id)}" ${p.locationPreset===loc.id?"selected":""}>${esc(loc.label)}${loc.peak?"":" (peak design values unavailable)"}</option>`).join("")}
+            </select>
+            ${p.locationPreset ? confBadge(presetConfidenceOf(p.locationPreset)) : ""}
+          </div>
+          <div class="conf-legend">Monthly-context confidence: ${confBadge("good")} official/primary source &nbsp; ${confBadge("moderate")} secondary source, cross-checked &nbsp; ${confBadge("low")} secondary source, unconfirmed/incomplete &nbsp; ${confBadge("none")} peak design values not available — manual entry required</div>
+        </div>
         ${field("project.weatherBasis","Peak weather basis",p.weatherBasis,"",null,true)}
-        ${field("project.climateReference","Local climate reference",p.climateReference,"",null,true)}
+        <div class="field span-2">
+          <label>Local climate reference ${p.locationPreset?confBadge(p.climateConfidence):""}</label>
+          <input data-path="project.climateReference" value="${esc(p.climateReference)}" type="text">
+        </div>
         ${field("project.roomDataBasis","Room data basis",p.roomDataBasis,"",null,true)}
         ${field("project.panelConstruction","Room fabric",p.panelConstruction)}
         ${field("project.panelBoundaryBasis","Panel boundary assumption",p.panelBoundaryBasis,"",null,true)}
@@ -981,7 +1145,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
     </table></div></section>`).join("");
   }
 
-  function psychChart(calc, ahu, compact=false) {
+  function psychChart(calc, ahu, compact=false, mode="summer") {
     const pressure = n(calc.project.altitudePressure,100.8);
     const xMin = Math.min(-10, Math.floor(Math.min(calc.psych.winter.t, calc.psych.coilOff.t) / 5) * 5);
     const xMax = Math.max(35, Math.ceil(Math.max(calc.psych.summer.t, calc.psych.indoor.t, calc.psych.supply.t) / 5) * 5);
@@ -998,20 +1162,28 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       }
       return pts.join(" ");
     };
-    const states = [
+    const isWinter = mode === "winter";
+    const states = isWinter ? [
+      {key:"OA",name:"Winter OA",s:calc.psych.winter,color:"#287bb5"},
+      {key:"RA",name:"Return",s:calc.psych.indoor,color:"#12384b"},
+      {key:"MA",name:"Mixed",s:ahu.winterMixed,color:"#8064a2"}
+    ] : [
       {key:"OA",name:"Summer OA",s:calc.psych.summer,color:"#d89022"},
       {key:"RA",name:"Return",s:calc.psych.indoor,color:"#12384b"},
       {key:"MA",name:"Mixed",s:ahu.mixed,color:"#8064a2"},
       {key:"CA",name:"Coil off",s:calc.psych.coilOff,color:"#287bb5"},
       {key:"SA",name:"Supply",s:calc.psych.supply,color:"#18a999"}
     ];
-    const process = [states[0],states[2],states[3],states[4],states[1]];
+    // Winter mode has no separate heating-coil/humidifier leaving states in this model: the
+    // combined heating + humidification energy/moisture balance targets the indoor (RA) state
+    // directly, so the process line runs OA -> MA -> RA with no intermediate CA/SA points.
+    const process = isWinter ? [states[0],states[2],states[1]] : [states[0],states[2],states[3],states[4],states[1]];
     const xTicks=[], yTicks=[];
     for(let t=Math.ceil(xMin/5)*5;t<=xMax;t+=5) xTicks.push(`<line x1="${sx(t)}" y1="${m.t}" x2="${sx(t)}" y2="${H-m.b}" class="psych-grid"/><text x="${sx(t)}" y="${H-20}" class="psych-axis" text-anchor="middle">${t}</text>`);
     for(let g=0;g<=yMax;g+=5) yTicks.push(`<line x1="${m.l}" y1="${sy(g)}" x2="${W-m.r}" y2="${sy(g)}" class="psych-grid"/><text x="${m.l-9}" y="${sy(g)+4}" class="psych-axis" text-anchor="end">${g}</text>`);
     return `<div class="psych-chart ${compact?"compact":""}">
-      <div class="psych-title"><strong>${ahu.id} — summer air-treatment process</strong><span>OA ${pct(ahu.oaRatio*100)} of central coil airflow</span></div>
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ahu.id} psychrometric chart">
+      <div class="psych-title"><strong>${ahu.id} — ${isWinter?"winter":"summer"} air-treatment process</strong><span>OA ${pct(ahu.oaRatio*100)} of central coil airflow</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ahu.id} ${isWinter?"winter":"summer"} psychrometric chart">
         <rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" class="psych-plot"/>
         ${xTicks.join("")}${yTicks.join("")}
         ${[20,40,60,80,100].map(rh=>`<polyline points="${curve(rh)}" class="rh-curve ${rh===100?"saturation":""}"/><text x="${sx(xMax)-5}" y="${Math.max(m.t+10,sy(airState(xMax,rh,pressure).gkg)-4)}" class="rh-label" text-anchor="end">${rh}%</text>`).join("")}
@@ -1021,6 +1193,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
         <text x="14" y="${H/2}" class="axis-title" text-anchor="middle" transform="rotate(-90 14 ${H/2})">Humidity ratio (g/kg dry air)</text>
       </svg>
       <div class="psych-legend">${states.map(p=>`<span><i style="background:${p.color}"></i>${p.key} ${p.name}</span>`).join("")}</div>
+      ${isWinter ? `<p class="input-note" style="margin-top:6px">Winter path shows the combined heating + humidification balance reaching the indoor (RA) state; this model does not separately resolve intermediate heating-coil/humidifier leaving conditions.</p>` : ""}
     </div>`;
   }
 
@@ -1032,10 +1205,13 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
   function renderPsychrometrics(calc) {
     const selected = $("#psychAhuSelect")?.value || calc.ahus[0].id;
     const ahu = calc.ahus.find(a=>a.id===selected) || calc.ahus[0];
+    const season = $("#psychSeasonSelect")?.value === "winter" ? "winter" : "summer";
     if ($("#psychAhuSelect")) $("#psychAhuSelect").innerHTML = calc.ahus.map(a=>`<option ${a.id===ahu.id?"selected":""}>${a.id}</option>`).join("");
-    if ($("#psychChartHost")) $("#psychChartHost").innerHTML = psychChart(calc,ahu);
+    if ($("#psychChartHost")) $("#psychChartHost").innerHTML = psychChart(calc,ahu,false,season);
     if ($("#psychStateHost")) $("#psychStateHost").innerHTML = psychStateTable(calc,ahu);
-    if ($("#psychNarrative")) $("#psychNarrative").innerHTML = `<strong>${ahu.id} process narrative.</strong> ${fmt(ahu.freshAir,0)} m³/h outdoor air mixes with ${fmt(ahu.primaryReturn,0)} m³/h primary return air, producing mixed air at ${fmt(ahu.mixed.t,1)}°C DB, ${fmt(ahu.mixed.rh,1)}% RH and ${fmt(ahu.mixed.h,2)} kJ/kg. The coil cools and dehumidifies to ${fmt(calc.psych.coilOff.t,1)}°C / ${fmt(calc.psych.coilOff.rh,1)}% RH; sensible reheat then moves horizontally at constant humidity ratio to the ${fmt(calc.psych.supply.t,1)}°C supply condition.`;
+    if ($("#psychNarrative")) $("#psychNarrative").innerHTML = season === "winter"
+      ? `<strong>${ahu.id} winter process narrative.</strong> ${fmt(ahu.freshAir,0)} m³/h outdoor air at the winter design condition mixes with ${fmt(ahu.primaryReturn,0)} m³/h primary return air, producing winter mixed air at ${fmt(ahu.winterMixed.t,1)}°C DB, ${fmt(ahu.winterMixed.rh,1)}% RH and ${fmt(ahu.winterMixed.h,2)} kJ/kg. Combined heating and humidification then raise this to the indoor design condition of ${fmt(calc.psych.indoor.t,1)}°C / ${fmt(calc.psych.indoor.rh,1)}% RH.`
+      : `<strong>${ahu.id} process narrative.</strong> ${fmt(ahu.freshAir,0)} m³/h outdoor air mixes with ${fmt(ahu.primaryReturn,0)} m³/h primary return air, producing mixed air at ${fmt(ahu.mixed.t,1)}°C DB, ${fmt(ahu.mixed.rh,1)}% RH and ${fmt(ahu.mixed.h,2)} kJ/kg. The coil cools and dehumidifies to ${fmt(calc.psych.coilOff.t,1)}°C / ${fmt(calc.psych.coilOff.rh,1)}% RH; sensible reheat then moves horizontally at constant humidity ratio to the ${fmt(calc.psych.supply.t,1)}°C supply condition.`;
   }
 
   function reportRoomTable(calc) {
@@ -1091,13 +1267,14 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
     const totalRooms = sum(calc.ahus,a=>a.rooms.length);
     $("#reportDocument").innerHTML = `
       <section class="report-cover">
-        <div><div class="report-band"></div><p class="attachment">Technical Calculation Report · ${esc(INSTALLATION_LABEL)}</p><h1>AHU Airflow, Thermal Performance &amp; Equipment Duty Report</h1><p class="lede">${esc(p.name)} · Nigg, Highlands, Scotland · Six air-handling systems · ${totalRooms} served spaces</p></div>
+        <div><div class="report-band"></div><p class="attachment">Technical Calculation Report · ${esc(INSTALLATION_LABEL)}</p><h1>AHU Airflow, Thermal Performance &amp; Equipment Duty Report</h1><p class="lede">${esc(p.name)} · ${esc(p.location)} · Six air-handling systems · ${totalRooms} served spaces</p></div>
         <div>
           <div class="doc-meta">
             <div>Client</div><div>${esc(p.client)}</div><div>Project</div><div>${esc(p.name)}</div>
             <div>Document</div><div>${esc(p.document)}</div><div>Installation</div><div>${esc(INSTALLATION_LABEL)}</div>
             <div>Revision / Date</div><div>${esc(p.revision)} / ${date}</div><div>Location</div><div>${esc(p.location)}</div>
-            <div>Prepared by</div><div>${esc(p.preparedBy)}</div><div>Checked by</div><div>${esc(p.checkedBy)}</div>
+            <div>PWA sector</div><div>${esc(p.locationSector || "—")}</div><div>Prepared by</div><div>${esc(p.preparedBy)}</div>
+            <div>Checked by</div><div>${esc(p.checkedBy)}</div><div></div><div></div>
           </div>
           <p class="muted">Design-development calculation. Project-specific inputs, applicable standards, process loads, leakage and selected equipment data require verification before construction or procurement.</p>
         </div>
@@ -1128,7 +1305,9 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
           <tr><td>Supply air after reheat</td><td>${fmt(ps.supply.t,1)}</td><td>${fmt(ps.supply.rh,1)}</td><td>${fmt(ps.supply.gkg,2)}</td><td>${fmt(ps.supply.h,2)}</td></tr>
         </tbody></table>
         <p>Atmospheric pressure: ${fmt(p.altitudePressure,1)} kPa. Air density: ${fmt(p.airDensity,2)} kg/m³. Airflow margin: ${pct(p.airflowMargin)}. Cooling-coil margin: ${pct(p.coilMargin)}. Heating and humidification margin: ${pct(p.heatingMargin)}.</p>
-        <div class="narrative-box"><strong>Nigg weather basis.</strong> Peak calculation inputs remain the project/client design basis: summer ${fmt(p.summerDb,1)}°C DB / ${fmt(ps.summer.wetBulb,1)}°C WB and winter ${fmt(p.winterDb,1)}°C DB / ${fmt(p.winterRh,1)}% RH at ${fmt(p.altitudePressure,1)} kPa. Local climate context is the nearby Met Office Tain Range 1991–2020 normal: January mean daily maximum 6.61°C, minimum 0.42°C and 12.21 air-frost days; July mean daily maximum 18.37°C and minimum 10.47°C. Monthly normals are contextual and are not substituted for coincident peak design conditions.</div>
+        <div class="narrative-box"><strong>${esc(p.location)} weather basis.</strong> Peak calculation inputs remain the project/client design basis: summer ${fmt(p.summerDb,1)}°C DB / ${fmt(ps.summer.wetBulb,1)}°C WB and winter ${fmt(p.winterDb,1)}°C DB / ${fmt(p.winterRh,1)}% RH at ${fmt(p.altitudePressure,1)} kPa. Local climate context (${confBadge(p.climateConfidence)} confidence) is: ${esc(p.climateReference)} Monthly normals are contextual and are not substituted for coincident peak design conditions.
+          <div style="margin-top:8px;font-size:10.5px;color:var(--muted)"><strong>Monthly-context confidence key:</strong> ${confBadge("good")} official/primary source &nbsp; ${confBadge("moderate")} secondary source, cross-checked &nbsp; ${confBadge("low")} secondary source, unconfirmed/incomplete &nbsp; ${confBadge("none")} peak design values unavailable, manual entry required. Confidence reflects the monthly-context narrative only, never the peak summer/winter design values used in the calculation above.</div>
+        </div>
         <div class="warning-box"><strong>Weather verification:</strong> ${esc(p.weatherBasis)}. Confirm the final project weather file, climate zone, return periods, site elevation and coincident dry-bulb/moisture conditions before procurement.</div>
         <h3>Installation-specific winter allowance</h3>
         ${IS_OUTDOOR ? `
@@ -1142,7 +1321,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       <section class="report-section page-break">
         <h2>3. Psychrometric analysis and process charts</h2>
         <p>The charts plot dry-bulb temperature against humidity ratio at the entered atmospheric pressure. Relative-humidity curves, state points and the summer treatment path are calculated directly from the design inputs. The mixed-air state is unique to each AHU because its outdoor-air fraction differs.</p>
-        ${calc.ahus.map(a=>`<div class="psych-report-block">${psychChart(calc,a,true)}${psychStateTable(calc,a)}<p><strong>${a.id}:</strong> ${fmt(a.freshAir,0)} m³/h outdoor air and ${fmt(a.primaryReturn,0)} m³/h primary return air give mixed air at ${fmt(a.mixed.t,1)}°C DB, ${fmt(a.mixed.rh,1)}% RH, ${fmt(a.mixed.gkg,2)} g/kg and ${fmt(a.mixed.h,2)} kJ/kg. Cooling/dehumidification proceeds to the coil-off state, followed by reheat at effectively constant humidity ratio.</p></div>`).join("")}
+        ${calc.ahus.map(a=>`<div class="psych-report-block">${psychChart(calc,a,true,"summer")}${psychStateTable(calc,a)}<p><strong>${a.id}:</strong> ${fmt(a.freshAir,0)} m³/h outdoor air and ${fmt(a.primaryReturn,0)} m³/h primary return air give mixed air at ${fmt(a.mixed.t,1)}°C DB, ${fmt(a.mixed.rh,1)}% RH, ${fmt(a.mixed.gkg,2)} g/kg and ${fmt(a.mixed.h,2)} kJ/kg. Cooling/dehumidification proceeds to the coil-off state, followed by reheat at effectively constant humidity ratio.</p></div><div class="psych-report-block">${psychChart(calc,a,true,"winter")}<p><strong>${a.id} winter:</strong> ${fmt(a.freshAir,0)} m³/h winter outdoor air and ${fmt(a.primaryReturn,0)} m³/h primary return air give winter mixed air at ${fmt(a.winterMixed.t,1)}°C DB, ${fmt(a.winterMixed.rh,1)}% RH, ${fmt(a.winterMixed.gkg,2)} g/kg and ${fmt(a.winterMixed.h,2)} kJ/kg. Combined heating and humidification duties (see Winter heating/Humidification above) raise this to the indoor design condition.</p></div>`).join("")}
         <div class="warning-box"><strong>Chart interpretation:</strong> The plotted lines are design-process connections, not equipment performance curves. Verify apparatus dew point, bypass factor, condensate removal and selected-coil leaving condition against manufacturer data.</div>
       </section>
 
@@ -1279,6 +1458,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
   });
 
   document.addEventListener("change", event => {
+    if (event.target.matches("#locationPresetSelect")) { applyLocationPreset(event.target.value); saveDraft(true); return; }
     if (event.target.matches("[data-path]")) { setPath(event.target.dataset.path,event.target.value); saveDraft(); }
     if (event.target.matches("[data-room]")) {
       const [ai,ri,key] = event.target.dataset.room.split(".");
@@ -1309,6 +1489,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
   });
   $("#calculateBtn").addEventListener("click",executeCalculation);
   $("#psychAhuSelect").addEventListener("change",()=>renderPsychrometrics(lastCalc || calculate()));
+  $("#psychSeasonSelect").addEventListener("change",()=>renderPsychrometrics(lastCalc || calculate()));
   $("#printBtn").addEventListener("click",()=>{ showView("report"); setTimeout(saveReportPdf,100); });
   $("#reportPrintBtn").addEventListener("click",saveReportPdf);
   $("#bottomPdfBtn").addEventListener("click",saveReportPdf);
