@@ -38,7 +38,7 @@ function updateGBModeUI(){
  let methodNote=document.querySelector('#noise .note b');
  if(methodNote&&methodNote.parentElement){
   methodNote.parentElement.innerHTML=gbMode==='gb'
-   ?'<b>计算方法。</b> 衰减方法参考ASHRAE手册第48章的分段近似模型，并与GB 50019《建筑通风与空调设计规范》及GB/T 50087《工业企业噪声控制设计规范》所采用的室内噪声评价思路相对应（倍频带63&ndash;4000 Hz）。管道、配件及末端反射衰减值为简化分段近似，非完整查表插值。风机声功率级为占位值，待制造商确认数据后替换。本工具为筛选级工具，不能替代详细声学设计。'
+   ?'<b>计算方法。</b> 衰减方法参考ASHRAE手册第48章的分段近似模型，并与GB 50019《建筑通风与空调设计规范》及GB 50118《民用建筑隔声设计规范》所采用的室内噪声评价思路相对应（倍频带63&ndash;4000 Hz）。管道、配件及末端反射衰减值为简化分段近似，非完整查表插值。风机声功率级为占位值，待制造商确认数据后替换。本工具为筛选级工具，不能替代详细声学设计。'
    :'<b>Methodology.</b> Per ASHRAE Handbook&mdash;HVAC Applications, Chapter 48, Noise and Vibration Control (octave bands 63&ndash;4000 Hz). Duct, fitting and end-reflection attenuation values are simplified, bucketed approximations of Tables 16, 19, 22, 26 and 28, not full tabulated interpolation. Fan sound power levels are placeholders pending manufacturer-confirmed data. This is a screening-level tool, not a substitute for detailed acoustic design.';
  }
 }
@@ -466,7 +466,7 @@ function renderNoiseReport(results,target){
  let el=document.getElementById('reportNoise');
  if(!el)return;
  let gbNote=gbMode==='gb'
-  ?'<p class="note" style="margin-top:8px"><b>设计标准依据。</b> 本计算按中国国家标准模式输出，衰减方法与GB 50019《建筑通风与空调设计规范》及GB/T 50087《工业企业噪声控制设计规范》所采用的室内噪声评价思路相对应；具体衰减数值仍采用下方ASHRAE简化分段近似模型，两者在数值上基本一致，尚未发现需要调整计算结果的GB专有数值差异。</p>'
+  ?'<p class="note" style="margin-top:8px"><b>设计标准依据。</b> 本计算按中国国家标准模式输出，衰减方法与GB 50019《建筑通风与空调设计规范》及GB 50118《民用建筑隔声设计规范》所采用的室内噪声评价思路相对应；具体衰减数值仍采用下方ASHRAE简化分段近似模型，两者在数值上基本一致，尚未发现需要调整计算结果的GB专有数值差异。</p>'
   :'';
  el.innerHTML=`<p>目标房间标准：NC ${target}。以下结果采用ASHRAE第48章管道、配件及末端反射衰减数据的简化分段近似值，并结合在"噪声"标签中输入的各系统风机声功率级计算得出。</p>${gbNote}<div class="scroll"><table><thead><tr><th>系统</th><th>计算评级</th><th>目标</th><th>状态</th></tr></thead><tbody>${results.map(r=>`<tr><td>${r.sys}</td><td>NC ${r.rating}</td><td>NC ${target}</td><td>${r.pass?'通过':'超出目标'}</td></tr>`).join('')}</tbody></table></div><div class="note"><b>噪声计算方法与局限性。</b> 依据ASHRAE手册——暖通空调应用篇第48章《噪声与振动控制》计算，采用表16、19、22、26及28的简化分段近似值，而非完整查表插值。风机声功率级为占位值，待制造商确认数据后须予以替换，方可依据本结果作出判断。本筛选结果不能替代详细声学设计或制造商选型软件。</div>`;
 }
@@ -519,7 +519,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       <li>打开<strong>报告</strong>标签查看完整计算审计记录，然后点击<strong>保存PDF</strong>导出。</li>
     </ol>
     <h3>3. 噪声模块</h3>
-    <p>衰减计算依据ASHRAE第48章方法，针对管道、配件及末端元件进行计算，并结合房间修正项得出该服务空间的估算NC/RC评级。<strong>风机系列</strong>下拉菜单将该系列的代表性总声功率级作为声源项——在用于实际设计前，务必与所选风机自身的认证声学数据核实。<strong>设计标准依据</strong>下拉菜单可在国际标准 (ASHRAE/SMACNA) 与中国国家标准 GB 50019 / GB/T 50087 之间切换标准引用标注；底层衰减计算数值保持不变，仅切换报告中标注的参照标准。</p>
+    <p>衰减计算依据ASHRAE第48章方法，针对管道、配件及末端元件进行计算，并结合房间修正项得出该服务空间的估算NC/RC评级。<strong>风机系列</strong>下拉菜单将该系列的代表性总声功率级作为声源项——在用于实际设计前，务必与所选风机自身的认证声学数据核实。<strong>设计标准依据</strong>下拉菜单可在国际标准 (ASHRAE/SMACNA) 与中国国家标准 GB 50019 / GB 50118 之间切换标准引用标注；底层衰减计算数值保持不变，仅切换报告中标注的参照标准。</p>
     <h3>4. 数据管理</h3>
     <p><strong>导出JSON</strong>可保存当前输入，供日后通过"导入数据"重新加载。<strong>新建项目</strong>会将表单清空恢复为默认值——如需保留当前工作，请先导出。</p>
     <h3>5. 建立移交用项目文件夹</h3>
