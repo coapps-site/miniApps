@@ -1,0 +1,539 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AIRKEY 空气网络引擎</title><style>
+:root{--n:#12384b;--t:#18a999;--c:#77ded5;--i:#14232b;--m:#60717a;--l:#d6e0e3;--b:#eef3f4;--a:#eea53b;--r:#b84242}*{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--i);font-family:Arial,sans-serif}.top{height:70px;background:var(--n);color:#fff;display:flex;align-items:center;padding:0 4vw;gap:28px;position:sticky;top:0;z-index:5}.logo{font-size:22px;font-weight:900;letter-spacing:.08em}.logo span{color:var(--c)}.top nav{display:flex;gap:5px;margin:auto}.top button,.top a{border:0;background:transparent;color:#d2e0e3;padding:11px 14px;border-radius:7px;text-decoration:none;font-weight:bold}.top .primary{background:var(--t);color:#fff}.hero{background:linear-gradient(135deg,#0b2732,#10515b);color:#fff;padding:54px 5vw;display:grid;grid-template-columns:1.3fr .7fr;gap:30px;position:relative;overflow:hidden;min-height:44px}.ey{color:var(--c);font-size:12px;font-weight:bold;letter-spacing:.18em}.hero h1{font:54px Georgia,serif;margin:14px 0}.hero p{color:#c9dadd;line-height:1.7;max-width:760px}.hero-diagram{display:flex;align-items:center;justify-content:center;gap:9px}.hero-diagram b{border:1px solid #77ded555;padding:20px 12px;border-radius:50%;font-size:11px}.hero-diagram i{color:var(--c)}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;white-space:nowrap}.brand-logo{height:30px;width:auto;background:#fff;border-radius:6px;padding:3px 7px;display:block}.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--t);flex:none}.brand-text{display:flex;flex-direction:column;line-height:1.25}.brand-text strong{font-size:14px;letter-spacing:.02em}.brand-text small{font-size:9px;color:#9bb1bc;letter-spacing:.1em;font-weight:700}.hero-body{display:contents}.hero.collapsed{padding:0}.hero.collapsed .hero-body{display:none}.hero-toggle{position:absolute;top:8px;right:10px;z-index:2;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#cfe3e6;border-radius:6px;padding:5px 10px;font-size:10px;font-weight:700;letter-spacing:.04em;cursor:pointer;text-transform:uppercase}.hero-toggle:hover{background:rgba(255,255,255,.16)}.hero-toggle-arrow{display:inline-block;transition:transform .2s ease;font-size:9px}.hero.collapsed .hero-toggle-arrow{transform:rotate(180deg)}.wrap{max-width:1500px;margin:auto;padding:34px 3vw}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-48px;position:relative}.metric,.panel{background:#fff;border:1px solid var(--l);border-radius:12px;box-shadow:0 8px 25px #092b360c}.metric{padding:18px}.metric small{color:var(--m);text-transform:uppercase}.metric strong{display:block;font-size:25px;margin-top:7px}.panel{margin-top:22px;overflow:hidden}.panel-head{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--l)}h2{font:28px Georgia,serif;margin:0}.controls{display:flex;gap:8px;flex-wrap:wrap}.controls button,.btn{border:1px solid var(--l);background:#fff;padding:9px 12px;border-radius:6px;font-weight:bold}.controls .primary{background:var(--t);color:#fff;border-color:var(--t)}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:11px}th{background:#133640;color:#fff;text-align:left;padding:9px;white-space:nowrap}td{padding:7px;border-bottom:1px solid var(--l);white-space:nowrap}input,select{width:92px;padding:7px;border:1px solid #c9d7da;border-left:3px solid var(--t);border-radius:5px;background:#fff}select{width:110px}.wide{width:145px}.bad{color:var(--r);font-weight:bold}.ok{color:#2b7655;font-weight:bold}.results{display:grid;grid-template-columns:1.2fr .8fr;gap:20px}.chart{padding:20px}.bar{display:grid;grid-template-columns:150px 1fr 80px;gap:10px;align-items:center;margin:11px 0;font-size:11px}.track{height:14px;background:#edf2f3;border-radius:20px;overflow:hidden}.fill{height:100%;background:var(--t)}.audit{padding:22px}.audit dl div{display:flex;justify-content:space-between;border-bottom:1px solid var(--l);padding:10px 0;font-size:12px}.audit dd{font-weight:bold}.noise-sys{border:1px solid var(--l);border-radius:8px;padding:12px;margin-bottom:14px;background:#fafdfd}.noise-sys h3{margin:0 0 8px;color:var(--n)}.noise-bandrow{display:flex;gap:8px;flex-wrap:wrap}.noise-bandrow label{font-size:11px;color:var(--m);display:flex;flex-direction:column;gap:4px}.noise-bandrow input{width:60px}.report{background:#fff;max-width:1100px;margin:35px auto;box-shadow:0 10px 35px #092b3615}.report-head{background:linear-gradient(135deg,#092b36,#11515d);color:#fff;padding:42px;display:flex;justify-content:space-between}.report-head h1{font:38px Georgia,serif}.brand-box{background:#fff;color:#26373d;padding:10px 16px;height:max-content;font-weight:900;font-size:22px;display:flex;align-items:center}.brand-box span{color:var(--t)}.brand-box img{height:28px;width:auto;display:block}.report section{padding:28px 42px}.report h2{border-bottom:1px solid var(--l);padding-bottom:9px}.report p,.report li{font-size:12px;line-height:1.7}.note{padding:14px;background:#fff4df;border-left:4px solid var(--a)}.formula{font-family:Georgia,serif;color:#08756f}.diagram{display:flex;gap:8px;align-items:center;overflow:auto;margin:18px 0}.diagram b{min-width:130px;flex:1;padding:15px;border:1px solid #bdd0d2;border-top:4px solid var(--t);text-align:center}.diagram i{font-size:22px;color:var(--t)}footer{padding:20px 42px;background:var(--n);color:#bfd0d4;font-size:10px;display:flex;justify-content:space-between}@media(max-width:850px){.hero{grid-template-columns:1fr}.hero-diagram{display:none}.metrics{grid-template-columns:1fr 1fr;margin-top:15px}.results{grid-template-columns:1fr}.top nav{display:none}}@media(max-width:520px){.hero h1{font-size:39px}.metrics{grid-template-columns:1fr}.top{padding:0 12px}.top a{display:none}.wrap{padding:18px 10px}.report section,.report-head{padding:24px}.report-head{display:block}.brand-box{margin-top:15px}}@media print{.no-print{display:none!important}body{background:#fff}.report{box-shadow:none;margin:0;max-width:none}.report-head,footer,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}.page{break-before:page}}
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="theme-color" content="#103743"><style>
+.bundle-tools{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.55rem clamp(.75rem,4vw,4rem);background:#103743;color:#fff;font:500 14px/1.4 system-ui,sans-serif}
+.bundle-tools a{color:#ddf8f6;text-decoration:underline;text-underline-offset:3px}
+.bundle-tools button{margin-left:auto;border:1px solid #86c6bf;border-radius:6px;padding:.5rem .8rem;background:#f1fffc;color:#123f42;font:600 14px system-ui;cursor:pointer}
+.bundle-tools button:disabled{opacity:.75}
+@media(max-width:850px){header.top.no-print{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 12px;gap:7px}header.top.no-print>div:last-child{display:flex;flex-wrap:wrap;gap:5px}}
+@media print{.bundle-tools{display:none!important}}
+</style></head><body><div class="bundle-tools"><a href="../index.html">所有引擎</a><button type="button" data-word>下载Word报告 (.docx)</button></div><header class="top no-print"><a class="brand" href="../index.html" onclick="return handleBrandClick(event)"><img class="brand-logo" src="data:image/png;base64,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" alt="Airkey logo"><span class="brand-dot"></span><span class="brand-text"><strong>空气网络引擎</strong><small>管道损失与风机负荷</small></span></a><nav><button onclick="go('inputs')">管网</button><button onclick="go('results')">分析</button><button onclick="go('noise')">噪声</button><button onclick="go('report')">报告</button></nav><div><button onclick="openHelpModal()">帮助</button><button onclick="newProject()">新建项目</button><button onclick="importClick()">导入数据</button><a href="./index.html" download="AIRKEY_Air_Network_Engine.html">下载HTML</a><button onclick="exportJSON()">导出JSON</button><button class="primary" onclick="window.print()">保存PDF</button></div></header>
+<section class="hero no-print" id="hero"><button class="hero-toggle" id="heroToggle" type="button" aria-expanded="true"><span class="hero-toggle-label">收起</span><span class="hero-toggle-arrow">&#9650;</span></button><div class="hero-body"><div><div class="ey">空气分配 · 管道损失 · 风机负荷</div><h1>空气网络引擎</h1><p>适用于送风、主回风、加压回风循环、新风及排风系统的独立管网计算工具。计算风速、达西摩擦损失、配件损失、最不利管路压力及风机负荷。</p></div><div class="hero-diagram"><b>空调机组</b><i>→</i><b>主管</b><i>→</i><b>支管</b><i>→</i><b>房间</b></div></div></section>
+<main class="wrap no-print"><section class="metrics"><div class="metric"><small>送风设计风量</small><strong id="mflow">—</strong></div><div class="metric"><small>送风最不利管路压力</small><strong id="mpress">—</strong></div><div class="metric"><small>送风最大风速</small><strong id="mvel">—</strong></div><div class="metric"><small>送风机输入功率</small><strong id="mpower">—</strong></div></section>
+<section class="panel" id="inputs"><div class="panel-head"><h2>管道段明细</h2><div class="controls"><label>项目 <input id="projectName" type="text" style="width:150px" placeholder="项目名称" onchange="setProject()"></label><label>位置 <input id="projectLocation" type="text" style="width:130px" placeholder="位置" onchange="setProject()"></label><label>空气密度 <input id="rho" type="number" value="1.2" step=".01" onchange="calc()"> kg/m³</label><label>风机效率 η <input id="eff" type="number" value="70" step="1" onchange="calc()"> %</label><label>设计标准依据 <select id="gbMode" onchange="setGBMode(this.value)"><option value="gb">中国国家标准 GB</option><option value="intl">国际标准 (ASHRAE/SMACNA)</option></select></label><button onclick="addRow()">+ 添加管段</button><button onclick="importClick()">导入JSON</button><input id="file" type="file" accept=".json" hidden onchange="importJSON(event)"><button class="primary" onclick="calcAndAutoSave()">计算</button></div></div><div class="scroll"><table id="grid"><thead><tr><th>编号</th><th>系统</th><th>起点</th><th>终点</th><th>风量 m³/h</th><th>形状</th><th>宽/径 mm</th><th>高 mm</th><th>长度 m</th><th>粗糖度 mm</th><th>ΣK</th><th>部件压降 Pa</th><th>面积 m²</th><th>风速 m/s</th><th>摩擦损失 Pa</th><th>配件损失 Pa</th><th>总压降 Pa</th><th></th></tr></thead><tbody></tbody></table></div></section>
+<section class="results" id="results"><article class="panel"><div class="panel-head"><h2>管段压力分布</h2></div><div class="chart" id="chart"></div></article><article class="panel"><div class="panel-head"><h2>风机负荷汇总</h2></div><div class="audit" id="audit"></div></article></section><section class="panel no-print" id="noise"><div class="panel-head"><h2>噪声与振动 (ASHRAE 第48章)</h2><div class="controls"><button class="primary" onclick="calcAllNoise()">计算噪声</button></div></div><div style="padding:18px"><div id="noiseGate" class="note" style="display:none">请先运行管道计算 &mdash; 在"管网"标签中至少添加一个管段，然后返回此处。</div><div id="noiseBody"><div class="controls" style="margin-bottom:14px"><label>目标房间标准 <select id="noiseTarget"><option value="30">私人办公室 (NC/RC 30)</option><option value="40" selected>开放式办公室 (NC/RC 40)</option><option value="50">实验室 (NC/RC 45-55)</option><option value="45">走廊/门厅 (NC/RC 40-45)</option><option value="custom">自定义NC...</option></select></label><span id="noiseCustomWrap" style="display:none"><label>自定义NC <input id="noiseCustomNC" type="number" value="40" style="width:60px"></label></span><label>房间体积 <input id="noiseVol" type="number" value="500" step="10"> m³</label><label>听音点距离 <input id="noiseDist" type="number" value="3" step="0.5"> m</label></div><div id="noiseFans"></div><div id="noiseResults"></div><div class="note" style="margin-top:14px"><b>计算方法。</b> 依据ASHRAE手册——暖通空调应用篇第48章《噪声与振动控制》（倍频带63&ndash;4000 Hz）。管道、配件及末端反射衰减值为表16、19、22、26及28的简化分段近似，非完整查表插值。风机声功率级为占位值，待制造商确认数据后替换。本工具为筛选级工具，不能替代详细声学设计。</div></div></div></section></main>
+<article class="report" id="report"><header class="report-head"><div><div class="ey">技术计算报告</div><h1>空气分配网络，<br>管道损失与风机负荷</h1><p>苏格兰高地，尼格</p></div><div class="brand-box"><img src="data:image/png;base64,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" alt="Airkey logo"></div></header><section><h2>1. 目的与范围</h2><p>本报告根据输入的空气网络确定管道风速、直管摩擦损失、配件损失、部件损失及风机外部压力。送风、回风、加压回风循环、新风及排风路径分别独立计算。</p><div class="note"><b>设计局限性。</b> 配件系数及设备压降须与所选制造商数据核实。计算得出的最高累计路径为设计辅助值，须与实际分支拓扑结构相互校核。</div></section><section><h2>2. 系统计算方法</h2><div class="diagram"><b>房间设计风量</b><i>→</i><b>管道定径</b><i>→</i><b>风速与摩擦</b><i>→</i><b>最不利管路</b><i>→</i><b>风机负荷</b></div><p>加压回风循环视为独立的闭式气流路径。它会增加房间循环风量及管道/风机负荷，但不会自动增加新风量或房间正压补偏移量。</p></section><section class="page"><h2>3. 计算得出的管道明细</h2><div class="scroll" id="reportTable"></div></section><section><h2>4. 风机选型汇总</h2><div id="reportFan"></div></section><section class="page"><h2>5. 公式表</h2><ol><li><span class="formula">A = ab; A = πD²/4</span> — 管道截面积。</li><li><span class="formula">v = V̇/(3600A)</span> — 空气流速。</li><li><span class="formula">Dh = 2ab/(a+b)</span> — 矩形管道水力直径。</li><li><span class="formula">Re = ρvDh/μ</span> — 雷诺数。</li><li><span class="formula">f = 0.25/[log10(ε/(3.7Dh)+5.74/Re⁰·⁹)]²</span> — Swamee–Jain摩擦系数。</li><li><span class="formula">ΔPf = f(L/Dh)(ρv²/2)</span> — 直管损失。</li><li><span class="formula">ΔPfit = ΣK(ρv²/2)</span> — 配件损失。</li><li><span class="formula">ΔPsection = ΔPf + ΔPfit + ΔPcomponent</span>。</li><li><span class="formula">Pinput = V̇ΔP/(1000ηfan)</span> — 风机输入功率。</li></ol></section><section><h2>6. 工程核查项</h2><ul><li>确认实际分支拓扑结构及最不利管路。</li><li>核查过滤器/部件的清洁及污堵工况。</li><li>核实末端、HEPA、风阀、百叶及消声器损失。</li><li>确认噪声、洁净度及侵蚀方面的风速标准。</li><li>应用项目泄漏及调试余量，避免重复计入。</li><li>依据制造商曲线及系统效应核实风机选型。</li></ul></section><section class="page"><h2>7. 噪声与振动筛选评估 (ASHRAE 第48章)</h2><div id="reportNoise"><p>请在"噪声"标签中运行"计算噪声"以填充本节内容。</p></div></section><div style="margin-top:20px;padding-top:10px;border-top:1px solid var(--l);font-size:8px;line-height:1.5;color:var(--m)"><p style="margin:0 0 6px"><b>设计开发阶段计算 &mdash; 非认证检测报告</b></p><p style="margin:0 0 6px">本报告基于所提供的输入数据给出工程计算结果，仅用于支持设计开发工作。本报告不对竣工性能进行认证、验证或保证，亦不能替代制造商认证的设备数据、调试测量或独立工程审查。</p><p style="margin:0 0 6px">客户有责任——直接或通过其委任的注册工程师——就其具体项目及所在司法管辖区获取适用法规、标准及监管机构所要求的任何审查、验证及认证，并核实已安装/已调试性能与本报告所示设计相符。</p><p style="margin:0">Airkey Envirotech Co., Ltd不作任何保证，声明本报告满足任何特定监管、法规或认证要求，并对以本报告替代制造商数据、调试验证或司法管辖区要求的工程审查所产生的后果不承担任何责任。</p></div><footer><span>AIRKEY 空气网络引擎</span><span>设计开发阶段 · 采购前请核实</span></footer></article>
+<style>.app-footer{border-top:1px solid var(--l);color:var(--m);font-size:10px;padding:14px 4vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.help-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,32,.55);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.help-overlay.active{display:flex}
+.help-modal{background:#fff;border-radius:10px;max-width:640px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.help-modal h2{margin-top:0;color:var(--n,#12384b)}
+.help-modal h3{color:var(--n,#12384b);margin:18px 0 6px;font-size:14px;border-bottom:1px solid var(--l);padding-bottom:4px}
+.help-modal p,.help-modal li{font-size:13px;line-height:1.6;color:#334155}
+.help-modal ol,.help-modal ul{margin:6px 0 6px 20px;padding:0}
+.help-close-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.help-close-actions button{background:var(--n,#12384b);color:#fff;border:0;border-radius:6px;padding:8px 18px;font-size:13px;cursor:pointer}
+</style><footer class="app-footer no-print"><span>&copy; <span id="appFooterYear"></span> CoApps Ltd.</span><span>仅为设计开发阶段计算 &mdash; 非认证检测报告。完整条款请参见导出的报告。</span></footer><script>document.getElementById('appFooterYear').textContent=new Date().getFullYear()</script>
+<script>
+const defaults=[{id:'S01',system:'Supply',from:'AHU-101',to:'Main-1',flow:27944,shape:'Rect',w:1200,h:700,L:8,rough:.09,k:.5,comp:120},{id:'S02',system:'Supply',from:'Main-1',to:'XH Room',flow:18000,shape:'Rect',w:900,h:600,L:18,rough:.09,k:2.2,comp:80},{id:'R01',system:'Return',from:'XH Room',to:'AHU-101',flow:16000,shape:'Rect',w:900,h:550,L:22,rough:.09,k:3.1,comp:100},{id:'B01',system:'Boost',from:'XH Room',to:'XH Room',flow:12000,shape:'Round',w:800,h:0,L:14,rough:.09,k:2.5,comp:250},{id:'E01',system:'Extract',from:'Cleaning',to:'Exhaust',flow:9000,shape:'Round',w:630,h:0,L:20,rough:.09,k:4,comp:300}];let rows;try{rows=JSON.parse(localStorage.airkeyNetwork)||structuredClone(defaults)}catch(e){rows=structuredClone(defaults)}
+let project;try{project=JSON.parse(localStorage.airkeyNetworkProject)||{name:'',location:''}}catch(e){project={name:'',location:''}}
+(function seedProjectFromLauncher(){try{let seed=null;if(window.AIRKEY_PROJECT)seed=window.AIRKEY_PROJECT;else{const qp=new URLSearchParams(location.search);if(qp.has('project'))seed={name:qp.get('project')||'',location:qp.get('location')||''}}if(seed&&!project.name){project.name=seed.name||'';project.location=seed.location||'';}}catch(e){}})();
+function setProject(){project.name=$('#projectName').value;project.location=$('#projectLocation').value;localStorage.airkeyNetworkProject=JSON.stringify(project)}
+let gbMode;try{gbMode=localStorage.getItem('airkeyNetworkGBMode')||'gb'}catch(e){gbMode='gb'}
+function setGBMode(v){gbMode=v;try{localStorage.setItem('airkeyNetworkGBMode',v)}catch(e){}updateGBModeUI()}
+function updateGBModeUI(){
+ if($('#gbMode'))$('#gbMode').value=gbMode;
+ let ductLabel=gbMode==='gb'?'噪声与振动 (参照 GB 50019 噪声控制章节)':'噪声与振动 (ASHRAE 第48章)';
+ let noiseH2=document.querySelector('#noise h2');if(noiseH2)noiseH2.textContent=ductLabel;
+ let methodNote=document.querySelector('#noise .note b');
+ if(methodNote&&methodNote.parentElement){
+  methodNote.parentElement.innerHTML=gbMode==='gb'
+   ?'<b>计算方法。</b> 衰减方法参考ASHRAE手册第48章的分段近似模型，并与GB 50019《建筑通风与空调设计规范》及GB/T 50087《工业企业噪声控制设计规范》所采用的室内噪声评价思路相对应（倍频带63&ndash;4000 Hz）。管道、配件及末端反射衰减值为简化分段近似，非完整查表插值。风机声功率级为占位值，待制造商确认数据后替换。本工具为筛选级工具，不能替代详细声学设计。'
+   :'<b>Methodology.</b> Per ASHRAE Handbook&mdash;HVAC Applications, Chapter 48, Noise and Vibration Control (octave bands 63&ndash;4000 Hz). Duct, fitting and end-reflection attenuation values are simplified, bucketed approximations of Tables 16, 19, 22, 26 and 28, not full tabulated interpolation. Fan sound power levels are placeholders pending manufacturer-confirmed data. This is a screening-level tool, not a substitute for detailed acoustic design.';
+ }
+}
+function showProjectGate(){$('#gateProjectName').value=project.name||'';$('#gateProjectLocation').value=project.location||'';$('#projectGateOverlay').classList.add('active')}
+function confirmProjectGate(){const name=$('#gateProjectName').value.trim();if(!name){alert('请输入项目名称，或选择"不填写项目名称继续"。');return}project.name=name;project.location=$('#gateProjectLocation').value.trim();localStorage.airkeyNetworkProject=JSON.stringify(project);$('#projectGateOverlay').classList.remove('active');render()}
+function skipProjectGate(){if(!confirm('不填写项目名称继续？稍后导出的文件在与其他引擎文件归集到同一项目文件夹时将更难以区分。'))return;$('#projectGateOverlay').classList.remove('active')}
+function slug(s){return (s||'untitled-project').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'untitled-project'}
+const $=s=>document.querySelector(s),fmt=(v,d=1)=>Number(v).toLocaleString('en-GB',{maximumFractionDigits:d});
+function rowHTML(r,i){return `<tr>${['id','system','from','to','flow','shape','w','h','L','rough','k','comp'].map(k=>`<td>${k==='system'?`<select data-i="${i}" data-k="${k}">${['Supply','Return','Boost','Outdoor','Extract'].map(x=>`<option ${r[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:k==='shape'?`<select data-i="${i}" data-k="${k}"><option ${r[k]==='Rect'?'selected':''}>Rect</option><option ${r[k]==='Round'?'selected':''}>Round</option></select>`:`<input data-i="${i}" data-k="${k}" value="${r[k]}" ${['id','from','to'].includes(k)?'class="wide"':'type="number" step="any"'}>`}</td>`).join('')}<td data-o="area"></td><td data-o="vel"></td><td data-o="fric"></td><td data-o="fit"></td><td data-o="total"></td><td><button onclick="delRow(${i})">×</button></td></tr>`}
+function render(){$('#grid tbody').innerHTML=rows.map(rowHTML).join('');document.querySelectorAll('[data-k]').forEach(el=>el.onchange=e=>{let r=rows[+e.target.dataset.i],k=e.target.dataset.k;r[k]=['id','system','from','to','shape'].includes(k)?e.target.value:+e.target.value;save();calc()});if($('#projectName')){$('#projectName').value=project.name;$('#projectLocation').value=project.location}calc()}
+function section(r){let rho=+$ ('#rho').value,mu=1.81e-5,A,D;if(r.shape==='Round'){D=r.w/1000;A=Math.PI*D*D/4}else{let a=r.w/1000,b=r.h/1000;A=a*b;D=2*a*b/(a+b)}let v=r.flow/3600/A,Re=rho*v*D/mu,eps=r.rough/1000,f=Re<=0?0:Re<2300?64/Re:.25/Math.pow(Math.log10(eps/(3.7*D)+5.74/Math.pow(Re,.9)),2),q=rho*v*v/2,fric=f*(r.L/D)*q,fit=r.k*q,total=fric+fit+r.comp;return{A,D,v,area:A,vel:v,Re,f,q,fric,fit,total}}
+function calc(){let cs=rows.map(section);document.querySelectorAll('#grid tbody tr').forEach((tr,i)=>{let c=cs[i];['area','vel','fric','fit','total'].forEach(k=>tr.querySelector(`[data-o=${k}]`).textContent=fmt(c[k],k==='area'?3:1));tr.querySelector('[data-o=vel]').className=c.v>10?'bad':'ok'});
+// Each system (Supply/Return/Boost/Outdoor/Extract) is assumed served by its own fan --
+// duty is computed PER SYSTEM, not summed across them. Summing losses across different
+// systems would conflate distinct fans that don't share a duty point in a real installation.
+let eff=+$('#eff').value/100,systems=[...new Set(rows.map(r=>r.system))],duty=systems.map(sys=>{let idx=rows.map((r,i)=>r.system===sys?i:-1).filter(i=>i>=0),flow=Math.max(...idx.map(i=>rows[i].flow),0),press=idx.reduce((a,i)=>a+cs[i].total,0),maxv=Math.max(...idx.map(i=>cs[i].v),0),power=(flow/3600)*press/(1000*eff);return{sys,flow,press,maxv,power}}),head=duty.find(d=>d.sys==='Supply')||duty[0]||{flow:0,press:0,maxv:0,power:0};window.lastDuty=duty;
+$('#mflow').textContent=fmt(head.flow,0)+' m³/h';$('#mpress').textContent=fmt(head.press)+' Pa';$('#mvel').textContent=fmt(head.maxv)+' m/s';$('#mpower').textContent=fmt(head.power,2)+' kW';let mx=Math.max(...cs.map(c=>c.total),1);$('#chart').innerHTML=cs.map((c,i)=>`<div class="bar"><span>${rows[i].id} · ${rows[i].system}</span><div class="track"><div class="fill" style="width:${100*c.total/mx}%"></div></div><b>${fmt(c.total)} Pa</b></div>`).join('');$('#audit').innerHTML=`<dl>${duty.map(d=>`<div><dt>${d.sys} design airflow</dt><dd>${fmt(d.flow,0)} m³/h</dd></div><div><dt>${d.sys} index-run pressure (sum of its entered sections)</dt><dd>${fmt(d.press)} Pa</dd></div><div><dt>${d.sys} maximum duct velocity</dt><dd>${fmt(d.maxv)} m/s</dd></div><div><dt>${d.sys} fan input at ${fmt(eff*100,0)}%</dt><dd>${fmt(d.power,2)} kW</dd></div>`).join('')}</dl><div class="note">假定每个系统均由独立风机服务——负荷不会在系统间汇总（例如送风+回风不相加）。在单一系统内，请确认相连的最不利管路，而非将相互并联的分支叠加求和。</div>`;let original=$('#grid'),table=original.cloneNode(true);table.removeAttribute('id');table.querySelectorAll('select').forEach((select,i)=>select.value=original.querySelectorAll('select')[i].value);table.querySelectorAll('input,select,button').forEach(el=>el.replaceWith(document.createTextNode(el.value||'')));$('#reportTable').innerHTML=table.outerHTML;$('#reportFan').innerHTML=$('#audit').innerHTML;save()}
+function addRow(){rows.push({id:'N'+(rows.length+1),system:'Supply',from:'Node',to:'Node',flow:1000,shape:'Rect',w:400,h:300,L:5,rough:.09,k:1,comp:0});render()}function delRow(i){rows.splice(i,1);render()}function newProject(){if(!confirm('确定要新建空气网络项目？当前未保存的更改将被清除。'))return;rows=structuredClone(defaults);project={name:'',location:''};localStorage.removeItem('airkeyNetwork');localStorage.removeItem('airkeyNetworkProject');$('#rho').value=1.2;$('#eff').value=70;render();go('inputs')}function save(){localStorage.airkeyNetwork=JSON.stringify(rows)}function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}function exportJSON(){downloadSnapshot(false)}
+function autoSaveVersion(){const key='airkeyNetworkAutosaveVersion';const v=Number(localStorage.getItem(key)||0)+1;localStorage.setItem(key,String(v));return v}
+function downloadSnapshot(auto){let data={schema:'airkey-hvac-project',schemaVersion:'1.0.0',origin:'AIRKEY Air Network Engine',project:project,airNetwork:{airDensity:+$('#rho').value,fanEfficiency:+$('#eff').value,sections:rows}};let suffix=auto?`-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g,'-')}`:'';download(JSON.stringify(data,null,2),slug(project.name)+'-air-network'+suffix+'.json','application/json')}
+function calcAndAutoSave(){calc();downloadSnapshot(true)}function download(s,n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();URL.revokeObjectURL(a.href)}function importClick(){$('#file').value='';$('#file').click()}function importJSON(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader;rd.onload=()=>{try{let d=JSON.parse(rd.result);if(d.schema!=='airkey-hvac-project'||!d.airNetwork)throw Error();rows=d.airNetwork.sections;if(d.project)project=d.project;$('#rho').value=d.airNetwork.airDensity||1.2;$('#eff').value=d.airNetwork.fanEfficiency||70;localStorage.airkeyNetworkProject=JSON.stringify(project);render();alert('项目数据导入成功。')}catch(x){alert('该文件与AIRKEY空气网络引擎不兼容。')}};rd.readAsText(f)}render();updateGBModeUI();
+
+</script><script>// Convert the engine's rendered technical report to editable Word paragraphs and tables.
+(() => {
+  const xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const packageNS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const markup = value => String(value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  const clean = text => text.replace(/\s+/g, ' ').trim();
+
+  function paragraph(text, size = 21, color = '213C46', bold = false) {
+    const heading = size >= 25;
+    return '<w:p><w:pPr>' + (heading ? '<w:keepNext/>' : '') +
+      '<w:spacing w:before="' + (heading ? 160 : 0) + '" w:after="90"/></w:pPr><w:r><w:rPr>' +
+      (bold ? '<w:b/>' : '') + '<w:color w:val="' + color + '"/><w:sz w:val="' + size +
+      '"/></w:rPr><w:t xml:space="preserve">' + markup(clean(text)) + '</w:t></w:r></w:p>';
+  }
+
+  function textOf(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.data;
+    if (node.matches('button, script, style')) return '';
+    if (node.matches('br')) return ' ';
+    if (node.matches('input,select')) return node.value;
+    return Array.from(node.childNodes, textOf).join('');
+  }
+
+  function wordTable(table) {
+    const rows = [...table.rows].map(row => [...row.cells].map(cell => clean(textOf(cell))));
+    if (!rows.length) return '';
+    const columns = rows[0].map((_, i) => i).filter(i => rows.some(row => row[i]));
+    if (!columns.length) return '';
+    // Repeat the identifier when a full engineering schedule is too wide for one page.
+    const groups = [];
+    if (columns.length <= 9) groups.push(columns);
+    else for (let i = 1; i < columns.length; i += 8) groups.push([columns[0], ...columns.slice(i, i + 8)]);
+    return groups.map(cols => {
+      const weights = cols.map(i => Math.min(60, Math.max(9, ...rows.map(row => (row[i] || '').length))));
+      const total = weights.reduce((sum, w) => sum + w, 0);
+      const widths = weights.map(w => Math.round(14798 * w / total));
+      const borders = ['top','left','bottom','right','insideH','insideV'].map(edge =>
+        '<w:' + edge + ' w:val="single" w:sz="4" w:color="D7E2E5"/>').join('');
+      return '<w:tbl><w:tblPr><w:tblW w:w="14798" w:type="dxa"/><w:tblBorders>' + borders +
+        '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' +
+        widths.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>' +
+        rows.map((row, ri) => '<w:tr><w:trPr>' + (ri === 0 ? '<w:tblHeader/>' : '') + '</w:trPr>' +
+          cols.map((i, n) => '<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="' + widths[n] +
+            '"/><w:shd w:fill="' + (ri === 0 ? '163F4B' : ri % 2 ? 'FFFFFF' : 'EFF5F5') + '"/></w:tcPr>' +
+            paragraph(row[i] || '', 18, ri === 0 ? 'FFFFFF' : '20363E', ri === 0) + '</w:tc>').join('') +
+          '</w:tr>').join('') + '</w:tbl>' + paragraph('', 10);
+    }).join('');
+  }
+
+  async function chartImage(svg) {
+    const copy = svg.cloneNode(true);
+    const elements = [...svg.querySelectorAll('*')];
+    [...copy.querySelectorAll('*')].forEach((element, index) => {
+      const css = getComputedStyle(elements[index]);
+      for (const prop of ['fill','stroke','stroke-width','stroke-dasharray','font-size','font-family','font-weight','text-anchor','opacity']) {
+        element.style.setProperty(prop, css.getPropertyValue(prop));
+      }
+    });
+    const {width, height} = svg.viewBox.baseVal;
+    copy.setAttribute('width', width);
+    copy.setAttribute('height', height);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], {type:'image/svg+xml;charset=utf-8'}));
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = width * 2; canvas.height = height * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      return {data: new Uint8Array(await blob.arrayBuffer()), width, height};
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  function drawing(id, label, width, height) {
+    const cx = 6300000, cy = Math.round(cx * height / width);
+    const drawingNS = 'http://schemas.openxmlformats.org/drawingml/2006/';
+    return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="' + drawingNS + 'wordprocessingDrawing"><wp:extent cx="' +
+      cx + '" cy="' + cy + '"/><wp:docPr id="' + id + '" name="' + markup(label) + '"/><a:graphic xmlns:a="' +
+      drawingNS + 'main"><a:graphicData uri="' + drawingNS + 'picture"><pic:pic xmlns:pic="' + drawingNS +
+      'picture"><pic:nvPicPr><pic:cNvPr id="0" name="Chart.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>' +
+      '<a:blip r:embed="chart' + id + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr>' +
+      '<a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect">' +
+      '<a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  }
+
+  window.saveWordReport = async (report, filename, extraTable) => {
+    const parts = {}, media = [];
+    async function block(node) {
+      if (node.matches('table')) return wordTable(node);
+      if (node.matches('img,button,style,script,.brand-box,.no-print')) return '';
+      if (node.matches('svg')) {
+        const image = await chartImage(node);
+        const id = media.length + 1, path = 'media/chart-' + id + '.png';
+        parts['word/' + path] = image.data;
+        media.push('<Relationship Id="chart' + id + '" Type="' + office + '/image" Target="' + path + '"/>');
+        return drawing(id, node.getAttribute('aria-label') || '焓湿图', image.width, image.height);
+      }
+      if (node.matches('h1,h2,h3,h4')) return paragraph(textOf(node), ({H1:38,H2:29,H3:25,H4:24})[node.tagName], '086A68', true);
+      if (node.matches('dl > div,.diagram,.schematic,.psych-title,.psych-legend,footer')) return paragraph([...node.children].map(textOf).join('  '));
+      if (node.matches('li')) return paragraph((node.parentElement.matches('ol') ? ([...node.parentElement.children].indexOf(node) + 1) + '. ' : '• ') + textOf(node));
+      if (!node.querySelector('div,section,article,header,footer,h1,h2,h3,h4,p,table,ul,ol,li,dl,svg,figure')) {
+        const value = clean(textOf(node)); return value ? paragraph(value) : '';
+      }
+      const blocks = [];
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.ELEMENT_NODE) blocks.push(await block(child));
+        else if (child.nodeType === Node.TEXT_NODE && clean(child.data)) blocks.push(paragraph(child.data));
+      }
+      return blocks.join('');
+    }
+    let body = await block(report);
+    if (extraTable) body += paragraph('模型输入明细', 29, '086A68', true) + wordTable(extraTable);
+    parts['[Content_Types].xml'] = xmlHeader + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+    parts['_rels/.rels'] = xmlHeader + '<Relationships xmlns="' + packageNS + '"><Relationship Id="doc" Type="' + office + '/officeDocument" Target="word/document.xml"/></Relationships>';
+    if (media.length) parts['word/_rels/document.xml.rels'] = xmlHeader + '<Relationships xmlns="' + packageNS + '">' + media.join('') + '</Relationships>';
+    parts['word/document.xml'] = xmlHeader + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="' + office + '"><w:body>' + body + '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="1020" w:bottom="850" w:left="1020" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    const url = URL.createObjectURL(new Blob([zipReportParts(parts)], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+    const link = Object.assign(document.createElement('a'), {href:url, download:filename + '.docx'});
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+
+function zipReportParts(files) {
+  const encoder = new TextEncoder();
+  const entries = [];
+  const directory = [];
+  let offset = 0;
+  let directorySize = 0;
+  function record(size, fields) {
+    const bytes = new Uint8Array(size);
+    const view = new DataView(bytes.buffer);
+    for (const [position, value, short] of fields) {
+      if (short) view.setUint16(position, value, true);
+      else view.setUint32(position, value, true);
+    }
+    return bytes;
+  }
+  for (const [path, xml] of Object.entries(files)) {
+    const name = encoder.encode(path);
+    const data = typeof xml === "string" ? encoder.encode(xml) : xml;
+    let crc = 0xffffffff;
+    for (const byte of data) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    crc ^= 0xffffffff;
+    const local = record(30, [[0, 0x04034b50], [4, 20, true], [12, 33, true],
+      [14, crc], [18, data.length], [22, data.length], [26, name.length, true]]);
+    const central = record(46, [[0, 0x02014b50], [4, 20, true], [6, 20, true], [14, 33, true],
+      [16, crc], [20, data.length], [24, data.length], [28, name.length, true], [42, offset]]);
+    entries.push(local, name, data);
+    directory.push(central, name);
+    offset += local.length + name.length + data.length;
+    directorySize += central.length + name.length;
+  }
+  const count = Object.keys(files).length;
+  const end = record(22, [[0, 0x06054b50], [8, count, true], [10, count, true],
+    [12, directorySize], [16, offset]]);
+  return new Blob([...entries, ...directory, end]);
+}
+
+})();
+
+document.querySelectorAll('[data-word]').forEach(button => button.addEventListener('click', async () => {
+  const buttons = document.querySelectorAll('[data-word]');
+  buttons.forEach(b => b.disabled = true);
+  const initial = button.textContent;
+  button.textContent = 'Preparing Word report…';
+  try {
+    calc();
+    const report = document.getElementById("report").cloneNode(true);
+    const basis=document.createElement('p');basis.textContent='空气密度：'+document.querySelector('#rho').value+' kg/m³。风机效率：'+document.querySelector('#eff').value+'%。';
+  report.querySelector('header').after(basis);
+    await saveWordReport(report, 'AIRKEY_Air_Network_Engine', null);
+  } catch (error) {
+    console.error(error);
+    alert('无法生成Word报告。' + error.message);
+  } finally {
+    button.textContent = initial;
+    buttons.forEach(b => b.disabled = false);
+  }
+}));
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('../sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    const status = document.querySelector('#offlineStatus');
+    if (status) status.textContent = '已可离线使用';
+  }).catch(() => {
+    const status = document.querySelector('#offlineStatus');
+    if (status) status.textContent = '离线设置失败，请在联网状态下重新打开。';
+  });
+}const HERO_KEY="airnetworkHeroCollapsed";function setHeroCollapsed(c){const hero=document.getElementById("hero"),btn=document.getElementById("heroToggle");hero.classList.toggle("collapsed",c);btn.setAttribute("aria-expanded",String(!c));btn.querySelector(".hero-toggle-label").textContent=c?"展开":"收起";try{localStorage.setItem(HERO_KEY,c?"1":"0")}catch(e){}}document.addEventListener("DOMContentLoaded",()=>{let c=false;try{const s=localStorage.getItem(HERO_KEY);if(s!==null)c=s==="1"}catch(e){}setHeroCollapsed(c);document.getElementById("heroToggle").addEventListener("click",()=>{setHeroCollapsed(!document.getElementById("hero").classList.contains("collapsed"))});if(!project.name)showProjectGate()});</script><script>
+/* ===================== NOISE & VIBRATION MODULE =====================
+   ASHRAE Handbook--HVAC Applications, Chapter 48, Noise and Vibration Control.
+   Duct/fitting/end-reflection values below are simplified, bucketed approximations
+   of Ch.48 Tables 16, 19, 22, 26 and 28 -- not full tabulated reproductions.
+   Fan sound power levels are PLACEHOLDERS pending manufacturer-confirmed data. */
+(function(){
+const NOISE_BANDS=[63,125,250,500,1000,2000,4000];
+const DEFAULT_FAN_LW=[92,86,80,78,78,74,71];
+/* Catalog-anchored overall LwA figures (ebm-papst), one representative mid-size/mid-duty-point
+   figure per fan family -- these are NOT full octave-band spectra (the catalogs only publish
+   overall dB(A) per duty point), so each is used only to re-anchor the existing generic
+   7-band shape above (same relative shape, shifted by a constant dB offset so the log sum
+   matches the catalog figure). See task notes for source line references:
+   - RadiPac Standard: 86 dB(A), size 400mm (R3G400PA2703/K3G400PW0301 family), catalog page 169
+   - RadiPac High Pressure: 97 dB(A), size 400mm (K3G400HB4101), catalog page 173
+   - RadiFit: 95 dB(A), size 310mm (D3G310GG0501 family), catalog page 172
+   - RadiCal: 83 dB(A), size 355mm (R3G355-RB03 family), curve E mid duty point */
+const FAN_FAMILIES={
+ 'Generic':{label:'通用（默认）',lwa:null},
+ 'RadiPac Standard':{label:'RadiPac Standard',lwa:86,pressMin:0,pressMax:1500},
+ 'RadiPac HP':{label:'RadiPac High Pressure',lwa:97,pressMin:1500,pressMax:2500},
+ 'RadiFit':{label:'RadiFit',lwa:95,pressMin:0,pressMax:800},
+ 'RadiCal':{label:'RadiCal',lwa:83,pressMin:0,pressMax:800}
+};
+/* Overall dBA of the generic placeholder shape, used as the baseline when re-anchoring to a
+   catalog figure above (constant-dB shift keeps the shape, fixes the overall level). */
+const DEFAULT_SHAPE_OVERALL=10*Math.log10(DEFAULT_FAN_LW.reduce((s,v)=>s+Math.pow(10,v/10),0));
+function scaledBandsForFamily(key){
+ let f=FAN_FAMILIES[key];
+ if(!f||f.lwa==null)return DEFAULT_FAN_LW.slice();
+ let diff=f.lwa-DEFAULT_SHAPE_OVERALL;
+ return DEFAULT_FAN_LW.map(v=>+(v+diff).toFixed(1));
+}
+/* Simple rule-of-thumb duty bands per family, approximate only (design-stage sanity flag,
+   not a selection-software result). Based on catalog-stated static pressure ranges:
+   RadiPac Standard = general-purpose plenum duty up to ~1500 Pa; RadiPac High Pressure
+   explicitly rated to ~2500 Pa; RadiFit/RadiCal = compact/retrofit/FFU duty, lower pressure. */
+function familyFitsDuty(key,press){
+ let f=FAN_FAMILIES[key];
+ if(!f||f.lwa==null)return true;
+ return press>=f.pressMin&&press<=f.pressMax;
+}
+function recommendFamilies(press){
+ return Object.keys(FAN_FAMILIES).filter(k=>FAN_FAMILIES[k].lwa!=null&&familyFitsDuty(k,press)).map(k=>FAN_FAMILIES[k].label);
+}
+const RECT_ATTEN=[
+ {pa:.26,v:[.98,.66,.33,.33]},
+ {pa:.13,v:[1.15,.66,.33,.20]},
+ {pa:.10,v:[1.31,.66,.33,.16]},
+ {pa:.07,v:[.82,.66,.33,.10]},
+ {pa:.049,v:[.49,.66,.23,.07]},
+ {pa:.02,v:[.33,.33,.16,.07]}
+];
+const ROUND_ATTEN=[
+ {d:.18,v:[.10,.10,.16,.16,.33,.33,.33]},
+ {d:.38,v:[.10,.10,.10,.16,.23,.16,.16]},
+ {d:.76,v:[.07,.10,.07,.10,.16,.16,.07]},
+ {d:1.52,v:[.03,.03,.07,.07,.16,.07,.07]}
+];
+const END_REFLECTION=[
+ {d:150,v:[18,12,7,3,1,0,0]},
+ {d:300,v:[12,7,3,1,0,0,0]},
+ {d:600,v:[7,3,1,0,0,0,0]},
+ {d:1000,v:[3,1,0,0,0,0,0]}
+];
+const ELBOW_IL=[0,1,3,5,6,4,3];
+const BRANCH_LOSS=3;
+const NC_CURVES={
+ 15:[55,44,35,29,25,22,19],20:[60,50,41,35,31,28,26],25:[64,54,46,40,36,34,33],
+ 30:[69,59,50,45,41,39,38],35:[73,64,55,50,47,45,44],40:[77,68,60,55,52,50,49],
+ 45:[81,73,64,60,57,55,54],50:[85,77,69,65,62,60,59],55:[89,82,74,70,67,65,64],
+ 60:[93,86,79,75,72,70,69],65:[96,90,84,80,78,76,74]
+};
+const NC_KEYS=Object.keys(NC_CURVES).map(Number).sort((a,b)=>a-b);
+
+let noiseState;
+function loadNoiseState(){
+ try{noiseState=JSON.parse(localStorage.airkeyNoise)}catch(e){}
+ if(!noiseState||typeof noiseState!=='object')noiseState={target:'40',custom:40,room:{V:500,r:3},fans:{},fit:{}};
+ if(!noiseState.room)noiseState.room={V:500,r:3};
+ if(!noiseState.fans)noiseState.fans={};
+ if(!noiseState.fit)noiseState.fit={};
+}
+function saveNoiseState(){try{localStorage.airkeyNoise=JSON.stringify(noiseState)}catch(e){}}
+function ensureSystemNoise(sys){
+ if(!noiseState.fans[sys])noiseState.fans[sys]={bands:DEFAULT_FAN_LW.slice(),declared:false,family:'Generic'};
+ if(!noiseState.fans[sys].family)noiseState.fans[sys].family='Generic';
+ if(!noiseState.fit[sys])noiseState.fit[sys]={elbows:0,branches:0};
+}
+function nearestBin(list,key,val){
+ return list.reduce((best,b)=>Math.abs(b[key]-val)<Math.abs(best[key]-val)?b:best,list[0]);
+}
+function ductAttenuation(r){
+ if(r.shape==='Round'){
+  let D=r.w/1000,bin=nearestBin(ROUND_ATTEN,'d',D);
+  return bin.v.map(x=>x*r.L);
+ }
+ let a=r.w/1000,b=r.h/1000,A=a*b,P=2*(a+b),PA=A>0?P/A:0;
+ let bin=nearestBin(RECT_ATTEN,'pa',PA);
+ return [bin.v[0],bin.v[1],bin.v[2],bin.v[3],bin.v[3],bin.v[3],bin.v[3]].map(x=>x*r.L);
+}
+function effectiveDiameterMM(r){
+ if(r.shape==='Round')return r.w;
+ let A=(r.w/1000)*(r.h/1000);
+ return Math.sqrt(4*A/Math.PI)*1000;
+}
+function endReflection(r){
+ return nearestBin(END_REFLECTION,'d',effectiveDiameterMM(r)).v.slice();
+}
+function ncRating(lp){
+ for(const k of NC_KEYS){
+  const curve=NC_CURVES[k];
+  if(Math.max(...lp.map((v,i)=>v-curve[i]))<=0)return k;
+ }
+ return NC_KEYS[NC_KEYS.length-1];
+}
+function getTargetNC(){
+ let sel=document.getElementById('noiseTarget');
+ if(sel&&sel.value==='custom'){
+  let c=document.getElementById('noiseCustomNC');
+  return Math.max(15,+(c&&c.value)||40);
+ }
+ return sel?+sel.value:(+noiseState.target||40);
+}
+function calcSystemNoise(sys){
+ let rs=rows.filter(r=>r.system===sys);
+ if(!rs.length)return null;
+ ensureSystemNoise(sys);
+ let fan=noiseState.fans[sys],fit=noiseState.fit[sys];
+ let Lw=fan.bands.slice();
+ let ductTotal=[0,0,0,0,0,0,0];
+ rs.forEach(r=>{ductAttenuation(r).forEach((v,i)=>ductTotal[i]+=v)});
+ let afterDuct=Lw.map((v,i)=>v-ductTotal[i]);
+ let elbowTotal=ELBOW_IL.map(v=>v*(fit.elbows||0));
+ let branchTotal=NOISE_BANDS.map(()=>BRANCH_LOSS*(fit.branches||0));
+ let fitTotal=elbowTotal.map((v,i)=>v+branchTotal[i]);
+ let afterFit=afterDuct.map((v,i)=>v-fitTotal[i]);
+ let endRefl=endReflection(rs[rs.length-1]);
+ let netLw=afterFit.map((v,i)=>Math.max(0,v-endRefl[i]));
+ let V=Math.max(1,+(document.getElementById('noiseVol')||{}).value||noiseState.room.V||500);
+ let r=Math.max(0.1,+(document.getElementById('noiseDist')||{}).value||noiseState.room.r||3);
+ let Lp=netLw.map((v,i)=>v-10*Math.log10(r)-5*Math.log10(V)-3*Math.log10(NOISE_BANDS[i])+12);
+ let rating=ncRating(Lp);
+ let target=getTargetNC();
+ return{sys,Lw,ductTotal,fitTotal,endRefl,netLw,Lp,rating,target,pass:rating<=target};
+}
+function renderDutyFlag(sys){
+ let el=document.querySelector(`[data-duty-flag="${sys}"]`);
+ if(!el)return;
+ let d=(window.lastDuty||[]).find(x=>x.sys===sys);
+ if(!d){el.innerHTML='';return}
+ let fam=(noiseState.fans[sys]||{}).family||'Generic';
+ if(fam==='Generic'||familyFitsDuty(fam,d.press)){el.innerHTML='';return}
+ let recs=recommendFamilies(d.press);
+ el.innerHTML=`<div class="note" style="border-left-color:var(--r);margin-bottom:8px"><span class="bad">所选风机系列可能不适合该系统负荷 (${fmt(d.press)} Pa @ ${fmt(d.flow,0)} m&sup3;/h)。</span> 建议考虑：${recs.length?recs.join('、'):'列表中的风机系列均无法覆盖该负荷点'}。</div>`;
+}
+window.renderNoisePanel=function(){
+ loadNoiseState();
+ let systems=[...new Set(rows.map(r=>r.system))];
+ let gate=document.getElementById('noiseGate'),body=document.getElementById('noiseBody');
+ if(!systems.length){
+  if(gate)gate.style.display='block';
+  if(body)body.style.display='none';
+  return;
+ }
+ if(gate)gate.style.display='none';
+ if(body)body.style.display='block';
+ systems.forEach(ensureSystemNoise);
+ document.getElementById('noiseFans').innerHTML=systems.map(sys=>{
+  let f=noiseState.fans[sys],fit=noiseState.fit[sys],fam=f.family||'Generic';
+  return `<div class="noise-sys"><h3>${sys}</h3><div class="note" style="margin-bottom:8px"><b>风机声功率级 Lw (dB) &mdash; <span data-flag="${sys}">${f.declared?'用户已填报':'默认占位值'}</span>。</b> 占位值 &mdash; 待制造商确认。可在下方按倍频带逐一修改。</div><div class="controls" style="margin-bottom:8px"><label>风机系列 <select data-noise-family="${sys}">${Object.keys(FAN_FAMILIES).map(k=>`<option value="${k}" ${fam===k?'selected':''}>${FAN_FAMILIES[k].label}</option>`).join('')}</select></label></div>${fam!=='Generic'?`<div class="note" style="margin-bottom:8px"><small>总声级参照ebm-papst ${FAN_FAMILIES[fam].label} 系列代表性产品目录数据（${FAN_FAMILIES[fam].lwa} dB(A)）；倍频带分布为通用近似值，非逐带实测数据。</small></div>`:''}<div data-duty-flag="${sys}"></div><div class="noise-bandrow">${NOISE_BANDS.map((b,i)=>`<label>${b}Hz<input type="number" value="${f.bands[i]}" data-noise-fan="${sys}" data-band="${i}"></label>`).join('')}</div><div class="controls" style="margin-top:8px"><label>无内衬90&deg;弯头 <input type="number" min="0" value="${fit.elbows}" data-noise-fit="${sys}" data-fitkey="elbows" style="width:60px"></label><label>支管三通 <input type="number" min="0" value="${fit.branches}" data-noise-fit="${sys}" data-fitkey="branches" style="width:60px"></label></div></div>`;
+ }).join('');
+ systems.forEach(renderDutyFlag);
+ document.getElementById('noiseFans').querySelectorAll('[data-noise-fan]').forEach(el=>el.onchange=e=>{
+  let sys=e.target.dataset.noiseFan,i=+e.target.dataset.band;
+  ensureSystemNoise(sys);
+  noiseState.fans[sys].bands[i]=+e.target.value;
+  noiseState.fans[sys].declared=true;
+  let flag=document.querySelector(`[data-flag="${sys}"]`);
+  if(flag)flag.textContent='用户已填报';
+  saveNoiseState();
+ });
+ document.getElementById('noiseFans').querySelectorAll('[data-noise-family]').forEach(el=>el.onchange=e=>{
+  let sys=e.target.dataset.noiseFamily,fam=e.target.value;
+  ensureSystemNoise(sys);
+  noiseState.fans[sys].family=fam;
+  noiseState.fans[sys].bands=scaledBandsForFamily(fam);
+  noiseState.fans[sys].declared=fam!=='Generic';
+  saveNoiseState();
+  renderNoisePanel();
+ });
+ document.getElementById('noiseFans').querySelectorAll('[data-noise-fit]').forEach(el=>el.onchange=e=>{
+  let sys=e.target.dataset.noiseFit,k=e.target.dataset.fitkey;
+  ensureSystemNoise(sys);
+  noiseState.fit[sys][k]=+e.target.value;
+  saveNoiseState();
+ });
+ document.getElementById('noiseVol').value=noiseState.room.V;
+ document.getElementById('noiseDist').value=noiseState.room.r;
+};
+function renderNoiseResults(results,target){
+ document.getElementById('noiseResults').innerHTML=results.map(res=>{
+  let tableRows=[['风机Lw(占位/已填报)',res.Lw],['管道衰减',res.ductTotal.map(v=>-v)],['弯头/支管效应',res.fitTotal.map(v=>-v)],['末端反射',res.endRefl.map(v=>-v)],['房间净Lw',res.netLw],['接收点Lp',res.Lp]];
+  return `<article class="panel" style="margin-top:14px"><div class="panel-head"><h3>${res.sys}</h3><span class="${res.pass?'ok':'bad'}">NC ${res.rating} &mdash; ${res.pass?'达到':'超出'}目标 NC ${target}</span></div><div class="scroll"><table><thead><tr><th>倍频带 Hz</th>${NOISE_BANDS.map(b=>`<th>${b}</th>`).join('')}</tr></thead><tbody>${tableRows.map(([label,vals])=>`<tr><td>${label}</td>${vals.map(v=>`<td>${fmt(v,1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></article>`;
+ }).join('')||'<p class="note">暂无可计算的系统。请先添加管段并运行计算。</p>';
+}
+function renderNoiseReport(results,target){
+ let el=document.getElementById('reportNoise');
+ if(!el)return;
+ let gbNote=gbMode==='gb'
+  ?'<p class="note" style="margin-top:8px"><b>设计标准依据。</b> 本计算按中国国家标准模式输出，衰减方法与GB 50019《建筑通风与空调设计规范》及GB/T 50087《工业企业噪声控制设计规范》所采用的室内噪声评价思路相对应；具体衰减数值仍采用下方ASHRAE简化分段近似模型，两者在数值上基本一致，尚未发现需要调整计算结果的GB专有数值差异。</p>'
+  :'';
+ el.innerHTML=`<p>目标房间标准：NC ${target}。以下结果采用ASHRAE第48章管道、配件及末端反射衰减数据的简化分段近似值，并结合在"噪声"标签中输入的各系统风机声功率级计算得出。</p>${gbNote}<div class="scroll"><table><thead><tr><th>系统</th><th>计算评级</th><th>目标</th><th>状态</th></tr></thead><tbody>${results.map(r=>`<tr><td>${r.sys}</td><td>NC ${r.rating}</td><td>NC ${target}</td><td>${r.pass?'通过':'超出目标'}</td></tr>`).join('')}</tbody></table></div><div class="note"><b>噪声计算方法与局限性。</b> 依据ASHRAE手册——暖通空调应用篇第48章《噪声与振动控制》计算，采用表16、19、22、26及28的简化分段近似值，而非完整查表插值。风机声功率级为占位值，待制造商确认数据后须予以替换，方可依据本结果作出判断。本筛选结果不能替代详细声学设计或制造商选型软件。</div>`;
+}
+window.calcAllNoise=function(){
+ if(!rows.length){alert('请先运行管道计算——在计算噪声前请至少添加一个管段。');return}
+ renderNoisePanel();
+ noiseState.room.V=+document.getElementById('noiseVol').value||500;
+ noiseState.room.r=+document.getElementById('noiseDist').value||3;
+ noiseState.target=document.getElementById('noiseTarget').value;
+ noiseState.custom=+document.getElementById('noiseCustomNC').value||40;
+ saveNoiseState();
+ let target=getTargetNC();
+ let systems=[...new Set(rows.map(r=>r.system))];
+ let results=systems.map(calcSystemNoise).filter(Boolean);
+ renderNoiseResults(results,target);
+ renderNoiseReport(results,target);
+};
+document.addEventListener('DOMContentLoaded',()=>{
+ loadNoiseState();
+ let sel=document.getElementById('noiseTarget');
+ if(sel)sel.onchange=()=>{document.getElementById('noiseCustomWrap').style.display=sel.value==='custom'?'inline-block':'none'};
+ renderNoisePanel();
+});
+})();
+</script>
+<div class="help-overlay" id="projectGateOverlay">
+  <div class="help-modal">
+    <h2>声明本项目</h2>
+    <p>请为本项目命名，以便您从本引擎——以及同一工程中使用的任何其他AIRKEY引擎——导出的所有文件可归集到一个可识别的项目文件夹中。</p>
+    <div style="margin:14px 0;display:flex;flex-direction:column;gap:10px">
+      <label style="font-size:12px;color:var(--m)">项目名称<input type="text" id="gateProjectName" placeholder="例如：尼格海底电缆工厂" style="display:block;width:100%;margin-top:4px"></label>
+      <label style="font-size:12px;color:var(--m)">位置<input type="text" id="gateProjectLocation" placeholder="例如：苏格兰高地，尼格" style="display:block;width:100%;margin-top:4px"></label>
+    </div>
+    <div class="help-close-actions" style="justify-content:space-between">
+      <button type="button" onclick="skipProjectGate()" style="background:transparent;color:var(--m);border:1px solid var(--l)">不填写项目名称继续</button>
+      <button type="button" onclick="confirmProjectGate()">保存并继续</button>
+    </div>
+  </div>
+</div>
+<div class="help-overlay" id="helpOverlay">
+  <div class="help-modal">
+    <h2>空气网络引擎 — 帮助</h2>
+    <h3>1. 本工具的功能</h3>
+    <p>这是一个客户端管道网络定径、压力损失及风机负荷计算工具，内置声学（噪声）模块。它根据您的管网布局及风量进行管道定径，计算压力损失，确定风机负荷，并依据NC/RC房间标准估算辐射/衰减后的噪声级。所有计算均在浏览器中完成——不会上传或离开您的设备。</p>
+    <h3>2. 快速入门</h3>
+    <ol>
+      <li>打开<strong>管网</strong>标签，输入您布局中的管段、配件及末端风量。</li>
+      <li>打开<strong>分析</strong>标签，查看风速、压力损失及所选风机负荷。</li>
+      <li>打开<strong>噪声</strong>标签，选择风机系列及目标房间标准，查看衰减后噪声估算值。</li>
+      <li>打开<strong>报告</strong>标签查看完整计算审计记录，然后点击<strong>保存PDF</strong>导出。</li>
+    </ol>
+    <h3>3. 噪声模块</h3>
+    <p>衰减计算依据ASHRAE第48章方法，针对管道、配件及末端元件进行计算，并结合房间修正项得出该服务空间的估算NC/RC评级。<strong>风机系列</strong>下拉菜单将该系列的代表性总声功率级作为声源项——在用于实际设计前，务必与所选风机自身的认证声学数据核实。<strong>设计标准依据</strong>下拉菜单可在国际标准 (ASHRAE/SMACNA) 与中国国家标准 GB 50019 / GB/T 50087 之间切换标准引用标注；底层衰减计算数值保持不变，仅切换报告中标注的参照标准。</p>
+    <h3>4. 数据管理</h3>
+    <p><strong>导出JSON</strong>可保存当前输入，供日后通过"导入数据"重新加载。<strong>新建项目</strong>会将表单清空恢复为默认值——如需保留当前工作，请先导出。</p>
+    <h3>5. 建立移交用项目文件夹</h3>
+    <p>您在同一工程中使用的每个AIRKEY引擎都可以声明相同的项目名称（可在此处填写，或在启动器中填写一次，由其预先填充）。将本引擎的JSON导出至一个文件夹中，与同一工程中使用的其他引擎的JSON导出文件放在一起，并附一份手写的<code>project.json</code>清单列出文件及房间信息。将该文件夹压缩打包——即成为一个自包含、可识别项目的文件集，可交付给其他工程师或上传用于移交。首次在未设置项目名称的情况下运行主计算时，系统会提示您声明一个名称，以便您的导出文件在该文件夹中可被识别。</p>
+    <h3>6. 重要 — 免责声明</h3>
+    <p><strong>设计开发阶段计算 — 非认证检测报告。</strong> 本报告仅支持设计开发工作，不对竣工性能作出认证。客户有责任——直接或通过其委任的注册工程师——就其工程及所在司法管辖区获取适用法规、标准及监管机构所要求的任何审查、验证及认证。Airkey Envirotech Co., Ltd对以本报告替代所需的持证工程审查所产生的后果不承担任何责任。</p>
+    <div class="help-close-actions"><button type="button" onclick="closeHelpModal()">关闭</button></div>
+  </div>
+</div>
+<script>
+function handleBrandClick(e){if(navigator.onLine){e.preventDefault();window.open('https://www.airkeyx.com','_blank','noopener');return false;}return true;}
+function openHelpModal(){document.getElementById('helpOverlay').classList.add('active');}
+function closeHelpModal(){document.getElementById('helpOverlay').classList.remove('active');}
+document.addEventListener('click',e=>{if(e.target.id==='helpOverlay')closeHelpModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('helpOverlay').classList.contains('active'))closeHelpModal();});
+</script>
+</body></html>
