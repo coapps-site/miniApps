@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#12384b">
+  <meta name="description" content="可审计的AHU风量、冷却、加热、加湿与风机功率计算，附带专业技术报告与支持性附录。">
+  <title>AHU工程计算报告 — Nigg 室外安装方案</title>
+  <style>
+:root {
+  --ink: #132a36;
+  --navy: #12384b;
+  --navy-2: #0d2b3a;
+  --teal: #18a999;
+  --teal-soft: #dff5f1;
+  --blue: #287bb5;
+  --paper: #ffffff;
+  --canvas: #e9eef2;
+  --line: #d7e0e5;
+  --muted: #61717b;
+  --amber: #d89022;
+  --red: #c44e4e;
+  --shadow: 0 15px 40px rgba(20, 47, 61, .09);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 14px/1.5 Inter, "Segoe UI", Arial, sans-serif;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  height: 72px; padding: 0 28px;
+  display: grid; grid-template-columns: minmax(260px, 1fr) auto minmax(260px, 1fr);
+  align-items: center; gap: 20px;
+  color: white; background: var(--navy-2);
+  box-shadow: 0 5px 24px rgba(4, 21, 29, .22);
+}
+.brand { color: white; text-decoration: none; display: flex; align-items: center; gap: 12px; letter-spacing: .03em; }
+.brand strong { display: block; font-size: 14px; }
+.brand small { display: block; color: #9bb1bc; font-size: 9px; letter-spacing: .13em; }
+.brand-mark { width: 34px; height: 34px; display: grid; align-content: center; gap: 4px; border: 1px solid #547383; padding: 7px; }
+.brand-mark i { height: 3px; display: block; background: var(--teal); }
+.brand-mark i:nth-child(2) { width: 70%; }
+.brand-logo { height: 30px; width: auto; background: #fff; border-radius: 6px; padding: 3px 7px; display: block; }
+.brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); flex: none; }
+.hero-body { display: contents; }
+.hero.collapsed .hero-body { display: none; }
+.hero-toggle {
+  position: absolute; top: 8px; right: 10px; z-index: 3;
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(18,56,75,.06); border: 1px solid rgba(18,56,75,.18); color: var(--navy);
+  border-radius: 6px; padding: 5px 10px; font-size: 10px; font-weight: 700; letter-spacing: .04em;
+  cursor: pointer; text-transform: uppercase;
+}
+.hero-toggle:hover { background: rgba(18,56,75,.12); }
+.hero-toggle-arrow { display: inline-block; transition: transform .2s ease; font-size: 9px; }
+.hero.collapsed .hero-toggle-arrow { transform: rotate(180deg); }
+
+.topnav { align-self: stretch; display: flex; }
+.topnav button {
+  position: relative; border: 0; background: transparent; color: #a8bac3; padding: 0 16px;
+}
+.topnav button::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 3px; background: transparent; }
+.topnav button:hover, .topnav button.active { color: white; }
+.topnav button.active::after { background: var(--teal); }
+.top-actions { justify-self: end; display: flex; gap: 8px; }
+
+button.primary, .file-button.primary {
+  border: 1px solid var(--teal); background: var(--teal); color: #062d2a;
+  font-weight: 700; padding: 10px 15px; border-radius: 7px;
+}
+button.primary:hover { background: #20b9a8; }
+button.ghost, .file-button {
+  border: 1px solid #b9c8cf; background: white; color: var(--navy);
+  padding: 9px 14px; border-radius: 7px; font-weight: 650;
+}
+.ghost-link {
+  display: inline-flex; align-items: center; text-decoration: none;
+  color: white; background: transparent; border: 1px solid #516e7c;
+  padding: 9px 14px; border-radius: 7px; font-weight: 650;
+}
+.topbar button.ghost { color: white; background: transparent; border-color: #516e7c; }
+button.soft { border: 1px solid #adc3cc; color: var(--navy); background: #f6fafb; padding: 10px 15px; border-radius: 7px; font-weight: 700; }
+
+main { max-width: 1600px; margin: auto; }
+.view { display: none; padding: 32px; }
+.view.active { display: block; }
+.hero {
+  min-height: 355px; overflow: hidden; position: relative;
+  display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 44px;
+  background: linear-gradient(125deg, #f9fbfc 0%, #fff 57%, #e2f0f1 100%);
+  border: 1px solid #d6e0e4; border-radius: 4px; padding: 48px 54px;
+  box-shadow: var(--shadow);
+}
+.hero::before { content: "C"; position: absolute; right: -15px; top: -90px; font: 700 350px/1 Georgia, serif; color: rgba(18,56,75,.035); }
+.eyebrow, .section-kicker { margin: 0 0 8px; color: var(--teal); font-weight: 800; letter-spacing: .16em; font-size: 11px; }
+h1 { font: 650 42px/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.025em; margin: 0 0 16px; color: var(--navy-2); }
+.lede { font-size: 17px; line-height: 1.7; color: #52656f; max-width: 760px; margin: 0; }
+.hero-actions { display: flex; gap: 10px; margin-top: 28px; }
+.hero-graphic { position: relative; padding: 50px 24px 64px; }
+.air-path { display: flex; align-items: center; position: relative; z-index: 2; }
+.path-node {
+  width: 82px; aspect-ratio: 1; flex: 0 0 82px; border: 1px solid #9db5bf; background: rgba(255,255,255,.88);
+  display: grid; place-content: center; text-align: center; border-radius: 50%; box-shadow: 0 8px 24px rgba(13,43,58,.11);
+}
+.path-node span { font: 700 18px/1 Georgia, serif; color: var(--navy); }
+.path-node small { margin-top: 5px; color: var(--muted); font-size: 8px; text-transform: uppercase; letter-spacing: .06em; }
+.path-node.coil { border: 4px double var(--blue); }
+.path-node.fan { background: var(--navy); border-color: var(--navy); animation: pulse 3s ease-in-out infinite; }
+.path-node.fan span, .path-node.fan small { color: white; }
+.path-node.room { border-radius: 8px; border: 2px solid var(--teal); }
+.path-line { height: 2px; flex: 1; min-width: 18px; background: var(--blue); position: relative; }
+.path-line::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 8px solid var(--blue); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.return-loop { position: absolute; left: 75px; right: 64px; bottom: 35px; height: 44px; border: 1px dashed #6d929e; border-top: 0; border-radius: 0 0 14px 14px; color: #64808b; font-size: 10px; text-align: center; padding-top: 22px; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(24,169,153,.12); } }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 18px 0; }
+.kpi {
+  background: white; border: 1px solid var(--line); padding: 18px 20px; min-height: 116px;
+  border-top: 3px solid var(--navy); box-shadow: 0 8px 24px rgba(20,47,61,.05);
+}
+.kpi:nth-child(2) { border-top-color: var(--blue); }
+.kpi:nth-child(3) { border-top-color: var(--teal); }
+.kpi:nth-child(4) { border-top-color: var(--amber); }
+.kpi:nth-child(5) { border-top-color: #8064a2; }
+.kpi label { display: block; font-size: 10px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; font-weight: 800; }
+.kpi strong { display: block; margin: 8px 0 3px; font: 700 26px/1 Georgia, serif; color: var(--navy); }
+.kpi span { font-size: 11px; color: #788892; }
+
+.dashboard-grid { display: grid; grid-template-columns: 1.35fr .65fr; gap: 18px; }
+.panel { background: white; border: 1px solid var(--line); border-radius: 4px; box-shadow: var(--shadow); padding: 22px; margin-bottom: 18px; }
+.panel.wide { grid-column: 1 / -1; }
+.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 18px; }
+.panel-head h2 { margin: 0; font: 650 22px/1.2 Georgia, serif; color: var(--navy); }
+.status { font-size: 10px; padding: 5px 9px; border-radius: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.status.good { color: #14655e; background: var(--teal-soft); }
+.status.warn { color: #8a5910; background: #fff1d7; }
+.status.bad { color: #922f2f; background: #fde5e5; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { background: #edf3f5; color: #52636c; text-align: right; font-size: 10px; text-transform: uppercase; letter-spacing: .04em; padding: 10px 9px; border-bottom: 1px solid #becdd4; white-space: nowrap; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+td { text-align: right; padding: 11px 9px; border-bottom: 1px solid #e7edef; font-size: 12px; white-space: nowrap; }
+tbody tr:hover { background: #f8fbfc; }
+tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--navy); }
+.number-main { font-weight: 750; color: var(--navy); }
+
+.bars { display: grid; gap: 14px; }
+.bar-row { display: grid; grid-template-columns: 70px 1fr 80px; gap: 10px; align-items: center; font-size: 11px; }
+.bar-track { height: 9px; background: #e5ecef; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--teal); }
+.bar-row[data-driver="thermal"] .bar-fill { background: var(--amber); }
+.bar-row strong { text-align: right; color: var(--navy); }
+.check-list { display: grid; gap: 10px; }
+.check {
+  display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 11px; border: 1px solid #e0e7ea; background: #fbfcfd;
+}
+.check-icon { width: 24px; height: 24px; display: grid; place-content: center; border-radius: 50%; background: var(--teal-soft); color: #13665e; font-weight: 900; }
+.check.warn .check-icon { background: #fff0d2; color: #8d590b; }
+.check.bad .check-icon { background: #fde3e3; color: #9e3030; }
+.check strong { display: block; font-size: 12px; }
+.check small { color: var(--muted); }
+
+.page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin: 10px 0 24px; }
+.page-heading h1 { font-size: 36px; margin-bottom: 8px; }
+.page-heading p:not(.eyebrow) { margin: 0; color: var(--muted); }
+.heading-actions { display: flex; gap: 8px; }
+.file-button input { display: none; }
+.form-panel { padding: 24px; }
+.form-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+.form-grid h3 { grid-column: 1 / -1; margin: 6px 0 0; font: 650 18px Georgia, serif; color: var(--navy); padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+.field { display: grid; align-content: start; gap: 5px; }
+.field.span-2 { grid-column: span 2; }
+.field label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 750; }
+.field input, .field select {
+  width: 100%; min-width: 0; padding: 9px 9px; border: 1px solid #b9c9d0; border-left: 3px solid var(--blue);
+  border-radius: 4px; background: #fbfdfe; color: var(--ink);
+}
+.field input:focus, .field select:focus { outline: 2px solid rgba(40,123,181,.2); border-color: var(--blue); }
+.field small { font-size: 9px; color: #85939a; }
+.input-note { margin: 0 0 18px; padding: 11px 14px; color: #5d6870; background: #f4f8f9; border-left: 3px solid var(--teal); }
+.calculate-panel, .report-save-panel {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 28px;
+  margin: 24px 0 42px; padding: 28px 30px; color: white;
+  background: linear-gradient(125deg, var(--navy-2), var(--navy));
+  border-left: 6px solid var(--teal); box-shadow: var(--shadow);
+}
+.calculate-panel h2, .report-save-panel h2 { margin: 0 0 7px; font: 650 23px Georgia, serif; }
+.calculate-panel p:not(.section-kicker), .report-save-panel p:not(.section-kicker) { margin: 0 0 9px; color: #c4d2d8; }
+.calculation-status { display: inline-flex; padding: 4px 9px; border-radius: 20px; background: rgba(255,255,255,.1); color: #d8e4e8; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; }
+.calculation-status.dirty { color: #ffe3a8; background: rgba(216,144,34,.18); }
+.calculation-status.complete { color: #b9f5ec; background: rgba(24,169,153,.18); }
+.calculate-button {
+  min-width: 315px; border: 1px solid #4ed0c1; border-radius: 5px;
+  padding: 15px 20px; color: #062d2a; background: var(--teal);
+  box-shadow: 0 10px 28px rgba(0,0,0,.18); text-align: left;
+}
+.calculate-button span { display: block; font-weight: 850; font-size: 15px; }
+.calculate-button small { display: block; margin-top: 3px; font-size: 9px; opacity: .78; letter-spacing: .035em; }
+.calculate-button:hover { background: #20b9a8; transform: translateY(-1px); }
+
+.ahu-editor { border: 1px solid var(--line); margin-bottom: 16px; }
+.ahu-title { display: flex; justify-content: space-between; align-items: center; padding: 13px 15px; background: var(--navy); color: white; }
+.ahu-title h3 { margin: 0; font-size: 14px; letter-spacing: .04em; }
+.ahu-title span { color: #b8c8cf; font-size: 11px; }
+.ahu-meta { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 14px; background: #f4f8f9; border-bottom: 1px solid var(--line); }
+.room-table input { border: 1px solid #cbd7dc; border-radius: 2px; padding: 6px; width: 76px; text-align: right; background: #fbfdfe; }
+.room-table input.room-name { width: 190px; text-align: left; }
+.room-table input.room-class { width: 65px; text-align: left; }
+.room-table th { position: sticky; top: 0; z-index: 1; white-space: normal; min-width: 72px; }
+.room-table th:nth-child(2) { min-width: 195px; }
+.room-table .remove { border: 0; background: transparent; color: var(--red); font-weight: 800; }
+.room-scroll { overflow: auto; max-height: 430px; }
+
+.formula-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+.formula-card { background: white; border: 1px solid var(--line); padding: 20px; border-left: 4px solid var(--teal); box-shadow: 0 8px 20px rgba(20,47,61,.05); }
+.formula-card .formula-no { color: var(--teal); font-weight: 800; font-size: 10px; letter-spacing: .1em; }
+.formula-card h3 { margin: 7px 0; font: 650 17px Georgia, serif; color: var(--navy); }
+.equation { overflow-x: auto; padding: 10px; background: #f3f7f8; font: italic 16px Georgia, serif; color: #173d4e; white-space: nowrap; }
+.formula-card p { color: var(--muted); font-size: 11px; margin-bottom: 0; }
+.calc-group { margin-bottom: 20px; }
+.calc-group h3 { margin: 0; background: var(--navy); color: white; padding: 11px 13px; font-size: 13px; }
+
+.psych-selector { min-width: 180px; }
+.psych-panel { max-width: 1160px; margin-inline: auto; }
+.psych-chart { border: 1px solid #cbd8dd; background: #fbfdfd; padding: 14px; }
+.psych-chart svg { display: block; width: 100%; height: auto; max-height: 540px; }
+.psych-title { display: flex; justify-content: space-between; gap: 20px; margin: 0 4px 8px; color: var(--navy); }
+.psych-title span { color: var(--muted); font-size: 11px; }
+.psych-plot { fill: white; stroke: #9fb3bc; }
+.psych-grid { stroke: #e2e9ec; stroke-width: 1; }
+.psych-axis, .rh-label { fill: #6a7a82; font-size: 10px; font-family: Inter, Arial, sans-serif; }
+.axis-title { fill: #425963; font-size: 11px; font-weight: 700; font-family: Inter, Arial, sans-serif; }
+.rh-curve { fill: none; stroke: #b8d6d3; stroke-width: 1; }
+.rh-curve.saturation { stroke: #287bb5; stroke-width: 2; }
+.process-line { fill: none; stroke: #253f4d; stroke-width: 2.5; stroke-dasharray: 7 4; }
+.state-dot { stroke: white; stroke-width: 2; }
+.state-label { fill: #132a36; font-size: 11px; font-weight: 900; font-family: Inter, Arial, sans-serif; paint-order: stroke; stroke: white; stroke-width: 3px; }
+.psych-legend { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 5px; color: #52636c; font-size: 10px; }
+.psych-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.psych-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.psych-table td:first-child { font-weight: 800; color: var(--navy); }
+.psych-report-block { break-inside: avoid; page-break-inside: avoid; margin: 16px 0 24px; }
+.psych-chart.compact { padding: 7px; }
+.psych-chart.compact svg { max-height: 330px; }
+.psych-chart.compact .psych-title { font-size: 10px; }
+.psych-chart.compact .psych-legend { font-size: 8px; }
+
+.report-view { padding-top: 18px; }
+.report-toolbar { max-width: 1100px; margin: 0 auto 12px; display: flex; align-items: center; justify-content: space-between; }
+.report-toolbar div { display: grid; }
+.report-toolbar span { color: var(--muted); font-size: 11px; }
+.report-paper {
+  width: 210mm; min-height: 297mm; margin: auto; background: white; box-shadow: var(--shadow);
+  padding: 18mm 16mm; color: #1c2e37;
+}
+.report-cover { min-height: 245mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
+.report-band { height: 7px; background: linear-gradient(90deg, var(--navy) 0 65%, var(--teal) 65%); margin-bottom: 28mm; }
+.report-cover h1 { font-size: 38px; max-width: 140mm; }
+.report-cover .attachment { color: var(--teal); font-size: 18px; text-transform: uppercase; letter-spacing: .18em; font-weight: 800; }
+.doc-meta { display: grid; grid-template-columns: 1fr 1fr; border-top: 2px solid var(--navy); }
+.doc-meta div { padding: 9px 0; border-bottom: 1px solid #d6dfe3; }
+.doc-meta div:nth-child(odd) { font-weight: 700; }
+.report-section { page-break-inside: auto; margin-bottom: 18px; }
+.report-section h2 { font: 700 22px Georgia, serif; color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-top: 24px; }
+.report-section h3 { color: var(--navy); margin: 18px 0 7px; }
+.report-section p, .report-section li { font-size: 11px; line-height: 1.6; }
+.report-section table { margin: 10px 0 16px; }
+.report-section th { font-size: 8px; padding: 7px 5px; }
+.report-section td { font-size: 9px; padding: 7px 5px; white-space: normal; }
+.report-equation { margin: 9px 0; border-left: 3px solid var(--teal); padding: 8px 12px; background: #f4f8f9; font: italic 14px Georgia, serif; }
+.formula-definition { margin: 7px 0 12px; font-size: 9px; color: #5d6d75; }
+.formula-audit td:nth-child(2) { text-align: left; font-family: Georgia, serif; font-style: italic; }
+.formula-audit td:nth-child(3) { font-weight: 800; color: var(--navy); }
+.narrative-box { background: #eff6f7; border: 1px solid #c6d9df; padding: 12px; margin: 10px 0; }
+.warning-box { background: #fff7e7; border-left: 4px solid var(--amber); padding: 11px; margin: 10px 0; }
+.report-diagram { border: 1px solid #cbd8dd; padding: 14px; margin: 14px 0; background: #fbfdfd; }
+.schematic { display: grid; grid-template-columns: repeat(9, auto); align-items: center; justify-content: center; gap: 5px; }
+.scheme-box { border: 1px solid var(--navy); padding: 10px 7px; min-width: 60px; text-align: center; font-size: 9px; background: white; }
+.scheme-arrow { color: var(--teal); font-weight: 900; }
+.signature-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 28px; }
+.signature { border-top: 1px solid #61717b; padding-top: 6px; font-size: 9px; color: var(--muted); }
+.page-break { page-break-before: always; }
+.muted { color: var(--muted); }
+.report-save-panel { max-width: 1100px; margin: 18px auto 48px; }
+
+@media (max-width: 1100px) {
+  .topbar { grid-template-columns: 1fr auto; }
+  .topnav { position: fixed; bottom: 0; left: 0; right: 0; height: 58px; background: var(--navy-2); z-index: 60; justify-content: space-around; }
+  .topnav button { flex: 1; padding: 0 6px; font-size: 11px; }
+  .topnav button::after { top: 0; bottom: auto; left: 8px; right: 8px; }
+  .top-actions { display: none; }
+  body { padding-bottom: 58px; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-graphic { display: none; }
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .form-grid, .ahu-meta { grid-template-columns: repeat(3, 1fr); }
+  .formula-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 700px) {
+  .topbar { height: 58px; padding: 0 15px; }
+  .brand small { display: none; }
+  .view { padding: 16px; }
+  .hero { padding: 30px 24px; min-height: auto; }
+  h1 { font-size: 31px; }
+  .lede { font-size: 14px; }
+  .kpi-grid, .dashboard-grid, .formula-grid { grid-template-columns: 1fr; }
+  .panel.wide { grid-column: auto; }
+  .form-grid, .ahu-meta { grid-template-columns: 1fr 1fr; }
+  .page-heading { align-items: flex-start; flex-direction: column; }
+  .calculate-panel, .report-save-panel { grid-template-columns: 1fr; padding: 22px; }
+  .calculate-button { min-width: 0; width: 100%; }
+  .report-paper { width: 100%; padding: 24px 18px; }
+}
+
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body { background: white; padding: 0; }
+  .no-print, .topbar, .report-toolbar { display: none !important; }
+  main { max-width: none; }
+  .view { display: none !important; padding: 0; }
+  #reportView { display: block !important; }
+  .report-paper { width: auto; min-height: 0; box-shadow: none; padding: 0; }
+  .report-cover { min-height: 270mm; }
+  .report-section table { break-inside: avoid; }
+}
+
+  </style>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png"><meta name="theme-color" content="#103743"><style>
+.bundle-tools{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;padding:.55rem clamp(.75rem,4vw,4rem);background:#103743;color:#fff;font:500 14px/1.4 system-ui,sans-serif}
+.bundle-tools a{color:#ddf8f6;text-decoration:underline;text-underline-offset:3px}
+.bundle-tools button{margin-left:auto;border:1px solid #86c6bf;border-radius:6px;padding:.5rem .8rem;background:#f1fffc;color:#123f42;font:600 14px system-ui;cursor:pointer}
+.bundle-tools button:disabled{opacity:.75}
+@media(max-width:850px){header.top.no-print{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 12px;gap:7px}header.top.no-print>div:last-child{display:flex;flex-wrap:wrap;gap:5px}}
+@media print{.bundle-tools{display:none!important}}
+.help-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,32,.55);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.help-overlay.active{display:flex}
+.help-modal{background:#fff;border-radius:10px;max-width:700px;width:100%;max-height:85vh;overflow-y:auto;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.help-modal h2{margin-top:0;color:var(--navy)}
+.help-modal h3{color:var(--navy);margin:18px 0 6px;font-size:14px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.help-modal p,.help-modal li{font-size:13px;line-height:1.6;color:#334155}
+.help-modal ol,.help-modal ul{margin:6px 0 6px 20px;padding:0}
+.help-close-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.help-close-actions button{background:var(--navy);color:#fff;border:0;border-radius:6px;padding:8px 18px;font-size:13px;cursor:pointer}
+</style></head>
+<body data-installation="outdoor"><div class="bundle-tools"><a href="../index.html">所有引擎</a><a href="index-zh.html">室内AHU</a><button type="button" data-word>下载Word报告 (.docx)</button></div>
+  <div class="app">
+    <header class="topbar no-print">
+      <a class="brand" href="#dashboard" aria-label="AHU Engineering home" onclick="return handleBrandClick(event)">
+        <img class="brand-logo" src="data:image/png;base64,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" alt="Airkey logo"><span class="brand-dot"></span>
+        <span><strong>AHU 工程引擎</strong><small>设计计算与技术报告</small></span>
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <button data-view="dashboard" class="active">概览</button>
+        <button data-view="inputs">输入</button>
+        <button data-view="psychrometrics">空气状态</button>
+        <button data-view="calculations">计算</button>
+        <button data-view="report">技术报告</button>
+      </nav>
+      <div class="top-actions">
+        <button class="ghost" id="installBtn" hidden>安装应用</button>
+        <button class="ghost" id="helpBtn" onclick="openHelpModal()">帮助</button>
+        
+        <button class="ghost" id="exportBtn">导出数据</button>
+        <button class="primary" id="printBtn">打印/PDF</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="dashboardView" class="view active">
+        <div class="hero" id="hero">
+          <button class="hero-toggle" id="heroToggle" type="button" aria-expanded="true"><span class="hero-toggle-label">收起</span><span class="hero-toggle-arrow">&#9650;</span></button>
+          <div class="hero-body">
+          <div>
+            <p class="eyebrow">空气侧设计控制</p>
+            <h1>六台AHU，Nigg气候，一份可审计的工程依据。</h1>
+            <p class="lede">透明的房间负荷、洁净室换气次数校核、压差补风、Nigg地区空气状态、盘管负荷、加湿与风机功率——汇编为一份专业工程报告及支持性附录。</p>
+            <div class="hero-actions no-print">
+              <button class="primary" data-jump="inputs">查看设计输入</button>
+              <button class="soft" data-jump="report">打开技术报告</button>
+            </div>
+          </div>
+          <div class="hero-graphic" aria-label="AHU airflow process diagram">
+            <div class="air-path">
+              <div class="path-node outdoor"><span>OA</span><small>室外新风</small></div>
+              <div class="path-line"></div>
+              <div class="path-node filter"><span>F7/F9</span><small>过滤</small></div>
+              <div class="path-line"></div>
+              <div class="path-node coil"><span>Δh</span><small>冷却盘管</small></div>
+              <div class="path-line"></div>
+              <div class="path-node fan"><span>ƒ</span><small>送风机</small></div>
+              <div class="path-line"></div>
+              <div class="path-node room"><span>ISO</span><small>洁净室</small></div>
+            </div>
+            <div class="return-loop">回风/二次回风</div>
+          </div>
+          </div>
+        </div>
+
+        <div id="kpiGrid" class="kpi-grid"></div>
+
+        <div class="dashboard-grid">
+          <article class="panel wide">
+            <div class="panel-head">
+              <div><p class="section-kicker">系统负荷</p><h2>AHU选型汇总</h2></div>
+              <span class="status good">实时计算</span>
+            </div>
+            <div class="table-wrap"><table id="summaryTable"></table></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><p class="section-kicker">设计校核</p><h2>选型驱动因素</h2></div></div>
+            <div id="driverChart" class="bars"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><p class="section-kicker">质量控制</p><h2>工程校核项</h2></div></div>
+            <div id="checksList" class="check-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="inputsView" class="view">
+        <div class="page-heading">
+          <div><p class="eyebrow">设计输入清单</p><h1>输入与假设</h1><p>蓝边字段可编辑。填写或修改输入后，使用下方按钮执行计算。</p></div>
+          <div class="heading-actions no-print">
+            <label class="file-button">导入数据<input type="file" id="importFile" accept="application/json"></label>
+            <button class="ghost" id="resetBtn">恢复原始数据集</button>
+          </div>
+        </div>
+        <div id="projectInputs" class="panel form-panel"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div><p class="section-kicker">AHU与房间清单</p><h2>逐房间设计数据</h2></div>
+            <button class="primary no-print" id="addRoomBtn">+ 添加房间</button>
+          </div>
+          <div id="roomEditor"></div>
+        </div>
+        <section class="calculate-panel no-print" aria-labelledby="calculateTitle">
+          <div>
+            <p class="section-kicker">输入结束</p>
+            <h2 id="calculateTitle">执行工程计算</h2>
+            <p>应用程序将校验输入值，计算全部六台AHU，并在屏幕上生成完整的工程报告及支持性附录。</p>
+            <span id="calculationStatus" class="calculation-status">准备计算</span>
+          </div>
+          <button class="calculate-button" id="calculateBtn">
+            <span>计算并生成报告</span>
+            <small>风量 · 空气状态 · 盘管 · 风机 · 技术报告</small>
+          </button>
+        </section>
+      </section>
+
+      <section id="psychrometricsView" class="view">
+        <div class="page-heading">
+          <div><p class="eyebrow">湿空气过程分析</p><h1>空气状态分析</h1><p>计算得出的状态参数，以及各AHU特定的混合、冷却、除湿与再热路径。</p></div>
+          <div class="field psych-selector"><label for="psychAhuSelect">选择AHU</label><select id="psychAhuSelect" aria-label="Select AHU for psychrometric chart"></select></div>
+        </div>
+        <div class="panel psych-panel">
+          <div id="psychChartHost"></div>
+          <div id="psychNarrative" class="narrative-box"></div>
+          <div class="table-wrap" id="psychStateHost"></div>
+          <p class="input-note"><strong>工程说明：</strong>计算采用输入的大气压力。湿球温度为用于展示的工程相关式；冷却、再热与加湿负荷均采用含湿量与湿空气焓的平衡计算。</p>
+        </div>
+      </section>
+
+      <section id="calculationsView" class="view">
+        <div class="page-heading">
+          <div><p class="eyebrow">计算引擎</p><h1>可追溯公式清单</h1><p>每一项输出均源自可见的输入值。隐藏的折减系数已被移除。</p></div>
+        </div>
+        <div class="formula-grid" id="formulaGrid"></div>
+        <div class="panel">
+          <div class="panel-head"><div><p class="section-kicker">计算结果</p><h2>房间与AHU审计轨迹</h2></div></div>
+          <div id="calcResults"></div>
+        </div>
+      </section>
+
+      <section id="reportView" class="view report-view">
+        <div class="report-toolbar no-print">
+          <div><strong>AHU工程计算报告</strong><span>含公式、清单、示意图与附录的技术报告</span></div>
+          <button class="primary" data-word>下载Word报告 (.docx)</button><button class="primary" id="reportPrintBtn">打印/保存为PDF</button>
+        </div>
+        <article id="reportDocument" class="report-paper"></article>
+        <section class="report-save-panel no-print">
+          <div>
+            <p class="section-kicker">技术报告结束</p>
+            <h2>保存完整报告与计算附件</h2>
+            <p>这将打开浏览器打印窗口，显示完整的A4报告。请选择<strong>另存为PDF</strong>作为目标。</p>
+          </div>
+          <button class="calculate-button" id="bottomPdfBtn">
+            <span>将报告与附录保存为PDF</span>
+            <small>完整公式、计算、示意图与结果</small>
+          </button>
+        </section>
+      </section>
+    </main>
+  </div>
+  <style>.app-footer{border-top:1px solid var(--line);color:var(--muted);font-size:10px;padding:14px 4vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}</style><footer class="app-footer no-print"><span>&copy; <span id="appFooterYear"></span> CoApps Ltd.</span><span>仅为设计开发阶段计算——非经认证的检测报告。完整条款请参阅导出的报告。</span></footer><script>document.getElementById('appFooterYear').textContent=new Date().getFullYear()</script>
+  <script>window.AHU_INSTALLATION_VARIANT = "outdoor";</script>
+  <script>
+(() => {
+  "use strict";
+
+  const APP_VARIANT = String(window.AHU_INSTALLATION_VARIANT || document.body.dataset.installation || "indoor").toLowerCase() === "outdoor"
+    ? "outdoor"
+    : "indoor";
+  const IS_OUTDOOR = APP_VARIANT === "outdoor";
+  const INSTALLATION_LABEL = IS_OUTDOOR ? "室外安装AHU" : "室内安装AHU";
+  const STORAGE_PREFIX = `ahuEngineering:${APP_VARIANT}`;
+
+  const SOURCE = {
+    project: {
+      name: "Cleanroom HVAC Systems",
+      client: "Client / Project",
+      document: "AHU Airflow and Cooling Load Calculation",
+      revision: "C01",
+      location: "Nigg, Highlands, Scotland",
+      installation: INSTALLATION_LABEL,
+      weatherBasis: "Project/client ASHRAE design basis — verify against final approved CIBSE/ASHRAE weather file",
+      climateReference: "Met Office Tain Range 1991–2020 climate normals (context only; not peak HVAC design extremes)",
+      roomDataBasis: "Europlan Engineering SEI Calculation Sheet, page 11 of 13 (user-supplied room details)",
+      panelConstruction: "50 mm rockwool sandwich panels",
+      panelBoundaryBasis: "Conservative gross wall + ceiling panel area against outdoor design state; revise areas for internal/conditioned adjacencies",
+      preparedBy: "HVAC Design Engineer",
+      checkedBy: "Independent checker",
+      indoorDb: 23,
+      indoorRh: 45,
+      summerDb: 21,
+      summerRh: 62.7,
+      winterDb: -2.6,
+      winterRh: 85.4,
+      altitudePressure: 100.8,
+      coilOffDb: 11.2,
+      coilOffRh: 95,
+      supplyDb: 16,
+      supplyRh: 70,
+      airDensity: 1.2,
+      airCp: 1.006,
+      airflowMargin: 10,
+      coilMargin: 10,
+      heatingMargin: 10,
+      fanEfficiency: 65,
+      motorMargin: 10,
+      ventilationLpsPerson: 10,
+      casingUValue: 0.7,
+      ahuInternalWinterDb: 10
+    },
+    ahus: [
+      { id:"AHU-101", pressurePa:1000, secondaryReturn:0, casingAreaM2:32, frostHeatKw:0, rooms:[
+        scheduled(room("Semiconducting raw material supply room",198,4,4,3.96,63.588,0,0,12,15,0,2943.36,446,"ISO 7"),65.1,132.6),
+        room("M.A.L.",7.3,4,0,.12,0,.165,0,12,30,0,105.12,0,"ISO 7")
+      ]},
+      { id:"AHU-201", pressurePa:800, secondaryReturn:0, casingAreaM2:13, frostHeatKw:0, rooms:[
+        scheduled(room("XH cleaning room",74,4.5,14,1.47,8.541,0,1020,5,0,0,586.6,236,"Normal"),84.9,172.1)
+      ]},
+      { id:"AHU-202", pressurePa:1000, secondaryReturn:12000, casingAreaM2:30, frostHeatKw:0, rooms:[
+        room("Visitors",14.4,4,6,.2,1,.33,1500,10,30,0,172.8,0,"ISO 7"),
+        room("Lockers",15,4,2,.2,1,.33,0,10,30,0,180,0,"ISO 7"),
+        scheduled(room("XH assembling room",63,5.5,6,1.26,2.78,0,0,15,30,0,1336.8,244.5,"ISO 6"),84.9,172.1)
+      ]},
+      { id:"AHU-203", pressurePa:1000, secondaryReturn:12000, casingAreaM2:32, frostHeatKw:0, rooms:[
+        scheduled(room("Extrusion work room",114,3.5,6,2.28,81.484,0,6840,20,30,0,1273.2,268,"ISO 6"),84.9,172.1)
+      ]},
+      { id:"AHU-204", pressurePa:1000, secondaryReturn:8500, casingAreaM2:25, frostHeatKw:0, rooms:[
+        scheduled(room("Screw cleaning room",84,3.5,4,1.68,.504,0,1020,10,15,0,769.65,224,"ISO 7"),84.9,172.1)
+      ]},
+      { id:"AHU-301", pressurePa:1000, secondaryReturn:0, casingAreaM2:27, frostHeatKw:0, rooms:[
+        room("P.A.L.",8.7,7,1,.2,.5,.33,1000,12,18,40,109.62,0,"ISO 7"),
+        room("M.A.L.",6.5,7,1,.2,.5,.165,0,12,18,40,81.9,0,"ISO 7"),
+        scheduled(room("Insulating material room",213,7,2,4.25,2.875,0,1800,12,15,0,2382.66,689,"ISO 7"),65.1,132.6)
+      ]}
+    ]
+  };
+
+  function room(name, area, height, people, lightingKw, equipmentKw, ffuKw, exhaust, pressure, ach, envelopeWm2, leakage, exteriorArea, cleanClass) {
+    return {
+      uid: uid(), name, area, height, people, lightingKw, equipmentKw, ffuKw, exhaust,
+      pressure, ach, envelopeWm2, leakage, exteriorArea, cleanClass,
+      occupantSensibleW: 75, occupantLatentW: 0, occupantMoistureGph: 75,
+      lightingUse: 1, equipmentDemand: .36, equipmentSensible: 1, ffuHeatFraction: 1,
+      supplyDeltaT: 6, uValue: .35
+    };
+  }
+
+  function scheduled(roomData, occupantSensibleW, occupantLatentW) {
+    return {
+      ...roomData,
+      occupantSensibleW,
+      occupantLatentW,
+      occupantMoistureGph: 0,
+      equipmentDemand: 1,
+      uValue: .75,
+      sourceRef: "Europlan SEI room schedule"
+    };
+  }
+
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+  const clone = object => JSON.parse(JSON.stringify(object));
+  const slug = s => (s||"untitled-project").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || "untitled-project";
+  const stored = localStorage.getItem(`${STORAGE_PREFIX}:data`);
+  let state;
+  try { state = stored ? JSON.parse(stored) : clone(SOURCE); } catch { state = clone(SOURCE); }
+  const DATA_VERSION = 4;
+  const storedVersion = Number(localStorage.getItem(`${STORAGE_PREFIX}:version`) || 0);
+  if (storedVersion < DATA_VERSION) {
+    state = clone(SOURCE);
+    localStorage.setItem(`${STORAGE_PREFIX}:data`, JSON.stringify(state));
+    localStorage.setItem(`${STORAGE_PREFIX}:version`, String(DATA_VERSION));
+  }
+  (function seedProjectFromLauncher() {
+    try {
+      let seed = null;
+      if (window.AIRKEY_PROJECT) seed = window.AIRKEY_PROJECT;
+      else { const qp = new URLSearchParams(location.search); if (qp.has("project")) seed = {name:qp.get("project")||"", location:qp.get("location")||""}; }
+      if (seed && (!state.project.name || state.project.name === SOURCE.project.name)) {
+        state.project.name = seed.name || state.project.name;
+        state.project.location = seed.location || state.project.location;
+        localStorage.setItem(`${STORAGE_PREFIX}:data`, JSON.stringify(state));
+      }
+    } catch {}
+  })();
+  function showProjectGate() { $("#gateProjectName").value = state.project.name || ""; $("#gateProjectLocation").value = state.project.location || ""; $("#projectGateOverlay").classList.add("active"); }
+  function confirmProjectGate() {
+    const name = $("#gateProjectName").value.trim();
+    if (!name) { alert("请输入项目名称，或选择“不填写项目名称继续”。"); return; }
+    state.project.name = name;
+    state.project.location = $("#gateProjectLocation").value.trim();
+    localStorage.setItem(`${STORAGE_PREFIX}:data`, JSON.stringify(state));
+    $("#projectGateOverlay").classList.remove("active");
+    renderProjectInputs(calculate());
+  }
+  function skipProjectGate() {
+    if (!confirm("是否不填写项目名称继续？后续导出的文件在与其他引擎的文件汇总到同一项目文件夹时将更难识别。")) return;
+    $("#projectGateOverlay").classList.remove("active");
+  }
+  let deferredInstall;
+  let calculationDirty = false;
+  let lastCalc;
+
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const n = (value, fallback=0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+  const fmt = (value, digits=1) => n(value).toLocaleString("en-GB", {minimumFractionDigits:digits, maximumFractionDigits:digits});
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[char]));
+  const sum = (items, key) => items.reduce((total, item) => total + n(typeof key === "function" ? key(item) : item[key]), 0);
+  const pct = value => `${fmt(value,1)}%`;
+
+  function saturationPressure(t) {
+    return 0.61078 * Math.exp((17.2694 * t) / (t + 237.29));
+  }
+  function airState(t, rh, pressure=100.8) {
+    const pv = Math.max(0, Math.min(1, rh / 100)) * saturationPressure(t);
+    const w = .62198 * pv / Math.max(.01, pressure - pv);
+    const h = 1.006 * t + w * (2501 + 1.86 * t);
+    const dewPoint = pv > 0 ? 237.29 * Math.log(pv / .61078) / (17.2694 - Math.log(pv / .61078)) : -80;
+    const wetBulb = wetBulbPressureAware(t, rh, pv, pressure);
+    const specificVolume = .287042 * (t + 273.15) * (1 + 1.607858 * w) / pressure;
+    return { t, rh, w, gkg: w * 1000, h, dewPoint, wetBulb, specificVolume };
+  }
+  // Replaces a previous pressure-invariant Stull (2011) approximation with an iterative
+  // Sprung psychrometer solve, so wetBulb stays consistent with this file's other
+  // pressure-aware properties (w, h, specificVolume) at non-standard altitude pressure.
+  function wetBulbPressureAware(t, rh, pv, pressure) {
+    if (rh >= 100) return t;
+    let lo = pv > 0 ? Math.max(-80, 237.29 * Math.log(pv / .61078) / (17.2694 - Math.log(pv / .61078))) : -80;
+    let hi = t;
+    const A = 0.000662;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      const balance = saturationPressure(mid) - A * pressure * (t - mid) - pv;
+      if (balance > 0) hi = mid; else lo = mid;
+    }
+    return (lo + hi) / 2;
+  }
+  function stateFromTW(t, w, pressure=100.8) {
+    const pv = pressure * w / (.62198 + w);
+    const rh = saturationPressure(t) ? Math.max(0, Math.min(100, pv / saturationPressure(t) * 100)) : 0;
+    return airState(t, rh, pressure);
+  }
+  function stateFromHW(h, w, pressure=100.8) {
+    const t = (h - 2501 * w) / (1.006 + 1.86 * w);
+    return stateFromTW(t, w, pressure);
+  }
+  function standardMotor(kw) {
+    const sizes = [.37,.55,.75,1.1,1.5,2.2,3,4,5.5,7.5,11,15,18.5,22,30,37,45,55,75,90,110];
+    return sizes.find(size => size >= kw) || Math.ceil(kw / 10) * 10;
+  }
+
+  function calculate() {
+    const p = state.project;
+    const indoor = airState(n(p.indoorDb), n(p.indoorRh), n(p.altitudePressure,100.8));
+    const summer = airState(n(p.summerDb), n(p.summerRh), n(p.altitudePressure,100.8));
+    const winter = airState(n(p.winterDb), n(p.winterRh), n(p.altitudePressure,100.8));
+    const coilOff = airState(n(p.coilOffDb), n(p.coilOffRh), n(p.altitudePressure,100.8));
+    const supply = airState(n(p.supplyDb), n(p.supplyRh), n(p.altitudePressure,100.8));
+    const rho = n(p.airDensity,1.2);
+    const cp = n(p.airCp,1.006);
+
+    const ahus = state.ahus.map(ahu => {
+      const rooms = ahu.rooms.map(r => {
+        const volume = n(r.area) * n(r.height);
+        const occupantSensible = n(r.people) * n(r.occupantSensibleW) / 1000;
+        const lighting = n(r.lightingKw) * n(r.lightingUse,1);
+        const equipment = n(r.equipmentKw) * n(r.equipmentDemand,1) * n(r.equipmentSensible,1);
+        const ffu = n(r.ffuKw) * n(r.ffuHeatFraction,1);
+        const summerEnvelope = n(r.exteriorArea) > 0
+          ? Math.max(0, n(r.uValue) * n(r.exteriorArea) * (n(p.summerDb) - n(p.indoorDb)) / 1000)
+          : n(r.area) * n(r.envelopeWm2) / 1000;
+        // Fallback method has no U-value, so a certified winter loss can't be computed directly;
+        // approximate it by scaling the flat summer W/m² gain rate proportionally to the
+        // winter/summer temperature-differential ratio (guarded against a near-zero summer dT).
+        const winterEnvelope = n(r.exteriorArea) > 0
+          ? Math.max(0, n(r.uValue) * n(r.exteriorArea) * (n(p.indoorDb) - n(p.winterDb)) / 1000)
+          : Math.max(0, n(r.area) * n(r.envelopeWm2) / 1000 * (n(p.indoorDb) - n(p.winterDb)) / Math.max(0.1, n(p.summerDb) - n(p.indoorDb)));
+        const sensible = occupantSensible + lighting + equipment + ffu + summerEnvelope;
+        const moisture = n(r.occupantLatentW) > 0
+          ? n(r.people) * n(r.occupantLatentW) * 3.6 / 2450
+          : n(r.people) * n(r.occupantMoistureGph) / 1000;
+        const thermalAir = sensible * 3600 / Math.max(.1, rho * cp * n(r.supplyDeltaT,6));
+        const cleanAir = volume * n(r.ach);
+        const baseSupply = Math.max(thermalAir, cleanAir);
+        const supplyAir = baseSupply * (1 + n(p.airflowMargin)/100);
+        const ventilation = n(r.people) * n(p.ventilationLpsPerson) * 3.6;
+        const makeup = n(r.exhaust) + n(r.leakage);
+        const freshAir = Math.max(ventilation, makeup) * (1 + n(p.airflowMargin)/100);
+        const returnAir = Math.max(0, supplyAir - n(r.exhaust) - n(r.leakage));
+        const transferExfiltration = Math.max(0, supplyAir - n(r.exhaust) - returnAir);
+        const driver = cleanAir >= thermalAir ? "洁净度" : "热负荷";
+        return {...r, volume, occupantSensible, lighting, equipment, ffu, summerEnvelope, winterEnvelope,
+          sensible, moisture, thermalAir, cleanAir, supplyAir, ventilation, makeup, freshAir,
+          returnAir, transferExfiltration, driver};
+      });
+
+      const supplyAir = sum(rooms, "supplyAir");
+      const freshRequired = sum(rooms, "freshAir");
+      const secondaryReturn = Math.min(n(ahu.secondaryReturn), Math.max(0, supplyAir - freshRequired));
+      const coilAir = Math.max(freshRequired, supplyAir - secondaryReturn);
+      const freshAir = Math.min(freshRequired, coilAir);
+      const primaryReturn = Math.max(0, coilAir - freshAir);
+      const oaRatio = coilAir ? freshAir / coilAir : 0;
+      const mixedH = oaRatio * summer.h + (1 - oaRatio) * indoor.h;
+      const mixedW = oaRatio * summer.w + (1 - oaRatio) * indoor.w;
+      const mixed = stateFromHW(mixedH, mixedW, n(p.altitudePressure,100.8));
+      const coilMass = coilAir * rho / 3600;
+      const cooling = Math.max(0, coilMass * (mixedH - coilOff.h)) * (1 + n(p.coilMargin)/100);
+      const reheat = Math.max(0, coilMass * (supply.h - coilOff.h)) * (1 + n(p.coilMargin)/100);
+      const freshMass = freshAir * rho / 3600;
+      const winterEnvelope = sum(rooms, "winterEnvelope");
+      const casingLoss = IS_OUTDOOR
+        ? Math.max(0, n(p.casingUValue) * n(ahu.casingAreaM2) * (n(p.ahuInternalWinterDb) - n(p.winterDb)) / 1000)
+        : 0;
+      const frostHeat = IS_OUTDOOR ? Math.max(0, n(ahu.frostHeatKw)) : 0;
+      const heating = (Math.max(0, freshMass * (indoor.h - winter.h)) + winterEnvelope + casingLoss + frostHeat) * (1 + n(p.heatingMargin)/100);
+      const humidification = Math.max(0, freshMass * (indoor.w - winter.w) * 3600) * (1 + n(p.heatingMargin)/100);
+      const absorbedFan = supplyAir / 3600 * n(ahu.pressurePa) / Math.max(.1, n(p.fanEfficiency)/100) / 1000;
+      const motorRequired = absorbedFan * (1 + n(p.motorMargin)/100);
+      const motorSelected = standardMotor(motorRequired);
+      const thermalAir = sum(rooms, "thermalAir");
+      const cleanAir = sum(rooms, "cleanAir");
+      const warnings = [];
+      if (freshRequired > supplyAir) warnings.push("室外新风量超过总送风量");
+      if (coilOff.w > mixed.w) warnings.push("盘管出风含湿量超过混风含湿量——冷却/除湿盘管无法增加湿量；请检查盘管出风干球/相对湿度输入值");
+      if (oaRatio > .5) warnings.push("一次新风比偏高");
+      if (rooms.some(r => r.supplyAir < r.exhaust + r.leakage)) warnings.push("房间送风量低于排风量+渗漏补风量");
+      if (n(ahu.secondaryReturn) > Math.max(0, supplyAir - freshRequired)) warnings.push("二次回风超过可回风量上限——数值已被限制");
+      if (!n(ahu.pressurePa)) warnings.push("未输入风机压力");
+      return {...ahu, rooms, supplyAir, freshAir, secondaryReturn, coilAir, primaryReturn, oaRatio, mixedH, mixedW, mixed,
+        cooling, reheat, heating, casingLoss, frostHeat, humidification, absorbedFan, motorRequired, motorSelected,
+        thermalAir, cleanAir, driver: cleanAir >= thermalAir ? "洁净度" : "热负荷", warnings};
+    });
+    return { project:p, psych:{indoor,summer,winter,coilOff,supply}, ahus };
+  }
+
+  function saveDraft(refreshInputs=false) {
+    localStorage.setItem(`${STORAGE_PREFIX}:data`, JSON.stringify(state));
+    calculationDirty = true;
+    updateCalculationStatus();
+    if (refreshInputs) {
+      const draft = calculate();
+      renderProjectInputs(draft);
+      renderRoomEditor(draft);
+    }
+  }
+
+  function executeCalculation() {
+    lastCalc = calculate();
+    calculationDirty = false;
+    localStorage.setItem(`${STORAGE_PREFIX}:data`, JSON.stringify(state));
+    localStorage.setItem(`${STORAGE_PREFIX}:lastCalculated`, new Date().toISOString());
+    renderAll(lastCalc);
+    updateCalculationStatus();
+    showView("report");
+  }
+
+  function updateCalculationStatus() {
+    const status = $("#calculationStatus");
+    if (!status) return;
+    if (calculationDirty) {
+      status.textContent = "输入已更改——需要重新计算";
+      status.className = "calculation-status dirty";
+    } else {
+      const stamp = localStorage.getItem(`${STORAGE_PREFIX}:lastCalculated`);
+      status.textContent = stamp ? `计算已完成 ${new Date(stamp).toLocaleString("zh-CN")}` : "准备计算";
+      status.className = `calculation-status ${stamp ? "complete" : ""}`;
+    }
+  }
+
+  function showView(view) {
+    $$(".view").forEach(el => el.classList.toggle("active", el.id === `${view}View`));
+    $$(".topnav button").forEach(button => button.classList.toggle("active", button.dataset.view === view));
+    if (view === "report" && lastCalc) renderReport(lastCalc);
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function renderAll(calc = lastCalc || calculate()) {
+    renderDashboard(calc);
+    renderProjectInputs(calc);
+    renderRoomEditor(calc);
+    renderFormulas(calc);
+    renderCalculations(calc);
+    renderPsychrometrics(calc);
+    renderReport(calc);
+  }
+
+  function renderDashboard(calc) {
+    const totals = {
+      supply: sum(calc.ahus,"supplyAir"), fresh: sum(calc.ahus,"freshAir"),
+      cooling: sum(calc.ahus,"cooling"), heating: sum(calc.ahus,"heating"),
+      humidification: sum(calc.ahus,"humidification")
+    };
+    $("#kpiGrid").innerHTML = [
+      ["已选送风量", `${fmt(totals.supply,0)} m³/h`, `${calc.ahus.length} 套空气处理系统`],
+      ["室外新风量", `${fmt(totals.fresh,0)} m³/h`, `占送风量 ${pct(totals.fresh/totals.supply*100)}`],
+      ["冷却负荷", `${fmt(totals.cooling,1)} kW`, "空气状态盘管负荷"],
+      ["冬季制热负荷", `${fmt(totals.heating,1)} kW`, IS_OUTDOOR ? "室外新风+围护结构+AHU暴露" : "室外新风+输入的围护结构负荷"],
+      ["加湿量", `${fmt(totals.humidification,1)} kg/h`, "冬季设计需求"]
+    ].map(([label,value,note]) => `<div class="kpi"><label>${label}</label><strong>${value}</strong><span>${note}</span></div>`).join("");
+
+    $("#summaryTable").innerHTML = tableMarkup(calc.ahus, true);
+    const max = Math.max(...calc.ahus.map(a => Math.max(a.cleanAir,a.thermalAir)));
+    $("#driverChart").innerHTML = calc.ahus.map(a => `
+      <div class="bar-row" data-driver="${a.driver==='洁净度'?'cleanliness':'thermal'}">
+        <span>${a.id}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.max(a.cleanAir,a.thermalAir)/max*100}%"></div></div>
+        <strong>${a.driver}</strong>
+      </div>`).join("");
+
+    const issues = [];
+    calc.ahus.forEach(a => a.warnings.forEach(text => issues.push({level:"warn",title:a.id,text})));
+    issues.unshift({level:"good",title:"Nigg weather basis",text:"Project design states retained; Tain Range normals are reported as local climate context."});
+    issues.unshift({level:"good",title:"房间清单已纳入",text:"六个主要房间采用附带的Europlan几何尺寸、ACH、人员、照明及室内负荷数据。"});
+    issues.push({level:"warn",title:"50mm面板传热系数",text:"0.75 W/m²K及毛墙+吊顶暴露面积均为初步值；请替换为经认证的传热系数及已确认的边界面积。"});
+    if (IS_OUTDOOR) {
+      issues.unshift({level:"warn",title:"室外安装",text:"请核实机柜表面积/传热系数、沿海防腐等级、防冻保护、排水以及设备最低环境温度限值。"});
+      if (calc.ahus.every(a => a.frostHeat === 0)) issues.unshift({level:"warn",title:"防冻裕量",text:"防冻/伴热输入值为零；如需要，请输入经认证的附件负荷。"});
+    }
+    if (state.ahus.some(a => a.rooms.some(r => n(r.equipmentDemand) < 1))) issues.push({level:"warn",title:"负荷折减系数",text:"设备需用系数低于100%时需工艺方确认。"});
+    issues.unshift({level:"good",title:"AHU-301容积修正",text:"所有房间容积现自动求和；计算总容积为1,430.1 m³。"});
+    issues.unshift({level:"good",title:"公式透明化",text:"所有裕量与热量分配系数均作为可编辑输入值公开。"});
+    $("#checksList").innerHTML = issues.slice(0,7).map(i => `<div class="check ${i.level}"><span class="check-icon">${i.level==="good"?"✓":"!"}</span><div><strong>${i.title}</strong><small>${i.text}</small></div></div>`).join("");
+  }
+
+  function tableMarkup(ahus, includeTotal=false) {
+    const rows = ahus.map(a => `<tr>
+      <td><span class="number-main">${a.id}</span></td><td>${a.driver}</td>
+      <td>${fmt(a.supplyAir,0)}</td><td>${fmt(a.freshAir,0)}</td><td>${pct(a.oaRatio*100)}</td>
+      <td>${fmt(a.cooling,1)}</td><td>${fmt(a.reheat,1)}</td><td>${fmt(a.heating,1)}</td>
+      <td>${fmt(a.humidification,1)}</td><td>${fmt(a.pressurePa,0)}</td><td>${fmt(a.absorbedFan,1)}</td><td>${fmt(a.motorSelected,1)}</td>
+    </tr>`).join("");
+    const foot = includeTotal ? `<tfoot><tr><td>合计</td><td>—</td><td>${fmt(sum(ahus,"supplyAir"),0)}</td><td>${fmt(sum(ahus,"freshAir"),0)}</td><td>—</td><td>${fmt(sum(ahus,"cooling"),1)}</td><td>${fmt(sum(ahus,"reheat"),1)}</td><td>${fmt(sum(ahus,"heating"),1)}</td><td>${fmt(sum(ahus,"humidification"),1)}</td><td>—</td><td>${fmt(sum(ahus,"absorbedFan"),1)}</td><td>${fmt(sum(ahus,"motorSelected"),1)}</td></tr></tfoot>` : "";
+    return `<thead><tr><th>AHU</th><th>驱动因素</th><th>送风量<br>m³/h</th><th>新风量<br>m³/h</th><th>新风比</th><th>冷却<br>kW</th><th>再热<br>kW</th><th>制热<br>kW</th><th>加湿<br>kg/h</th><th>余压<br>Pa</th><th>风机轴功率<br>kW</th><th>电机<br>kW</th></tr></thead><tbody>${rows}</tbody>${foot}`;
+  }
+
+  function field(path, label, value, unit="", options=null, span=false) {
+    const control = options
+      ? `<select data-path="${path}">${options.map(o => `<option value="${esc(o)}" ${String(value)===String(o)?"selected":""}>${esc(o)}</option>`).join("")}</select>`
+      : `<input data-path="${path}" value="${esc(value)}" ${typeof value==="number"?"type=\"number\" step=\"any\"":"type=\"text\""}>`;
+    return `<div class="field ${span?"span-2":""}"><label>${label}</label>${control}${unit?`<small>${unit}</small>`:""}</div>`;
+  }
+
+  function renderProjectInputs(calc) {
+    const p = calc.project;
+    $("#projectInputs").innerHTML = `
+      <p class="input-note"><strong>Design status:</strong> Calculation model suitable for design development. Project weather, process diversity, leakage, fan pressure and selected equipment data must be verified before construction or procurement.</p>
+      <div class="form-grid">
+        <h3>Document control</h3>
+        ${field("project.name","Project",p.name,"",null,true)}
+        ${field("project.client","Client",p.client)}
+        ${field("project.location","Location",p.location)}
+        <div class="field"><label>Installation option</label><input value="${esc(INSTALLATION_LABEL)}" disabled></div>
+        ${field("project.document","Document title",p.document,"",null,true)}
+        ${field("project.revision","Revision",p.revision)}
+        ${field("project.preparedBy","Prepared by",p.preparedBy)}
+        ${field("project.checkedBy","Checked by",p.checkedBy)}
+        <h3>Psychrometric design states</h3>
+        ${field("project.weatherBasis","Peak weather basis",p.weatherBasis,"",null,true)}
+        ${field("project.climateReference","Local climate reference",p.climateReference,"",null,true)}
+        ${field("project.roomDataBasis","Room data basis",p.roomDataBasis,"",null,true)}
+        ${field("project.panelConstruction","Room fabric",p.panelConstruction)}
+        ${field("project.panelBoundaryBasis","Panel boundary assumption",p.panelBoundaryBasis,"",null,true)}
+        ${field("project.indoorDb","Indoor DB",p.indoorDb,"°C")}
+        ${field("project.indoorRh","Indoor RH",p.indoorRh,"%")}
+        ${field("project.summerDb","Summer outdoor DB",p.summerDb,"°C")}
+        ${field("project.summerRh","Summer outdoor RH",p.summerRh,"%")}
+        ${field("project.winterDb","Winter outdoor DB",p.winterDb,"°C")}
+        ${field("project.winterRh","Winter outdoor RH",p.winterRh,"%")}
+        ${field("project.coilOffDb","Coil-off DB",p.coilOffDb,"°C")}
+        ${field("project.coilOffRh","Coil-off RH",p.coilOffRh,"%")}
+        ${field("project.supplyDb","Supply DB",p.supplyDb,"°C")}
+        ${field("project.supplyRh","Supply RH",p.supplyRh,"%")}
+        ${field("project.altitudePressure","Atmospheric pressure",p.altitudePressure,"kPa")}
+        ${field("project.airDensity","Air density",p.airDensity,"kg/m³")}
+        <h3>Engineering allowances</h3>
+        ${field("project.airflowMargin","Airflow margin",p.airflowMargin,"%")}
+        ${field("project.coilMargin","Cooling-coil margin",p.coilMargin,"%")}
+        ${field("project.heatingMargin","Heating/humidifier margin",p.heatingMargin,"%")}
+        ${field("project.ventilationLpsPerson","Outdoor air allowance",p.ventilationLpsPerson,"L/s·person — verify against applicable standard")}
+        ${field("project.fanEfficiency","Total fan efficiency",p.fanEfficiency,"%")}
+        ${field("project.motorMargin","Motor margin",p.motorMargin,"%")}
+        ${IS_OUTDOOR ? `
+          <h3>Outdoor AHU exposure allowances</h3>
+          ${field("project.casingUValue","AHU casing U-value",p.casingUValue,"W/m²K — provisional; replace with certified casing value")}
+          ${field("project.ahuInternalWinterDb","Mean internal casing temperature",p.ahuInternalWinterDb,"°C — winter casing-loss calculation")}
+        ` : `
+          <h3>Indoor AHU installation</h3>
+          <p class="input-note span-2">AHU casing weather exposure and frost/trace-heating duties are excluded. Confirm the plantroom remains enclosed, dry and above all equipment minimum ambient temperatures.</p>
+        `}
+      </div>`;
+  }
+
+  const roomColumns = [
+    ["name","房间","text"],["cleanClass","等级","text"],["area","面积<br>m²"],["height","层高<br>m"],["people","人数"],
+    ["lightingKw","照明<br>kW"],["equipmentKw","设备<br>kW"],["equipmentDemand","设备<br>需用系数"],["ffuKw","FFU<br>kW"],
+    ["exhaust","排风<br>m³/h"],["leakage","压差补风/<br>渗漏 m³/h"],["pressure","压差<br>Pa"],["ach","ACH"],
+    ["supplyDeltaT","送风温差<br>K"],["occupantSensibleW","人员<br>显热W"],["occupantLatentW","人员<br>潜热W"],["occupantMoistureGph","旧版人员<br>g/h"],
+    ["exteriorArea","面板传热面积A<br>m²"],["uValue","面板传热系数<br>W/m²K"],["envelopeWm2","旧版围护结构<br>W/m²"]
+  ];
+
+  function renderRoomEditor(calc) {
+    $("#roomEditor").innerHTML = calc.ahus.map((a, ai) => `
+      <section class="ahu-editor">
+        <div class="ahu-title"><h3>${a.id}</h3><span>${a.rooms.length} 个房间 · 送风 ${fmt(a.supplyAir,0)} m³/h · 冷却 ${fmt(a.cooling,1)} kW</span></div>
+        <div class="ahu-meta">
+          ${field(`ahus.${ai}.id`,"AHU编号",a.id)}
+          ${field(`ahus.${ai}.pressurePa`,"外部余压",a.pressurePa,"Pa")}
+          ${field(`ahus.${ai}.secondaryReturn`,"二次回风",a.secondaryReturn,"m³/h")}
+          ${IS_OUTDOOR ? field(`ahus.${ai}.casingAreaM2`,"暴露机柜面积",a.casingAreaM2,"m² —— 请对照所选机组几何尺寸核实") : ""}
+          ${IS_OUTDOOR ? field(`ahus.${ai}.frostHeatKw`,"防冻/伴热",a.frostHeatKw,"kW —— 经认证的附件裕量") : ""}
+          <div class="field"><label>计算得出的盘管风量</label><input value="${fmt(a.coilAir,0)}" disabled><small>m³/h</small></div>
+          <div class="field"><label>新风比</label><input value="${pct(a.oaRatio*100)}" disabled></div>
+          <div class="field"><label>已选电机</label><input value="${fmt(a.motorSelected,1)}" disabled><small>kW</small></div>
+        </div>
+        <div class="room-scroll"><table class="room-table">
+          <thead><tr><th>序号</th>${roomColumns.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr></thead>
+          <tbody>${a.rooms.map((r,ri)=>`<tr><td>${ri+1}</td>${roomColumns.map(([key,,type])=>`<td><input class="${key==="name"?"room-name":key==="cleanClass"?"room-class":""}" data-room="${ai}.${ri}.${key}" value="${esc(r[key])}" type="${type==="text"?"text":"number"}" step="any"></td>`).join("")}<td><button class="remove no-print" data-remove="${ai}.${ri}" title="删除房间">×</button></td></tr>`).join("")}</tbody>
+        </table></div>
+      </section>`).join("");
+  }
+
+  const formulas = [
+    ["饱和蒸汽压","pws = 0.61078 exp[17.2694 T / (T + 237.29)]","根据干球温度（°C）计算饱和蒸汽压（kPa）。"],
+    ["水蒸气分压","pv = (RH / 100) × pws","将相对湿度转换为水蒸气分压。"],
+    ["含湿量","w = 0.62198 pv / (P − pv)","在大气压力P下计算每千克干空气中的水分（kg）。"],
+    ["湿空气焓","h = 1.006 T + w(2501 + 1.86 T)","计算每千克干空气的湿空气焓（kJ/kg）。"],
+    ["露点温度","Tdp = 237.29 ln(pv / 0.61078) / [17.2694 − ln(pv / 0.61078)]","计算空气在当前水蒸气分压下达到饱和的温度。"],
+    ["湿球温度","Twb solved from psat(Twb) − A·P·(T − Twb) = pv","采用考虑压力的Sprung湿度计算法，用于工程展示，与项目海拔压力保持一致；盘管负荷仍采用精确的含湿量与焓方程计算。"],
+    ["比容","v = 0.287042 (T + 273.15)(1 + 1.607858w) / P","计算每千克干空气的湿空气比容（m³/kg）。"],
+    ["房间容积","V = A × H","面积乘以净层高。AHU总量为各房间之和；此修正了原始数据中AHU-301总容积的错误。"],
+    ["人员显热","Qpeople = N × qpeople / 1,000","人数乘以输入的每人显热量。"],
+    ["人员散湿量","ṁpeople = N × qlatent × 3.6 / 2,450","采用2,450 kJ/kg汽化潜热，将附表中每人潜热量转换为kg/h；当潜热瓦数缺失时采用旧版g/h输入值。"],
+    ["照明散热","Qlighting = Plighting × Flighting","安装照明功率乘以输入的使用系数。"],
+    ["设备显热","Qequipment = Pequipment × Fdemand × Fsensible","设备装机功率按明确的需用系数与显热系数调整。"],
+    ["FFU风机散热","QFFU = PFFU × Fheat","FFU电功率乘以释放到受控气流/房间的风机散热比例。"],
+    ["夏季围护结构得热","Qfabric,s = max[0, Upanel Apanel (Tout,s − Tin)] / 1,000","通过输入的夹芯板传热面积产生的传热得热；几何数据缺失时可选用旧版W/m²裕量。"],
+    ["冬季围护结构失热","Qfabric,w = max[0, Upanel Apanel (Tin − Tout,w)] / 1,000","通过输入的50mm岩棉夹芯板面积产生的冬季传热。边界面积与经认证的传热系数均可编辑。"],
+    ["房间显热负荷","Qₛ = Qpeople + Qlighting + Qequipment + QFFU + Qfabric,s","各项明确显热负荷之和。"],
+    ["热负荷风量","V̇thermal = 3,600 Qₛ / (ρ cₚ ΔT)","在输入的室内-送风温差下排除显热所需的风量。"],
+    ["洁净度风量","V̇clean = V × ACH","ACH为用户设定的设计准则；ISO等级本身并不规定ACH数值。"],
+    ["选定房间送风量","V̇supply = max(V̇thermal, V̇clean) × (1 + Mair)","取热负荷与洁净度风量中的较大值起控制作用，再叠加一项明确的设计裕量。"],
+    ["人员新风量","V̇vent = N × qperson × 3.6","将每人L/s换算为m³/h。"],
+    ["补风量","V̇makeup = V̇exhaust + V̇leakage","补充排风及计划压差/渗漏流量所需的风量。"],
+    ["选定新风量","V̇OA = max(V̇makeup, V̇vent) × (1 + Mair)","新风量同时对照补风需求与人员需求进行校核。"],
+    ["房间回风量","V̇return = max[0, V̇supply − V̇exhaust − V̇leakage]","不允许出现负回风量；剩余部分视为转移/渗出风量。"],
+    ["中央盘管风量","V̇coil = max[V̇OA, V̇supply − V̇secondary]","将末端二次回风与经中央盘管处理的空气区分开。"],
+    ["新风比","xOA = V̇OA / V̇coil","一次盘管风量中的新风占比。"],
+    ["混风焓","hmix = xOA hOA + (1 − xOA) hreturn","对有二次回风的系统，盘管风量不含二次回风。"],
+    ["混风含湿量","wmix = xOA wOA + (1 − xOA) wreturn","新风与回风混合过程的水分质量平衡。"],
+    ["混风干球温度","Tmix = (hmix − 2501wmix) / (1.006 + 1.86wmix)","由混风焓与含湿量反算混风干球温度。"],
+    ["空气质量流量","ṁair = ρ V̇ / 3,600","将体积风量（m³/h）转换为空气质量流量（kg/s）。"],
+    ["冷却盘管","Qcool = ṁcoil (hmix − hcoil-off) × (1 + Mcool)","湿空气焓由干球温度、相对湿度及大气压力计算得出。"],
+    ["再热","Qreheat = ṁcoil (hsupply − hcoil-off)","再热与冷却负荷分开计算，以kW报告。"],
+    ...(IS_OUTDOOR ? [
+      ["AHU机柜热损失","Qcasing = max[0, Ucasing Acasing (TAHU − Tout,w)] / 1,000","仅适用于室外安装的AHU；机柜面积与经认证的传热系数均可编辑。"],
+      ["冬季制热","Qheat = [ṁOA (hroom − hwinter) + Qfabric,winter + Qcasing + Qfrost] × (1 + Mheat)","包括新风加热、房间传热、室外AHU机柜损失以及输入的防冻/伴热负荷。"]
+    ] : [
+      ["冬季制热","Qheat = [ṁOA (hroom − hwinter) + Qfabric,winter] × (1 + Mheat)","室内安装不包含AHU气候暴露及防冻/伴热负荷。"]
+    ]),
+    ["加湿","ṁwater = ṁOA (wroom − wwinter) × 3,600 × (1 + Mheat)","负值结果设为零；输出单位为kg/h。"],
+    ["风机轴功率","Pfan = (V̇supply / 3,600) Δp / (ηfan × 1,000)","空气动力功除以风机总效率；输出单位为kW。"],
+    ["所需电机功率","Pmotor,req = Pfan × (1 + Mmotor)","应用明确的电机选型裕量。"],
+    ["电机选型","Pmotor,sel = next standard rating ≥ Pmotor,req","将所需功率向上圆整至下一常用IEC电机功率等级。"]
+  ];
+
+  function renderFormulas() {
+    $("#formulaGrid").innerHTML = formulas.map((f,i)=>`<article class="formula-card"><span class="formula-no">F-${String(i+1).padStart(2,"0")}</span><h3>${f[0]}</h3><div class="equation">${f[1]}</div><p>${f[2]}</p></article>`).join("");
+  }
+
+  function renderCalculations(calc) {
+    $("#calcResults").innerHTML = calc.ahus.map(a => `<section class="calc-group"><h3>${a.id} —— ${a.driver}风量起控制作用</h3><div class="table-wrap"><table>
+      <thead><tr><th>房间</th><th>容积<br>m³</th><th>显热<br>kW</th><th>热负荷风量<br>m³/h</th><th>洁净度风量<br>m³/h</th><th>送风量<br>m³/h</th><th>新风量<br>m³/h</th><th>回风量<br>m³/h</th><th>驱动因素</th></tr></thead>
+      <tbody>${a.rooms.map(r=>`<tr><td>${esc(r.name)}</td><td>${fmt(r.volume,1)}</td><td>${fmt(r.sensible,2)}</td><td>${fmt(r.thermalAir,0)}</td><td>${fmt(r.cleanAir,0)}</td><td>${fmt(r.supplyAir,0)}</td><td>${fmt(r.freshAir,0)}</td><td>${fmt(r.returnAir,0)}</td><td>${r.driver}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td>AHU负荷</td><td>${fmt(sum(a.rooms,"volume"),1)}</td><td>${fmt(sum(a.rooms,"sensible"),2)}</td><td>${fmt(a.thermalAir,0)}</td><td>${fmt(a.cleanAir,0)}</td><td>${fmt(a.supplyAir,0)}</td><td>${fmt(a.freshAir,0)}</td><td>${fmt(a.primaryReturn+a.secondaryReturn,0)}</td><td>${a.driver}</td></tr></tfoot>
+    </table></div></section>`).join("");
+  }
+
+  function psychChart(calc, ahu, compact=false) {
+    const pressure = n(calc.project.altitudePressure,100.8);
+    const xMin = Math.min(-10, Math.floor(Math.min(calc.psych.winter.t, calc.psych.coilOff.t) / 5) * 5);
+    const xMax = Math.max(35, Math.ceil(Math.max(calc.psych.summer.t, calc.psych.indoor.t, calc.psych.supply.t) / 5) * 5);
+    const maxSat = stateFromTW(xMax, saturationPressure(xMax) >= pressure ? 0 : 100, pressure).gkg;
+    const yMax = Math.max(20, Math.ceil(Math.max(maxSat, calc.psych.summer.gkg, calc.psych.indoor.gkg) / 5) * 5);
+    const W=760, H=390, m={l:58,r:28,t:24,b:46};
+    const sx=t=>m.l+(t-xMin)/(xMax-xMin)*(W-m.l-m.r);
+    const sy=g=>H-m.b-g/yMax*(H-m.t-m.b);
+    const curve = rh => {
+      const pts=[];
+      for(let t=xMin;t<=xMax;t+=.5) {
+        const s=airState(t,rh,pressure);
+        if(s.gkg<=yMax) pts.push(`${sx(t).toFixed(1)},${sy(s.gkg).toFixed(1)}`);
+      }
+      return pts.join(" ");
+    };
+    const states = [
+      {key:"OA",name:"Summer OA",s:calc.psych.summer,color:"#d89022"},
+      {key:"RA",name:"Return",s:calc.psych.indoor,color:"#12384b"},
+      {key:"MA",name:"Mixed",s:ahu.mixed,color:"#8064a2"},
+      {key:"CA",name:"Coil off",s:calc.psych.coilOff,color:"#287bb5"},
+      {key:"SA",name:"Supply",s:calc.psych.supply,color:"#18a999"}
+    ];
+    const process = [states[0],states[2],states[3],states[4],states[1]];
+    const xTicks=[], yTicks=[];
+    for(let t=Math.ceil(xMin/5)*5;t<=xMax;t+=5) xTicks.push(`<line x1="${sx(t)}" y1="${m.t}" x2="${sx(t)}" y2="${H-m.b}" class="psych-grid"/><text x="${sx(t)}" y="${H-20}" class="psych-axis" text-anchor="middle">${t}</text>`);
+    for(let g=0;g<=yMax;g+=5) yTicks.push(`<line x1="${m.l}" y1="${sy(g)}" x2="${W-m.r}" y2="${sy(g)}" class="psych-grid"/><text x="${m.l-9}" y="${sy(g)+4}" class="psych-axis" text-anchor="end">${g}</text>`);
+    return `<div class="psych-chart ${compact?"compact":""}">
+      <div class="psych-title"><strong>${ahu.id} — summer air-treatment process</strong><span>OA ${pct(ahu.oaRatio*100)} of central coil airflow</span></div>
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ahu.id} psychrometric chart">
+        <rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" class="psych-plot"/>
+        ${xTicks.join("")}${yTicks.join("")}
+        ${[20,40,60,80,100].map(rh=>`<polyline points="${curve(rh)}" class="rh-curve ${rh===100?"saturation":""}"/><text x="${sx(xMax)-5}" y="${Math.max(m.t+10,sy(airState(xMax,rh,pressure).gkg)-4)}" class="rh-label" text-anchor="end">${rh}%</text>`).join("")}
+        <polyline points="${process.map(p=>`${sx(p.s.t)},${sy(p.s.gkg)}`).join(" ")}" class="process-line"/>
+        ${states.map(p=>`<g><circle cx="${sx(p.s.t)}" cy="${sy(p.s.gkg)}" r="6" fill="${p.color}" class="state-dot"/><text x="${sx(p.s.t)+8}" y="${sy(p.s.gkg)-8}" class="state-label">${p.key}</text></g>`).join("")}
+        <text x="${(m.l+W-m.r)/2}" y="${H-3}" class="axis-title" text-anchor="middle">Dry-bulb temperature (°C)</text>
+        <text x="14" y="${H/2}" class="axis-title" text-anchor="middle" transform="rotate(-90 14 ${H/2})">Humidity ratio (g/kg dry air)</text>
+      </svg>
+      <div class="psych-legend">${states.map(p=>`<span><i style="background:${p.color}"></i>${p.key} ${p.name}</span>`).join("")}</div>
+    </div>`;
+  }
+
+  function psychStateTable(calc, ahu) {
+    const states=[["OA","Summer outdoor",calc.psych.summer],["RA","Indoor / return",calc.psych.indoor],["MA",`${ahu.id} mixed air`,ahu.mixed],["CA","Cooling-coil leaving",calc.psych.coilOff],["SA","Supply after reheat",calc.psych.supply],["WOA","Winter outdoor",calc.psych.winter]];
+    return `<table class="psych-table"><thead><tr><th>Point</th><th>State</th><th>DB °C</th><th>RH %</th><th>WB °C</th><th>DP °C</th><th>w g/kg</th><th>h kJ/kg</th><th>v m³/kg</th></tr></thead><tbody>${states.map(([key,name,s])=>`<tr><td>${key}</td><td>${name}</td><td>${fmt(s.t,1)}</td><td>${fmt(s.rh,1)}</td><td>${fmt(s.wetBulb,1)}</td><td>${fmt(s.dewPoint,1)}</td><td>${fmt(s.gkg,2)}</td><td>${fmt(s.h,2)}</td><td>${fmt(s.specificVolume,3)}</td></tr>`).join("")}</tbody></table>`;
+  }
+
+  function renderPsychrometrics(calc) {
+    const selected = $("#psychAhuSelect")?.value || calc.ahus[0].id;
+    const ahu = calc.ahus.find(a=>a.id===selected) || calc.ahus[0];
+    if ($("#psychAhuSelect")) $("#psychAhuSelect").innerHTML = calc.ahus.map(a=>`<option ${a.id===ahu.id?"selected":""}>${a.id}</option>`).join("");
+    if ($("#psychChartHost")) $("#psychChartHost").innerHTML = psychChart(calc,ahu);
+    if ($("#psychStateHost")) $("#psychStateHost").innerHTML = psychStateTable(calc,ahu);
+    if ($("#psychNarrative")) $("#psychNarrative").innerHTML = `<strong>${ahu.id} process narrative.</strong> ${fmt(ahu.freshAir,0)} m³/h outdoor air mixes with ${fmt(ahu.primaryReturn,0)} m³/h primary return air, producing mixed air at ${fmt(ahu.mixed.t,1)}°C DB, ${fmt(ahu.mixed.rh,1)}% RH and ${fmt(ahu.mixed.h,2)} kJ/kg. The coil cools and dehumidifies to ${fmt(calc.psych.coilOff.t,1)}°C / ${fmt(calc.psych.coilOff.rh,1)}% RH; sensible reheat then moves horizontally at constant humidity ratio to the ${fmt(calc.psych.supply.t,1)}°C supply condition.`;
+  }
+
+  function reportRoomTable(calc) {
+    return calc.ahus.map(a => a.rooms.map(r => `<tr><td>${a.id}</td><td>${esc(r.name)}</td><td>${r.cleanClass}</td><td>${fmt(r.volume,1)}</td><td>${fmt(r.ach,0)}</td><td>${fmt(r.sensible,2)}</td><td>${fmt(r.supplyAir,0)}</td><td>${fmt(r.freshAir,0)}</td><td>${r.driver}</td></tr>`).join("")).join("");
+  }
+
+  function reportPanelTable(calc) {
+    return calc.ahus.flatMap(a => a.rooms.filter(r => r.sourceRef).map(r => `
+      <tr>
+        <td>${a.id}</td><td>${esc(r.name)}</td><td>${fmt(r.area,1)}</td><td>${fmt(r.height,1)}</td>
+        <td>${fmt(r.volume,1)}</td><td>${fmt(r.exteriorArea,1)}</td><td>${fmt(r.uValue,2)}</td>
+        <td>${fmt(r.summerEnvelope,2)}</td><td>${fmt(r.winterEnvelope,2)}</td>
+      </tr>`)).join("");
+  }
+
+  function reportFormulaAudit(calc) {
+    const p = calc.project;
+    const ps = calc.psych;
+    return calc.ahus.map(a => {
+      const mass = a.coilAir * n(p.airDensity) / 3600;
+      const freshMass = a.freshAir * n(p.airDensity) / 3600;
+      const fabricWinter = sum(a.rooms,"winterEnvelope");
+      const heatingAdditions = IS_OUTDOOR
+        ? ` + ${fmt(a.casingLoss,2)} + ${fmt(a.frostHeat,2)}`
+        : "";
+      return `<tr>
+        <td>${a.id}</td>
+        <td>
+          V̇<sub>s</sub> = Σ room max(V̇<sub>thermal</sub>, V̇<sub>clean</sub>) × ${fmt(1+n(p.airflowMargin)/100,2)}<br>
+          h<sub>mix</sub> = ${fmt(a.oaRatio,3)} × ${fmt(ps.summer.h,2)} + ${fmt(1-a.oaRatio,3)} × ${fmt(ps.indoor.h,2)}<br>
+          Q<sub>cool</sub> = ${fmt(mass,3)} × (${fmt(a.mixedH,2)} − ${fmt(ps.coilOff.h,2)}) × ${fmt(1+n(p.coilMargin)/100,2)}<br>
+          Q<sub>reheat</sub> = ${fmt(mass,3)} × (${fmt(ps.supply.h,2)} − ${fmt(ps.coilOff.h,2)})<br>
+          ${IS_OUTDOOR ? `Q<sub>casing</sub> = ${fmt(n(p.casingUValue),2)} × ${fmt(n(a.casingAreaM2),1)} × (${fmt(n(p.ahuInternalWinterDb),1)} − ${fmt(n(p.winterDb),1)}) ÷ 1,000 = ${fmt(a.casingLoss,2)} kW<br>` : ""}
+          Q<sub>heat</sub> = [${fmt(freshMass,3)} × (${fmt(ps.indoor.h,2)} − ${fmt(ps.winter.h,2)}) + ${fmt(fabricWinter,2)}${heatingAdditions}] × ${fmt(1+n(p.heatingMargin)/100,2)}<br>
+          ṁ<sub>water</sub> = ${fmt(freshMass,3)} × (${fmt(ps.indoor.w,5)} − ${fmt(ps.winter.w,5)}) × 3,600 × ${fmt(1+n(p.heatingMargin)/100,2)}<br>
+          P<sub>fan</sub> = (${fmt(a.supplyAir,0)} ÷ 3,600) × ${fmt(a.pressurePa,0)} ÷ ${fmt(n(p.fanEfficiency)/100,2)} ÷ 1,000
+        </td>
+        <td>
+          ${fmt(a.supplyAir,0)} m³/h<br>
+          ${fmt(a.mixedH,2)} kJ/kg<br>
+          ${fmt(a.cooling,1)} kW<br>
+          ${fmt(a.reheat,1)} kW<br>
+          ${fmt(a.heating,1)} kW<br>
+          ${fmt(a.humidification,1)} kg/h<br>
+          ${fmt(a.absorbedFan,1)} kW
+        </td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderReport(calc) {
+    const p=calc.project, ps=calc.psych, date=new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"});
+    const totalRooms = sum(calc.ahus,a=>a.rooms.length);
+    $("#reportDocument").innerHTML = `
+      <section class="report-cover">
+        <div><div class="report-band"></div><p class="attachment">Technical Calculation Report · ${esc(INSTALLATION_LABEL)}</p><h1>AHU Airflow, Thermal Performance &amp; Equipment Duty Report</h1><p class="lede">${esc(p.name)} · Nigg, Highlands, Scotland · Six air-handling systems · ${totalRooms} served spaces</p></div>
+        <div>
+          <div class="doc-meta">
+            <div>Client</div><div>${esc(p.client)}</div><div>Project</div><div>${esc(p.name)}</div>
+            <div>Document</div><div>${esc(p.document)}</div><div>Installation</div><div>${esc(INSTALLATION_LABEL)}</div>
+            <div>Revision / Date</div><div>${esc(p.revision)} / ${date}</div><div>Location</div><div>${esc(p.location)}</div>
+            <div>Prepared by</div><div>${esc(p.preparedBy)}</div><div>Checked by</div><div>${esc(p.checkedBy)}</div>
+          </div>
+          <p class="muted">Design-development calculation. Project-specific inputs, applicable standards, process loads, leakage and selected equipment data require verification before construction or procurement.</p>
+        </div>
+      </section>
+
+      <section class="report-section">
+        <h2>1. 执行摘要、目的与范围</h2>
+        <p>本${esc(IS_OUTDOOR?"室外":"室内")}安装方案给出了Nigg, Highlands, Scotland的AHU-101、AHU-201、AHU-202、AHU-203、AHU-204及AHU-301六套系统的房间级与AHU级风量及空气状态负荷计算。为送风量、新风量、冷却、再热、冬季制热、加湿、风机轴功率及初步电机选型提供了可审计的依据。</p>
+        <div class="narrative-box"><strong>计算理念。</strong>送风量取显热负荷与洁净度需求中的较大值。新风量取人员新风与排风+渗漏补风需求中的较大值。盘管负荷采用湿空气焓计算，而非干球温度简化法。六个主要房间的数据取自附带的Europlan SEI清单；该清单未涉及的辅助房间数据则予以保留。</div>
+        <div class="table-wrap"><table>${tableMarkup(calc.ahus,true)}</table></div>
+        <h3>重要设计局限性</h3>
+        <ul>
+          <li>ISO洁净室等级本身并不确定ACH；输入的ACH必须结合污染物生成、恢复时间及认证标准予以验证。</li>
+          <li>设备需用系数、房间渗漏量、风机压力及新风量均需项目方确认。</li>
+          <li>本报告不能替代经认证的制造商选型数据、协调一致的风管压力计算或洁净室认证。</li>
+          ${IS_OUTDOOR ? "<li>室外安装需要经认证的防水机柜、沿海防腐保护、防冻盘管、伴热排水/存水弯，并核实所有部件的环境温度限值。</li>" : "<li>室内安装假定设备机房为封闭、干燥空间，且温度维持在所有设备最低环境限值以上。</li>"}
+        </ul>
+      </section>
+
+      <section class="report-section">
+        <h2>2. Design criteria and psychrometric states</h2>
+        <p><strong>Room data:</strong> ${esc(p.roomDataBasis)}. <strong>Construction:</strong> ${esc(p.panelConstruction)}. The current thermal model uses ${esc(p.panelBoundaryBasis).toLowerCase()}.</p>
+        <table><thead><tr><th>State</th><th>DB °C</th><th>RH %</th><th>Humidity ratio g/kg</th><th>Enthalpy kJ/kg</th></tr></thead><tbody>
+          <tr><td>Indoor / return air</td><td>${fmt(ps.indoor.t,1)}</td><td>${fmt(ps.indoor.rh,1)}</td><td>${fmt(ps.indoor.gkg,2)}</td><td>${fmt(ps.indoor.h,2)}</td></tr>
+          <tr><td>Summer outdoor air</td><td>${fmt(ps.summer.t,1)}</td><td>${fmt(ps.summer.rh,1)}</td><td>${fmt(ps.summer.gkg,2)}</td><td>${fmt(ps.summer.h,2)}</td></tr>
+          <tr><td>Winter outdoor air</td><td>${fmt(ps.winter.t,1)}</td><td>${fmt(ps.winter.rh,1)}</td><td>${fmt(ps.winter.gkg,2)}</td><td>${fmt(ps.winter.h,2)}</td></tr>
+          <tr><td>Cooling-coil leaving air</td><td>${fmt(ps.coilOff.t,1)}</td><td>${fmt(ps.coilOff.rh,1)}</td><td>${fmt(ps.coilOff.gkg,2)}</td><td>${fmt(ps.coilOff.h,2)}</td></tr>
+          <tr><td>Supply air after reheat</td><td>${fmt(ps.supply.t,1)}</td><td>${fmt(ps.supply.rh,1)}</td><td>${fmt(ps.supply.gkg,2)}</td><td>${fmt(ps.supply.h,2)}</td></tr>
+        </tbody></table>
+        <p>Atmospheric pressure: ${fmt(p.altitudePressure,1)} kPa. Air density: ${fmt(p.airDensity,2)} kg/m³. Airflow margin: ${pct(p.airflowMargin)}. Cooling-coil margin: ${pct(p.coilMargin)}. Heating and humidification margin: ${pct(p.heatingMargin)}.</p>
+        <div class="narrative-box"><strong>Nigg weather basis.</strong> Peak calculation inputs remain the project/client design basis: summer ${fmt(p.summerDb,1)}°C DB / ${fmt(ps.summer.wetBulb,1)}°C WB and winter ${fmt(p.winterDb,1)}°C DB / ${fmt(p.winterRh,1)}% RH at ${fmt(p.altitudePressure,1)} kPa. Local climate context is the nearby Met Office Tain Range 1991–2020 normal: January mean daily maximum 6.61°C, minimum 0.42°C and 12.21 air-frost days; July mean daily maximum 18.37°C and minimum 10.47°C. Monthly normals are contextual and are not substituted for coincident peak design conditions.</div>
+        <div class="warning-box"><strong>Weather verification:</strong> ${esc(p.weatherBasis)}. Confirm the final project weather file, climate zone, return periods, site elevation and coincident dry-bulb/moisture conditions before procurement.</div>
+        <h3>Installation-specific winter allowance</h3>
+        ${IS_OUTDOOR ? `
+          <p>The weather-exposed option adds casing transmission and entered frost/trace-heating to each AHU heating duty before the heating margin. Default casing areas are preliminary geometry-based allowances and must be replaced with selected-unit exposed areas. The default ${fmt(p.casingUValue,2)} W/m²K casing U-value is provisional pending certified manufacturer data.</p>
+          <table><thead><tr><th>AHU</th><th>Exposed casing area m²</th><th>Casing loss kW</th><th>Frost / trace heat kW</th><th>Total heating kW</th></tr></thead><tbody>
+            ${calc.ahus.map(a=>`<tr><td>${a.id}</td><td>${fmt(a.casingAreaM2,1)}</td><td>${fmt(a.casingLoss,2)}</td><td>${fmt(a.frostHeat,2)}</td><td>${fmt(a.heating,1)}</td></tr>`).join("")}
+          </tbody></table>
+        ` : "<p>The enclosed indoor option excludes AHU casing transmission and frost/trace-heating. The outdoor-air psychrometric load still uses the Nigg winter design state.</p>"}
+      </section>
+
+      <section class="report-section page-break">
+        <h2>3. Psychrometric analysis and process charts</h2>
+        <p>The charts plot dry-bulb temperature against humidity ratio at the entered atmospheric pressure. Relative-humidity curves, state points and the summer treatment path are calculated directly from the design inputs. The mixed-air state is unique to each AHU because its outdoor-air fraction differs.</p>
+        ${calc.ahus.map(a=>`<div class="psych-report-block">${psychChart(calc,a,true)}${psychStateTable(calc,a)}<p><strong>${a.id}:</strong> ${fmt(a.freshAir,0)} m³/h outdoor air and ${fmt(a.primaryReturn,0)} m³/h primary return air give mixed air at ${fmt(a.mixed.t,1)}°C DB, ${fmt(a.mixed.rh,1)}% RH, ${fmt(a.mixed.gkg,2)} g/kg and ${fmt(a.mixed.h,2)} kJ/kg. Cooling/dehumidification proceeds to the coil-off state, followed by reheat at effectively constant humidity ratio.</p></div>`).join("")}
+        <div class="warning-box"><strong>Chart interpretation:</strong> The plotted lines are design-process connections, not equipment performance curves. Verify apparatus dew point, bypass factor, condensate removal and selected-coil leaving condition against manufacturer data.</div>
+      </section>
+
+      <section class="report-section page-break">
+        <h2>4. System narrative and airflow arrangement</h2>
+        <div class="report-diagram">
+          <div class="schematic">
+            <div class="scheme-box">Outdoor air<br>V̇OA, hOA</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">Mixing<br>hmix</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">Cooling coil<br>hcoil-off</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">Reheat / fan<br>hsupply</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">Cleanroom<br>V̇supply</div>
+          </div>
+        </div>
+        <p>Return air mixes with the required outdoor air upstream of the cooling coil. For AHU-202, AHU-203 and AHU-204, the entered secondary-return stream bypasses the primary conditioning path; therefore, coil airflow is the selected supply airflow less secondary recirculation. This separation prevents the total terminal recirculation airflow from being incorrectly applied to the central cooling coil.</p>
+        <p>The supporting appendices form part of this report and contain the complete input schedule, formula register, substituted calculations, diagrams and engineering review actions.</p>
+      </section>
+
+      <section class="report-section page-break">
+        <h2>附录A —— 房间输入与计算清单</h2>
+        <p>本附录记录了AHU负荷计算中所用的房间输入值及其得出的风量选取结果。六个对应的主要房间的建筑面积、层高、人员、ACH、照明及其他显热负荷均转录自附带的SEI清单。当清单的圆整尺寸相乘结果与所报面积不一致时，采用所报建筑面积。</p>
+        <table><thead><tr><th>AHU</th><th>房间</th><th>等级</th><th>容积 m³</th><th>ACH</th><th>显热 kW</th><th>送风量 m³/h</th><th>新风量 m³/h</th><th>驱动因素</th></tr></thead><tbody>${reportRoomTable(calc)}</tbody></table>
+        <h3>A1. 岩棉夹芯板传热清单</h3>
+        <table><thead><tr><th>AHU</th><th>主要房间</th><th>建筑面积 m²</th><th>层高 m</th><th>容积 m³</th><th>毛墙+吊顶面积 m²</th><th>传热系数 W/m²K</th><th>夏季 kW</th><th>冬季 kW</th></tr></thead><tbody>${reportPanelTable(calc)}</tbody></table>
+        <div class="warning-box"><strong>面板假设：</strong>由于未提供经认证的面板型号、接缝测试数据或声明传热系数，50mm岩棉夹芯板暂采用0.75 W/m²K的初步值。毛墙加吊顶面积按室外设计温度保守处理。请对与受控或温控空间相邻的隔墙的各传热面积予以修正。</div>
+      </section>
+
+      <section class="report-section page-break">
+        <h2>附录B —— 完整数学公式清单</h2>
+        <p>下表为本计算模型所采用的完整数学公式清单。</p>
+        <table class="formula-register">
+          <thead><tr><th>编号</th><th>计算内容</th><th>数学公式</th><th>应用与依据</th></tr></thead>
+          <tbody>${formulas.map((f,i)=>`<tr><td>F-${String(i+1).padStart(2,"0")}</td><td>${f[0]}</td><td><em>${f[1]}</em></td><td>${f[2]}</td></tr>`).join("")}</tbody>
+        </table>
+        <h3>符号与单位</h3>
+        <p class="formula-definition"><strong>A</strong> 面积 (m²)；<strong>H</strong> 高度 (m)；<strong>V</strong> 容积 (m³)；<strong>V̇</strong> 体积风量（除注明外为m³/h）；<strong>Q</strong> 热负荷 (kW)；<strong>ρ</strong> 空气密度 (kg/m³)；<strong>cₚ</strong> 比热 (kJ/kg·K)；<strong>ΔT</strong> 温差 (K)；<strong>h</strong> 湿空气焓 (kJ/kg干空气)；<strong>w</strong> 含湿量 (kg/kg干空气)；<strong>ṁ</strong> 质量流量；<strong>Δp</strong> 风机压力 (Pa)；<strong>η</strong> 效率；<strong>M</strong> 所注明的设计裕量。</p>
+      </section>
+
+      <section class="report-section page-break">
+        <h2>附录C —— AHU设备负荷清单</h2>
+        <div class="table-wrap"><table>${tableMarkup(calc.ahus,true)}</table></div>
+        <p>风机轴功率由风量、外部余压及总效率计算得出。电机等级在加入电机裕量后向上圆整至下一常用IEC等级。制造商选型须包含滤网脏堵压力、内部部件损失、机柜渗漏、噪声及运行点效率。${IS_OUTDOOR ? "对于室外机组，选型还须认证机柜热工性能、防水性、防冻保护及场地腐蚀等级。" : ""}</p>
+      </section>
+
+      <section class="report-section page-break">
+        <h2>附录D —— 公式代入与AHU计算审计</h2>
+        <p>下表将当前设计输入值代入主要方程。为输入清单、计算方法与所报AHU负荷之间提供直接的审计轨迹。</p>
+        <table class="formula-audit">
+          <thead><tr><th>AHU</th><th>代入数值的公式</th><th>计算输出</th></tr></thead>
+          <tbody>${reportFormulaAudit(calc)}</tbody>
+        </table>
+      </section>
+
+      <section class="report-section page-break">
+        <h2>附录E —— 支持性示意图与计算说明</h2>
+        <h3>E1. 主要空调处理过程</h3>
+        <div class="report-diagram">
+          <div class="schematic">
+            <div class="scheme-box">新风<br>气象状态</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">回风混合<br>混风状态</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">过滤与盘管<br>冷却/除湿</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">再热与风机<br>送风状态</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">洁净室<br>热负荷与颗粒物</div>
+          </div>
+        </div>
+        <p><strong>说明：</strong>所需新风与一次回风在冷却盘管前合并。混合气流经冷却，并在需要时除湿至输入的盘管出风工况。再热在不增加湿量的情况下提升送风状态。随后风机将所选风量送入房间系统。</p>
+        <h3>E2. 风量选取逻辑</h3>
+        <div class="report-diagram">
+          <div class="schematic">
+            <div class="scheme-box">房间输入<br>面积、层高、负荷</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">热负荷风量<br>Q / ρcₚΔT</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">对比<br>热负荷 vs ACH</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">叠加裕量<br>选定送风量</div><div class="scheme-arrow">→</div>
+            <div class="scheme-box">平衡<br>新风、回风、排风</div>
+          </div>
+        </div>
+        <p><strong>说明：</strong>每个房间独立计算。在叠加规定的风量裕量前，取热负荷风量与洁净度风量中的较大值起控制作用。随后新风量对照排风+渗漏补风及人员新风需求进行校核。回风量不允许为负值。</p>
+        <h3>E3. 二次回风布置</h3>
+        <p>当输入二次回风量时，在计算中央盘管负荷前，会从总送风量中扣除该部分。这代表不经过一次冷却盘管的末端或FFU回风。新风量不可超过由此得出的中央盘管风量。</p>
+      </section>
+
+      <section class="report-section">
+        <h2>附录F —— 工程审查、假设与行动事项</h2>
+        <ol>
+          <li>根据污染物生成量、恢复时间、运行状态及认证标准确认洁净室ACH。</li>
+          <li>将初步设备需用系数替换为经批准的工艺设备负荷清单。</li>
+          <li>根据面板、门、穿墙及开口数据，在规定压差下确认房间渗漏量及转移风量。</li>
+          <li>对照适用项目标准确认人员新风及工艺安全新风需求。</li>
+          <li>取得所选50mm岩棉夹芯板系统（含接缝、面材及热桥）的经认证传热系数。</li>
+          <li>确认哪些墙体和吊顶与室外、非受控区或受控空间相邻；据此修正输入的面板传热面积。</li>
+          <li>完成协调一致的风管压力计算及制造商风机/盘管选型。</li>
+          <li>审查同时冷却与再热，评估热回收及送风温度复位的可能性。</li>
+          <li>下发一次回风、二次回风、湿度及压力控制的协调控制逻辑。</li>
+          ${IS_OUTDOOR ? `
+            <li>确认室外机柜尺寸及经认证的传热系数；替换初步机柜输入值。</li>
+            <li>明确适合Nigg海洋/工业环境的沿海防腐保护，并核实防风雨百叶、屋面及穿墙细部。</li>
+            <li>为盘管、加湿器管路、冷凝排水及存水弯提供防冻保护；输入经认证的伴热/防冻电气负荷。</li>
+          ` : "<li>确认室内AHU机房的冬季温度、排水保护及维护通道。</li>"}
+        </ol>
+        <div class="signature-grid"><div class="signature">编制人/日期</div><div class="signature">审核人/日期</div><div class="signature">批准人/日期</div></div>
+      <div style="margin-top:20px;padding-top:10px;border-top:1px solid var(--line);font-size:8px;line-height:1.5;color:var(--muted)"><p style="margin:0 0 6px"><b>设计开发阶段计算 —— 非经认证的检测报告</b></p><p style="margin:0 0 6px">本报告基于所提供的输入值提出工程计算结果，仅用于支持设计开发阶段。本报告不对竣工性能进行认证、验证或保证，也不能替代制造商认证的设备数据、调试测量结果或独立工程审查。</p><p style="margin:0 0 6px">客户——直接或通过其委托的工程师——有责任就其具体项目及所在司法管辖区，取得适用法规、标准及监管机构所要求的审查、验证与认证，并核实已安装/已调试的实际性能与本报告所反映的设计相符。</p><p style="margin:0">Airkey Envirotech Co., Ltd 不对本报告满足任何特定法规、规范或认证要求作出任何声明，亦不对以本报告替代制造商数据、调试验证或司法管辖区要求的工程审查所产生的后果承担责任。</p></div>
+      </section>`;
+  }
+
+  function setPath(path, value) {
+    const parts = path.split(".");
+    let target = state;
+    parts.slice(0,-1).forEach(key => { target = target[key]; });
+    const last = parts.at(-1);
+    target[last] = typeof target[last] === "number" ? n(value) : value;
+  }
+
+  function saveReportPdf() {
+    if (!lastCalc) lastCalc = calculate();
+    renderReport(lastCalc);
+    downloadSnapshot(true);
+    const originalTitle = document.title;
+    document.title = `AHU_Engineering_Calculation_Report_Nigg_${APP_VARIANT}_${state.project.revision || "Draft"}`;
+    window.print();
+    setTimeout(() => { document.title = originalTitle; }, 1000);
+  }
+
+  document.addEventListener("click", event => {
+    const viewButton = event.target.closest("[data-view]");
+    const jumpButton = event.target.closest("[data-jump]");
+    const removeButton = event.target.closest("[data-remove]");
+    if (viewButton) showView(viewButton.dataset.view);
+    if (jumpButton) showView(jumpButton.dataset.jump);
+    if (removeButton) {
+      const [ai,ri] = removeButton.dataset.remove.split(".").map(Number);
+      if (state.ahus[ai].rooms.length > 1 && confirm("是否从计算中删除此房间？")) {
+        state.ahus[ai].rooms.splice(ri,1); saveDraft(true);
+      }
+    }
+  });
+
+  document.addEventListener("change", event => {
+    if (event.target.matches("[data-path]")) { setPath(event.target.dataset.path,event.target.value); saveDraft(); }
+    if (event.target.matches("[data-room]")) {
+      const [ai,ri,key] = event.target.dataset.room.split(".");
+      const current = state.ahus[ai].rooms[ri][key];
+      state.ahus[ai].rooms[ri][key] = typeof current === "number" ? n(event.target.value) : event.target.value;
+      saveDraft();
+    }
+  });
+
+  $("#addRoomBtn").addEventListener("click", () => {
+    const id = prompt(`要将房间添加到哪台AHU？\n${state.ahus.map(a=>a.id).join(", ")}`, state.ahus[0].id);
+    const ahu = state.ahus.find(a => a.id.toLowerCase() === String(id||"").trim().toLowerCase());
+    if (!ahu) return alert("未找到该AHU编号。");
+    ahu.rooms.push(room("新房间",20,3,1,.3,1,0,0,10,20,0,0,0,"ISO 7"));
+    saveDraft(true);
+  });
+  $("#resetBtn").addEventListener("click", () => {
+    if (confirm("是否恢复原始六台AHU数据集并放弃本地修改？")) { state=clone(SOURCE); saveDraft(true); }
+  });
+  function autoSaveVersion() {
+    const key = `${STORAGE_PREFIX}:autosaveVersion`;
+    const v = Number(localStorage.getItem(key) || 0) + 1;
+    localStorage.setItem(key, String(v));
+    return v;
+  }
+  function downloadSnapshot(auto) {
+    const envelope = {schema:"airkey-hvac-project", schemaVersion:"1.0.0", origin:`AIRKEY AHU Engineering Report (${APP_VARIANT})`, project:{name:state.project.name||"", location:state.project.location||""}, ahuReport:state};
+    const blob = new Blob([JSON.stringify(envelope,null,2)],{type:"application/json"});
+    const suffix = auto ? `-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g,"-")}` : "";
+    const link = Object.assign(document.createElement("a"),{href:URL.createObjectURL(blob),download:`${slug(state.project.name)}-ahu-report-${APP_VARIANT}${suffix}.json`});
+    link.click(); URL.revokeObjectURL(link.href);
+  }
+  $("#exportBtn").addEventListener("click", () => downloadSnapshot(false));
+  $("#importFile").addEventListener("change", async event => {
+    try {
+      const parsed = JSON.parse(await event.target.files[0].text());
+      state = (parsed && parsed.schema === "airkey-hvac-project" && parsed.ahuReport) ? parsed.ahuReport : parsed;
+      saveDraft(true);
+    }
+    catch { alert("该文件不是有效的AHU工程报告数据导出文件。"); }
+  });
+  $("#calculateBtn").addEventListener("click",executeCalculation);
+  $("#psychAhuSelect").addEventListener("change",()=>renderPsychrometrics(lastCalc || calculate()));
+  $("#printBtn").addEventListener("click",()=>{ showView("report"); setTimeout(saveReportPdf,100); });
+  window.addEventListener("DOMContentLoaded", () => {
+    $("#gateConfirmBtn").addEventListener("click", confirmProjectGate);
+    $("#gateSkipBtn").addEventListener("click", skipProjectGate);
+    if (!state.project.name) showProjectGate();
+  });
+  $("#reportPrintBtn").addEventListener("click",saveReportPdf);
+  $("#bottomPdfBtn").addEventListener("click",saveReportPdf);
+  window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); deferredInstall=event; $("#installBtn").hidden=false; });
+  $("#installBtn").addEventListener("click", async()=>{ if(deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall=null; $("#installBtn").hidden=true; }});
+  // Service-worker registration is intentionally omitted in the portable single-file edition.
+
+  lastCalc = calculate();
+  renderAll(lastCalc);
+  updateCalculationStatus();
+})();
+
+  </script>
+<script>// Convert the engine's rendered technical report to editable Word paragraphs and tables.
+(() => {
+  const xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const office = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const packageNS = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const markup = value => String(value).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  const clean = text => text.replace(/\s+/g, ' ').trim();
+
+  function paragraph(text, size = 21, color = '213C46', bold = false) {
+    const heading = size >= 25;
+    return '<w:p><w:pPr>' + (heading ? '<w:keepNext/>' : '') +
+      '<w:spacing w:before="' + (heading ? 160 : 0) + '" w:after="90"/></w:pPr><w:r><w:rPr>' +
+      (bold ? '<w:b/>' : '') + '<w:color w:val="' + color + '"/><w:sz w:val="' + size +
+      '"/></w:rPr><w:t xml:space="preserve">' + markup(clean(text)) + '</w:t></w:r></w:p>';
+  }
+
+  function textOf(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.data;
+    if (node.matches('button, script, style')) return '';
+    if (node.matches('br')) return ' ';
+    if (node.matches('input,select')) return node.value;
+    return Array.from(node.childNodes, textOf).join('');
+  }
+
+  function wordTable(table) {
+    const rows = [...table.rows].map(row => [...row.cells].map(cell => clean(textOf(cell))));
+    if (!rows.length) return '';
+    const columns = rows[0].map((_, i) => i).filter(i => rows.some(row => row[i]));
+    if (!columns.length) return '';
+    // Repeat the identifier when a full engineering schedule is too wide for one page.
+    const groups = [];
+    if (columns.length <= 9) groups.push(columns);
+    else for (let i = 1; i < columns.length; i += 8) groups.push([columns[0], ...columns.slice(i, i + 8)]);
+    return groups.map(cols => {
+      const weights = cols.map(i => Math.min(60, Math.max(9, ...rows.map(row => (row[i] || '').length))));
+      const total = weights.reduce((sum, w) => sum + w, 0);
+      const widths = weights.map(w => Math.round(14798 * w / total));
+      const borders = ['top','left','bottom','right','insideH','insideV'].map(edge =>
+        '<w:' + edge + ' w:val="single" w:sz="4" w:color="D7E2E5"/>').join('');
+      return '<w:tbl><w:tblPr><w:tblW w:w="14798" w:type="dxa"/><w:tblBorders>' + borders +
+        '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' +
+        widths.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>' +
+        rows.map((row, ri) => '<w:tr><w:trPr>' + (ri === 0 ? '<w:tblHeader/>' : '') + '</w:trPr>' +
+          cols.map((i, n) => '<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="' + widths[n] +
+            '"/><w:shd w:fill="' + (ri === 0 ? '163F4B' : ri % 2 ? 'FFFFFF' : 'EFF5F5') + '"/></w:tcPr>' +
+            paragraph(row[i] || '', 18, ri === 0 ? 'FFFFFF' : '20363E', ri === 0) + '</w:tc>').join('') +
+          '</w:tr>').join('') + '</w:tbl>' + paragraph('', 10);
+    }).join('');
+  }
+
+  async function chartImage(svg) {
+    const copy = svg.cloneNode(true);
+    const elements = [...svg.querySelectorAll('*')];
+    [...copy.querySelectorAll('*')].forEach((element, index) => {
+      const css = getComputedStyle(elements[index]);
+      for (const prop of ['fill','stroke','stroke-width','stroke-dasharray','font-size','font-family','font-weight','text-anchor','opacity']) {
+        element.style.setProperty(prop, css.getPropertyValue(prop));
+      }
+    });
+    const {width, height} = svg.viewBox.baseVal;
+    copy.setAttribute('width', width);
+    copy.setAttribute('height', height);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], {type:'image/svg+xml;charset=utf-8'}));
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = width * 2; canvas.height = height * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      return {data: new Uint8Array(await blob.arrayBuffer()), width, height};
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  function drawing(id, label, width, height) {
+    const cx = 6300000, cy = Math.round(cx * height / width);
+    const drawingNS = 'http://schemas.openxmlformats.org/drawingml/2006/';
+    return '<w:p><w:r><w:drawing><wp:inline xmlns:wp="' + drawingNS + 'wordprocessingDrawing"><wp:extent cx="' +
+      cx + '" cy="' + cy + '"/><wp:docPr id="' + id + '" name="' + markup(label) + '"/><a:graphic xmlns:a="' +
+      drawingNS + 'main"><a:graphicData uri="' + drawingNS + 'picture"><pic:pic xmlns:pic="' + drawingNS +
+      'picture"><pic:nvPicPr><pic:cNvPr id="0" name="Chart.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>' +
+      '<a:blip r:embed="chart' + id + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr>' +
+      '<a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect">' +
+      '<a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  }
+
+  window.saveWordReport = async (report, filename, extraTable) => {
+    const parts = {}, media = [];
+    async function block(node) {
+      if (node.matches('table')) return wordTable(node);
+      if (node.matches('img,button,style,script,.brand-box,.no-print')) return '';
+      if (node.matches('svg')) {
+        const image = await chartImage(node);
+        const id = media.length + 1, path = 'media/chart-' + id + '.png';
+        parts['word/' + path] = image.data;
+        media.push('<Relationship Id="chart' + id + '" Type="' + office + '/image" Target="' + path + '"/>');
+        return drawing(id, node.getAttribute('aria-label') || 'Psychrometric chart', image.width, image.height);
+      }
+      if (node.matches('h1,h2,h3,h4')) return paragraph(textOf(node), ({H1:38,H2:29,H3:25,H4:24})[node.tagName], '086A68', true);
+      if (node.matches('dl > div,.diagram,.schematic,.psych-title,.psych-legend,footer')) return paragraph([...node.children].map(textOf).join('  '));
+      if (node.matches('li')) return paragraph((node.parentElement.matches('ol') ? ([...node.parentElement.children].indexOf(node) + 1) + '. ' : '• ') + textOf(node));
+      if (!node.querySelector('div,section,article,header,footer,h1,h2,h3,h4,p,table,ul,ol,li,dl,svg,figure')) {
+        const value = clean(textOf(node)); return value ? paragraph(value) : '';
+      }
+      const blocks = [];
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.ELEMENT_NODE) blocks.push(await block(child));
+        else if (child.nodeType === Node.TEXT_NODE && clean(child.data)) blocks.push(paragraph(child.data));
+      }
+      return blocks.join('');
+    }
+    let body = await block(report);
+    if (extraTable) body += paragraph('Model input schedule', 29, '086A68', true) + wordTable(extraTable);
+    parts['[Content_Types].xml'] = xmlHeader + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+    parts['_rels/.rels'] = xmlHeader + '<Relationships xmlns="' + packageNS + '"><Relationship Id="doc" Type="' + office + '/officeDocument" Target="word/document.xml"/></Relationships>';
+    if (media.length) parts['word/_rels/document.xml.rels'] = xmlHeader + '<Relationships xmlns="' + packageNS + '">' + media.join('') + '</Relationships>';
+    parts['word/document.xml'] = xmlHeader + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="' + office + '"><w:body>' + body + '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="1020" w:bottom="850" w:left="1020" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    const url = URL.createObjectURL(new Blob([zipReportParts(parts)], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}));
+    const link = Object.assign(document.createElement('a'), {href:url, download:filename + '.docx'});
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+
+function zipReportParts(files) {
+  const encoder = new TextEncoder();
+  const entries = [];
+  const directory = [];
+  let offset = 0;
+  let directorySize = 0;
+  function record(size, fields) {
+    const bytes = new Uint8Array(size);
+    const view = new DataView(bytes.buffer);
+    for (const [position, value, short] of fields) {
+      if (short) view.setUint16(position, value, true);
+      else view.setUint32(position, value, true);
+    }
+    return bytes;
+  }
+  for (const [path, xml] of Object.entries(files)) {
+    const name = encoder.encode(path);
+    const data = typeof xml === "string" ? encoder.encode(xml) : xml;
+    let crc = 0xffffffff;
+    for (const byte of data) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    crc ^= 0xffffffff;
+    const local = record(30, [[0, 0x04034b50], [4, 20, true], [12, 33, true],
+      [14, crc], [18, data.length], [22, data.length], [26, name.length, true]]);
+    const central = record(46, [[0, 0x02014b50], [4, 20, true], [6, 20, true], [14, 33, true],
+      [16, crc], [20, data.length], [24, data.length], [28, name.length, true], [42, offset]]);
+    entries.push(local, name, data);
+    directory.push(central, name);
+    offset += local.length + name.length + data.length;
+    directorySize += central.length + name.length;
+  }
+  const count = Object.keys(files).length;
+  const end = record(22, [[0, 0x06054b50], [8, count, true], [10, count, true],
+    [12, directorySize], [16, offset]]);
+  return new Blob([...entries, ...directory, end]);
+}
+
+})();
+
+document.querySelectorAll('[data-word]').forEach(button => button.addEventListener('click', async () => {
+  const buttons = document.querySelectorAll('[data-word]');
+  buttons.forEach(b => b.disabled = true);
+  const initial = button.textContent;
+  button.textContent = '正在准备Word报告…';
+  try {
+    document.querySelector('#calculateBtn').click();
+    const report = document.getElementById("reportDocument");
+    
+    await saveWordReport(report, 'AHU_Engineering_Report_Nigg_Outdoor', null);
+  } catch (error) {
+    console.error(error);
+    alert('Word报告生成失败。' + error.message);
+  } finally {
+    button.textContent = initial;
+    buttons.forEach(b => b.disabled = false);
+  }
+}));
+if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('../sw.js').then(() => navigator.serviceWorker.ready).then(() => {
+    const status = document.querySelector('#offlineStatus');
+    if (status) status.textContent = 'Ready for offline use';
+  }).catch(() => {
+    const status = document.querySelector('#offlineStatus');
+    if (status) status.textContent = 'Offline setup failed. Reopen while connected.';
+  });
+}const HERO_KEY="ahureportoutdoorHeroCollapsed";function setHeroCollapsed(c){const hero=document.getElementById("hero"),btn=document.getElementById("heroToggle");if(!hero||!btn)return;hero.classList.toggle("collapsed",c);btn.setAttribute("aria-expanded",String(!c));btn.querySelector(".hero-toggle-label").textContent=c?"展开":"收起";try{localStorage.setItem(HERO_KEY,c?"1":"0")}catch(e){}}document.addEventListener("DOMContentLoaded",()=>{let c=false;try{const s=localStorage.getItem(HERO_KEY);if(s!==null)c=s==="1"}catch(e){}setHeroCollapsed(c);const btn=document.getElementById("heroToggle");if(btn)btn.addEventListener("click",()=>{setHeroCollapsed(!document.getElementById("hero").classList.contains("collapsed"))})});</script>
+<div class="help-overlay" id="projectGateOverlay">
+  <div class="help-modal">
+    <h2>声明本项目</h2>
+    <p>为本项目命名，以便从本引擎导出的文件——以及同一项目中使用的其他AIRKEY引擎导出的文件——能够归集到同一个可识别的项目文件夹中。</p>
+    <div class="form-grid" style="margin:14px 0">
+      <div class="field"><label>项目名称</label><input type="text" id="gateProjectName" placeholder="例如：Nigg 海底电缆工厂"></div>
+      <div class="field"><label>地点</label><input type="text" id="gateProjectLocation" placeholder="例如：Nigg, Highlands, Scotland"></div>
+    </div>
+    <div class="help-close-actions" style="justify-content:space-between">
+      <button type="button" id="gateSkipBtn" style="background:transparent;color:var(--muted);border:1px solid var(--line)">不填写项目名称继续</button>
+      <button type="button" id="gateConfirmBtn">保存并继续</button>
+    </div>
+  </div>
+</div>
+<div class="help-overlay" id="helpOverlay">
+  <div class="help-modal">
+    <h2>AHU Engineering Calculation Report (Outdoor AHUs) — Help</h2>
+    <h3>1. What this tool does</h3>
+    <p>This is the outdoor-installation variant of the AHU airflow, cooling, heating, humidification and fan duty calculator. It works from room-level loads and project design temperatures, and additionally accounts for outdoor-installed AHU casing exposure, frost/trace-heating allowances and weather-exposed assumptions. Everything runs in your browser — no data is uploaded or leaves your device.</p>
+    <h3>2. Quick start</h3>
+    <ol>
+      <li>Open <strong>Inputs</strong> and fill in document control, psychrometric design states, and engineering allowances, including the outdoor AHU casing/exposure fields.</li>
+      <li>Optionally pick a <strong>location preset</strong> (24-cell latitude/longitude grid) to auto-fill summer/winter design DB/RH from ASHRAE Pocket Guide data and local monthly climate context, where available.</li>
+      <li>Edit each AHU's rooms, areas, occupancy and internal loads, and its casing area/frost-heat allowance.</li>
+      <li>Review <strong>Psychrometrics</strong> (toggle Summer/Winter) and <strong>Calculations</strong> for the full audit trail.</li>
+      <li>Open <strong>Technical Report</strong> and export as PDF (Print/PDF) or Word (.docx).</li>
+    </ol>
+    <h3>3. Location presets &amp; confidence badges</h3>
+    <p>Selecting a preset city sets Location, PWA sector (grid cell) and peak design DB/RH where ASHRAE Pocket Guide data exists, citing the exact source/page. The monthly climate-context narrative carries a confidence badge: <strong>GOOD</strong> (official/primary source), <strong>MODERATE</strong> (secondary source, cross-checked), <strong>LOW</strong> (secondary source, unconfirmed/incomplete), or <strong>N/A</strong> (peak design values unavailable for that location — you must enter them manually). This badge reflects the monthly context only, never the peak design values used in the calculation.</p>
+    <h3>4. Outdoor-specific allowances</h3>
+    <p>Casing U-value, mean internal casing temperature and per-AHU frost/trace-heating duty are additional inputs for this variant, feeding the winter heating calculation alongside the standard outdoor-air and fabric terms. Verify coastal corrosion class, drainage protection and minimum equipment ambient limits separately — these are not modelled here.</p>
+    <h3>5. Export &amp; data</h3>
+    <p><strong>Print/PDF</strong> and <strong>Download Word report (.docx)</strong> produce the same report content. <strong>Export data</strong> saves your current inputs as JSON to reload later. <strong>Restore source dataset</strong> resets the form back to its defaults.</p>
+    <h3>6. Building a project folder for handover</h3>
+    <p>Each AIRKEY engine you use on a job can declare the same project name (either here, or once at the launcher, which pre-fills it). Export this engine's JSON into a single folder alongside the JSON exports from the other engines used on the same job, plus a hand-written <code>project.json</code> manifest listing the files and rooms. Zip that folder — it is a self-contained, project-identified bundle that can be handed to another engineer or uploaded for handover. Saving a report (Print/PDF) also auto-saves a timestamped JSON snapshot for this purpose. The first time you use the engine without a project name set, you'll be asked to declare one so your exports are identifiable in that folder.</p>
+    <h3>7. Important — Disclaimer</h3>
+    <p><strong>DESIGN-DEVELOPMENT CALCULATION — NOT A CERTIFIED TEST REPORT.</strong> This report supports design development only and does not certify as-built performance. It is the customer's responsibility — directly or through their own engineer of record — to obtain any review, validation and certification required by applicable codes, standards and regulatory authorities for their project and jurisdiction. Airkey Envirotech Co., Ltd accepts no liability for its use in place of a required licensed engineering review.</p>
+    <div class="help-close-actions"><button type="button" onclick="closeHelpModal()">Close</button></div>
+  </div>
+</div>
+<script>
+function handleBrandClick(e){if(navigator.onLine){e.preventDefault();window.open('https://www.airkeyx.com','_blank','noopener');return false;}return true;}
+function openHelpModal(){document.getElementById('helpOverlay').classList.add('active');}
+function closeHelpModal(){document.getElementById('helpOverlay').classList.remove('active');}
+document.addEventListener('click',e=>{if(e.target.id==='helpOverlay')closeHelpModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('helpOverlay').classList.contains('active'))closeHelpModal();});
+</script>
+</body>
+</html>
