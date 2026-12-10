@@ -602,6 +602,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
 
   function uid() { return Math.random().toString(36).slice(2, 10); }
   const clone = object => JSON.parse(JSON.stringify(object));
+  const slug = s => (s||"untitled-project").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"") || "untitled-project";
   const stored = localStorage.getItem(`${STORAGE_PREFIX}:data`);
   let state;
   try { state = stored ? JSON.parse(stored) : clone(SOURCE); } catch { state = clone(SOURCE); }
@@ -611,6 +612,32 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
     state = clone(SOURCE);
     localStorage.setItem(`${STORAGE_PREFIX}:data`, JSON.stringify(state));
     localStorage.setItem(`${STORAGE_PREFIX}:version`, String(DATA_VERSION));
+  }
+  (function seedProjectFromLauncher() {
+    try {
+      let seed = null;
+      if (window.AIRKEY_PROJECT) seed = window.AIRKEY_PROJECT;
+      else { const qp = new URLSearchParams(location.search); if (qp.has("project")) seed = {name:qp.get("project")||"", location:qp.get("location")||""}; }
+      if (seed && (!state.project.name || state.project.name === SOURCE.project.name)) {
+        state.project.name = seed.name || state.project.name;
+        state.project.location = seed.location || state.project.location;
+        localStorage.setItem(`${STORAGE_PREFIX}:data`, JSON.stringify(state));
+      }
+    } catch {}
+  })();
+  function showProjectGate() { $("#gateProjectName").value = state.project.name || ""; $("#gateProjectLocation").value = state.project.location || ""; $("#projectGateOverlay").classList.add("active"); }
+  function confirmProjectGate() {
+    const name = $("#gateProjectName").value.trim();
+    if (!name) { alert("Enter a project name, or choose \"Continue without a project name\"."); return; }
+    state.project.name = name;
+    state.project.location = $("#gateProjectLocation").value.trim();
+    localStorage.setItem(`${STORAGE_PREFIX}:data`, JSON.stringify(state));
+    $("#projectGateOverlay").classList.remove("active");
+    renderProjectInputs(calculate());
+  }
+  function skipProjectGate() {
+    if (!confirm("Continue without a project name? Files you export later will be harder to identify once collected with other engines' files in a shared project folder.")) return;
+    $("#projectGateOverlay").classList.remove("active");
   }
   let deferredInstall;
   let calculationDirty = false;
@@ -1268,6 +1295,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
   function saveReportPdf() {
     if (!lastCalc) lastCalc = calculate();
     renderReport(lastCalc);
+    downloadSnapshot(true);
     const originalTitle = document.title;
     document.title = `AHU_Engineering_Calculation_Report_Nigg_${APP_VARIANT}_${state.project.revision || "Draft"}`;
     window.print();
@@ -1308,18 +1336,36 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
   $("#resetBtn").addEventListener("click", () => {
     if (confirm("Restore the original six-AHU source dataset and discard local edits?")) { state=clone(SOURCE); saveDraft(true); }
   });
-  $("#exportBtn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
-    const link = Object.assign(document.createElement("a"),{href:URL.createObjectURL(blob),download:`ahu-engineering-report-nigg-${APP_VARIANT}-data.json`});
+  function autoSaveVersion() {
+    const key = `${STORAGE_PREFIX}:autosaveVersion`;
+    const v = Number(localStorage.getItem(key) || 0) + 1;
+    localStorage.setItem(key, String(v));
+    return v;
+  }
+  function downloadSnapshot(auto) {
+    const envelope = {schema:"airkey-hvac-project", schemaVersion:"1.0.0", origin:`AIRKEY AHU Engineering Report (${APP_VARIANT})`, project:{name:state.project.name||"", location:state.project.location||""}, ahuReport:state};
+    const blob = new Blob([JSON.stringify(envelope,null,2)],{type:"application/json"});
+    const suffix = auto ? `-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g,"-")}` : "";
+    const link = Object.assign(document.createElement("a"),{href:URL.createObjectURL(blob),download:`${slug(state.project.name)}-ahu-report-${APP_VARIANT}${suffix}.json`});
     link.click(); URL.revokeObjectURL(link.href);
-  });
+  }
+  $("#exportBtn").addEventListener("click", () => downloadSnapshot(false));
   $("#importFile").addEventListener("change", async event => {
-    try { state=JSON.parse(await event.target.files[0].text()); saveDraft(true); }
+    try {
+      const parsed = JSON.parse(await event.target.files[0].text());
+      state = (parsed && parsed.schema === "airkey-hvac-project" && parsed.ahuReport) ? parsed.ahuReport : parsed;
+      saveDraft(true);
+    }
     catch { alert("This file is not a valid AHU engineering report data export."); }
   });
   $("#calculateBtn").addEventListener("click",executeCalculation);
   $("#psychAhuSelect").addEventListener("change",()=>renderPsychrometrics(lastCalc || calculate()));
   $("#printBtn").addEventListener("click",()=>{ showView("report"); setTimeout(saveReportPdf,100); });
+  window.addEventListener("DOMContentLoaded", () => {
+    $("#gateConfirmBtn").addEventListener("click", confirmProjectGate);
+    $("#gateSkipBtn").addEventListener("click", skipProjectGate);
+    if (!state.project.name) showProjectGate();
+  });
   $("#reportPrintBtn").addEventListener("click",saveReportPdf);
   $("#bottomPdfBtn").addEventListener("click",saveReportPdf);
   window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); deferredInstall=event; $("#installBtn").hidden=false; });
@@ -1526,6 +1572,20 @@ if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
     if (status) status.textContent = 'Offline setup failed. Reopen while connected.';
   });
 }const HERO_KEY="ahureportoutdoorHeroCollapsed";function setHeroCollapsed(c){const hero=document.getElementById("hero"),btn=document.getElementById("heroToggle");if(!hero||!btn)return;hero.classList.toggle("collapsed",c);btn.setAttribute("aria-expanded",String(!c));btn.querySelector(".hero-toggle-label").textContent=c?"Expand":"Collapse";try{localStorage.setItem(HERO_KEY,c?"1":"0")}catch(e){}}document.addEventListener("DOMContentLoaded",()=>{let c=false;try{const s=localStorage.getItem(HERO_KEY);if(s!==null)c=s==="1"}catch(e){}setHeroCollapsed(c);const btn=document.getElementById("heroToggle");if(btn)btn.addEventListener("click",()=>{setHeroCollapsed(!document.getElementById("hero").classList.contains("collapsed"))})});</script>
+<div class="help-overlay" id="projectGateOverlay">
+  <div class="help-modal">
+    <h2>Declare this project</h2>
+    <p>Name this project so every file you export from this engine — and from any other AIRKEY engine used on the same job — can be collected into one identifiable project folder.</p>
+    <div class="form-grid" style="margin:14px 0">
+      <div class="field"><label>Project name</label><input type="text" id="gateProjectName" placeholder="e.g. Nigg Subsea Cable Factory"></div>
+      <div class="field"><label>Location</label><input type="text" id="gateProjectLocation" placeholder="e.g. Nigg, Highlands, Scotland"></div>
+    </div>
+    <div class="help-close-actions" style="justify-content:space-between">
+      <button type="button" id="gateSkipBtn" style="background:transparent;color:var(--muted);border:1px solid var(--line)">Continue without a project name</button>
+      <button type="button" id="gateConfirmBtn">Save &amp; continue</button>
+    </div>
+  </div>
+</div>
 <div class="help-overlay" id="helpOverlay">
   <div class="help-modal">
     <h2>AHU Engineering Calculation Report (Outdoor AHUs) — Help</h2>

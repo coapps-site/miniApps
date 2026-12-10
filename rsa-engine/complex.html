@@ -333,6 +333,14 @@
             <div class="panel-title">1. Room Identification & Metadata</div>
             <div class="input-grid">
                 <div class="input-group">
+                    <label>Project name</label>
+                    <input type="text" id="projectName" value="" placeholder="e.g. Nigg Subsea Cable Factory">
+                </div>
+                <div class="input-group">
+                    <label>Project location</label>
+                    <input type="text" id="projectLocation" value="" placeholder="e.g. Nigg, Highlands, Scotland">
+                </div>
+                <div class="input-group">
                     <label>Room ID / Tag</label>
                     <input type="text" id="roomId" value="RM-101">
                 </div>
@@ -786,7 +794,7 @@
             <p class="hint">Walkover Live Load L<sub>L</sub> is a <strong>load capacity rating only</strong>, confirming the ceiling can structurally bear occasional maintenance foot traffic &mdash; it is not a safe-access certification. Walking on this ceiling is not advisable unless specific fall arrest and edge protection arrangements (e.g. anchor points, guardrails, harnesses per site safety procedure) are in place for whoever accesses it. <strong>FFU/HEPA Filters</strong>, when applicable, are modelled at their <strong>full, un-diluted areal density</strong> (Unit Weight &divide; a standard 600&times;1200mm = 0.72m&sup2; module) and added into every per-member check (9, 10, 11, 12, 14, 23) as if that specific post, truss or hanger sits directly under the FFU zone &mdash; this tool has no spatial/plan layout to know which member actually does, so it assumes the worst case for all of them rather than diluting by the room-wide Coverage %, which is shown for reference only and does not reduce any check. For non-cleanroom modular rooms (no FFUs), other ceiling-grid equipment such as AC diffusion cassettes or grilles is typically hung from members spanning over the trusses rather than bearing on the ceiling grid directly &mdash; that generic case is already covered by Services Load Allocation (I<sub>2</sub>)/Ducting &amp; Cable Tray Load (q<sub>mep</sub>) above and needs no separate FFU-style treatment.</p>
         </div>
 
-        <button class="action-btn" onclick="runCompleteAnalysis()">RUN FULL ANALYSIS & GENERATE RSA REPORT</button>
+        <button class="action-btn" onclick="runAnalysisAndAutoSave()">RUN FULL ANALYSIS & GENERATE RSA REPORT</button>
     </div>
 
     <!-- REPORT EXPORT PREVIEW -->
@@ -1702,22 +1710,47 @@
         }
     }
 
-    function exportData() {
-        const blob = new Blob([JSON.stringify(collectState(), null, 2)], { type: "application/json" });
+    function slug(s) { return (s || "untitled-project").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "untitled-project"; }
+    function autoSaveVersion() {
+        const key = "rsaEngineComplexAutosaveVersion";
+        const v = Number(localStorage.getItem(key) || 0) + 1;
+        localStorage.setItem(key, String(v));
+        return v;
+    }
+    function downloadSnapshot(auto) {
+        const state = collectState();
         const roomId = document.getElementById("roomId").value || "room";
+        const envelope = { schema: "airkey-hvac-project", schemaVersion: "1.0.0", origin: "AIRKEY RSA Structural Engine (Complex Arrangement)", project: { name: document.getElementById("projectName").value || "", location: document.getElementById("projectLocation").value || "" }, rsa: state };
+        const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: "application/json" });
+        const suffix = auto ? `-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g, "-")}` : "";
         const link = Object.assign(document.createElement("a"), {
             href: URL.createObjectURL(blob),
-            download: "rsa-engine-" + roomId.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json"
+            download: slug(document.getElementById("projectName").value) + "-rsa-complex-" + roomId.toLowerCase().replace(/[^a-z0-9]+/g, "-") + suffix + ".json"
         });
         link.click();
         URL.revokeObjectURL(link.href);
+    }
+    function exportData() { downloadSnapshot(false); }
+    function showProjectGate() { document.getElementById("gateProjectName").value = document.getElementById("projectName").value || ""; document.getElementById("gateProjectLocation").value = document.getElementById("projectLocation").value || ""; document.getElementById("projectGateOverlay").classList.add("active"); }
+    function confirmProjectGate() {
+        const name = document.getElementById("gateProjectName").value.trim();
+        if (!name) { alert("Enter a project name, or choose \"Continue without a project name\"."); return; }
+        document.getElementById("projectName").value = name;
+        document.getElementById("projectLocation").value = document.getElementById("gateProjectLocation").value.trim();
+        saveDraft();
+        document.getElementById("projectGateOverlay").classList.remove("active");
+    }
+    function skipProjectGate() {
+        if (!confirm("Continue without a project name? Files you export later will be harder to identify once collected with other engines' files in a shared project folder.")) return;
+        document.getElementById("projectGateOverlay").classList.remove("active");
     }
 
     function importData(file) {
         const reader = new FileReader();
         reader.onload = () => {
             try {
-                const data = JSON.parse(reader.result);
+                const parsed = JSON.parse(reader.result);
+                const data = (parsed && parsed.schema === "airkey-hvac-project" && parsed.rsa) ? parsed.rsa : parsed;
                 if (!data || typeof data !== "object" || !("_vertices" in data) || !("coreThickness" in data)) {
                     alert("This file is not a valid RSA Structural Engine (Complex Arrangement) data export.");
                     return;
@@ -1748,6 +1781,17 @@
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
             if (saved) applyState(saved);
         } catch (e) { /* ignore corrupt draft */ }
+        try {
+            let seed = null;
+            if (window.AIRKEY_PROJECT) seed = window.AIRKEY_PROJECT;
+            else { const qp = new URLSearchParams(location.search); if (qp.has("project")) seed = { name: qp.get("project") || "", location: qp.get("location") || "" }; }
+            if (seed && !document.getElementById("projectName").value) {
+                document.getElementById("projectName").value = seed.name || "";
+                document.getElementById("projectLocation").value = seed.location || "";
+                saveDraft();
+            }
+        } catch (e) {}
+        if (!document.getElementById("projectName").value) showProjectGate();
         updateFootprintUI();
         updateSupportConditionUI();
         updateImpactUI();
@@ -1842,6 +1886,12 @@
         { id: 'ffuCoverage', label: 'FFU Coverage (%)', min: 0, max: 100, requiredIf: () => document.getElementById('considerFFU').value === 'yes' && document.getElementById('ffuCoverageMode').value === 'percent' },
         { id: 'ffuCount', label: 'Total FFU Count', min: 0, requiredIf: () => document.getElementById('considerFFU').value === 'yes' && document.getElementById('ffuCoverageMode').value === 'count' },
     ];
+    function runAnalysisAndAutoSave() {
+        const coreProblems = validateCoreInputs();
+        runCompleteAnalysis();
+        if (coreProblems.length === 0) downloadSnapshot(true);
+    }
+
     function validateCoreInputs() {
         const problems = [];
         CORE_VALIDATION_RULES.forEach(rule => {
@@ -3211,6 +3261,20 @@
 
 </script>
 
+<div class="help-overlay" id="projectGateOverlay">
+  <div class="help-modal">
+    <h2>Declare this project</h2>
+    <p>Name this project so the room file you export from this engine — and from any other AIRKEY engine used on the same job — can be collected into one identifiable project folder.</p>
+    <div style="margin:14px 0;display:flex;flex-direction:column;gap:10px">
+      <label style="font-size:12px;color:var(--text-muted)">Project name<input type="text" id="gateProjectName" placeholder="e.g. Nigg Subsea Cable Factory" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--border)"></label>
+      <label style="font-size:12px;color:var(--text-muted)">Location<input type="text" id="gateProjectLocation" placeholder="e.g. Nigg, Highlands, Scotland" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--border)"></label>
+    </div>
+    <div class="help-close-actions" style="justify-content:space-between">
+      <button type="button" onclick="skipProjectGate()" style="background:transparent;color:var(--text-muted);border:1px solid var(--border)">Continue without a project name</button>
+      <button type="button" onclick="confirmProjectGate()">Save &amp; continue</button>
+    </div>
+  </div>
+</div>
 <div class="help-overlay" id="helpOverlay">
     <div class="help-modal">
         <h2>RSA Structural Engine — Help</h2>

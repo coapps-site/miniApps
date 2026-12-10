@@ -331,6 +331,14 @@
             <div class="panel-title">1. 房间标识与元数据</div>
             <div class="input-grid">
                 <div class="input-group">
+                    <label>项目名称</label>
+                    <input type="text" id="projectName" value="" placeholder="例如：Nigg 海底电缆工厂">
+                </div>
+                <div class="input-group">
+                    <label>项目地点</label>
+                    <input type="text" id="projectLocation" value="" placeholder="例如：Nigg, Highlands, Scotland">
+                </div>
+                <div class="input-group">
                     <label>房间编号/标签</label>
                     <input type="text" id="roomId" value="RM-101">
                 </div>
@@ -814,7 +822,7 @@
             <p class="hint">可踩踏活荷载 L<sub>L</sub> 仅为<strong>承载能力等级</strong>，用于确认吊顶在结构上能够承受偶尔的维护踩踏荷载 &mdash; 并非安全通行认证。除非为进入人员配备了专门的防坠落及边缘防护措施（如锚固点、护栏、按现场安全规程配备的安全带），否则不建议在此吊顶上行走。<strong>FFU/HEPA过滤器</strong>（如适用）按其<strong>全额、未经折减的面密度</strong>建模（单元重量 &divide; 标准600&times;1200mm = 0.72m&sup2;模块），并计入每一个构件级核验项（9、10、11、12、14、23），视同该特定立柱、桁架或吊杆恰好位于FFU区域正下方 &mdash; 由于本工具没有空间平面布局信息以判断具体是哪个构件，因此对所有构件均采用最不利假设，而不按全室覆盖率折减；覆盖率仅供参考，不会降低任何核验结果。对于非洁净室的模块化房间（无FFU），其他吊顶设备如空调散流器或风口通常悬挂于跨越桁架的构件上，而非直接承载于吊顶龙骨 &mdash; 此通用情况已由上方的设备管线荷载分配（I<sub>2</sub>）/风管及电缆桥架荷载（q<sub>mep</sub>）覆盖，无需单独按FFU方式处理。</p>
         </div>
 
-        <button class="action-btn" onclick="runCompleteAnalysis()">运行完整分析并生成RSA报告</button>
+        <button class="action-btn" onclick="runAnalysisAndAutoSave()">运行完整分析并生成RSA报告</button>
     </div>
 
     <!-- REPORT EXPORT PREVIEW -->
@@ -1682,22 +1690,52 @@
         }
     }
 
-    function exportData() {
-        const blob = new Blob([JSON.stringify(collectState(), null, 2)], { type: "application/json" });
+    function slug(s) { return (s || "untitled-project").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "untitled-project"; }
+    function autoSaveVersion() {
+        const key = "rsaEngineZhAutosaveVersion";
+        const v = Number(localStorage.getItem(key) || 0) + 1;
+        localStorage.setItem(key, String(v));
+        return v;
+    }
+    function downloadSnapshot(auto) {
+        const state = collectState();
         const roomId = document.getElementById("roomId").value || "room";
+        const envelope = { schema: "airkey-hvac-project", schemaVersion: "1.0.0", origin: "AIRKEY RSA Structural Engine", project: { name: document.getElementById("projectName").value || "", location: document.getElementById("projectLocation").value || "" }, rsa: state };
+        const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: "application/json" });
+        const suffix = auto ? `-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g, "-")}` : "";
         const link = Object.assign(document.createElement("a"), {
             href: URL.createObjectURL(blob),
-            download: "rsa-engine-" + roomId.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json"
+            download: slug(document.getElementById("projectName").value) + "-rsa-" + roomId.toLowerCase().replace(/[^a-z0-9]+/g, "-") + suffix + ".json"
         });
         link.click();
         URL.revokeObjectURL(link.href);
+    }
+    function exportData() { downloadSnapshot(false); }
+    function showProjectGate() { document.getElementById("gateProjectName").value = document.getElementById("projectName").value || ""; document.getElementById("gateProjectLocation").value = document.getElementById("projectLocation").value || ""; document.getElementById("projectGateOverlay").classList.add("active"); }
+    function confirmProjectGate() {
+        const name = document.getElementById("gateProjectName").value.trim();
+        if (!name) { alert("请输入项目名称，或选择“不填写项目名称继续”。"); return; }
+        document.getElementById("projectName").value = name;
+        document.getElementById("projectLocation").value = document.getElementById("gateProjectLocation").value.trim();
+        saveDraft();
+        document.getElementById("projectGateOverlay").classList.remove("active");
+    }
+    function skipProjectGate() {
+        if (!confirm("是否不填写项目名称继续？后续导出的文件在与其他引擎的文件汇总到同一项目文件夹时将更难识别。")) return;
+        document.getElementById("projectGateOverlay").classList.remove("active");
+    }
+    function runAnalysisAndAutoSave() {
+        const coreProblems = validateCoreInputs();
+        runCompleteAnalysis();
+        if (coreProblems.length === 0) downloadSnapshot(true);
     }
 
     function importData(file) {
         const reader = new FileReader();
         reader.onload = () => {
             try {
-                const data = JSON.parse(reader.result);
+                const parsed = JSON.parse(reader.result);
+                const data = (parsed && parsed.schema === "airkey-hvac-project" && parsed.rsa) ? parsed.rsa : parsed;
                 if (!data || typeof data !== "object" || !("roomLength" in data) || !("coreThickness" in data)) {
                     alert("该文件不是有效的RSA结构工程引擎数据导出文件。");
                     return;
@@ -1728,6 +1766,17 @@
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
             if (saved) applyState(saved);
         } catch (e) { /* ignore corrupt draft */ }
+        try {
+            let seed = null;
+            if (window.AIRKEY_PROJECT) seed = window.AIRKEY_PROJECT;
+            else { const qp = new URLSearchParams(location.search); if (qp.has("project")) seed = { name: qp.get("project") || "", location: qp.get("location") || "" }; }
+            if (seed && !document.getElementById("projectName").value) {
+                document.getElementById("projectName").value = seed.name || "";
+                document.getElementById("projectLocation").value = seed.location || "";
+                saveDraft();
+            }
+        } catch (e) {}
+        if (!document.getElementById("projectName").value) showProjectGate();
         updateRoomShapeUI();
         updateSupportConditionUI();
         updateImpactUI();
@@ -3261,6 +3310,20 @@
 
 </script>
 
+<div class="help-overlay" id="projectGateOverlay">
+  <div class="help-modal">
+    <h2>声明本项目</h2>
+    <p>为本项目命名，以便从本引擎导出的房间文件——以及同一项目中使用的其他AIRKEY引擎导出的文件——能够归集到同一个可识别的项目文件夹中。</p>
+    <div style="margin:14px 0;display:flex;flex-direction:column;gap:10px">
+      <label style="font-size:12px;color:var(--text-muted)">项目名称<input type="text" id="gateProjectName" placeholder="例如：Nigg 海底电缆工厂" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--border)"></label>
+      <label style="font-size:12px;color:var(--text-muted)">地点<input type="text" id="gateProjectLocation" placeholder="例如：Nigg, Highlands, Scotland" style="display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--border)"></label>
+    </div>
+    <div class="help-close-actions" style="justify-content:space-between">
+      <button type="button" onclick="skipProjectGate()" style="background:transparent;color:var(--text-muted);border:1px solid var(--border)">不填写项目名称继续</button>
+      <button type="button" onclick="confirmProjectGate()">保存并继续</button>
+    </div>
+  </div>
+</div>
 <div class="help-overlay" id="helpOverlay">
     <div class="help-modal">
         <h2>RSA 结构验算引擎 — 帮助</h2>
