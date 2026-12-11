@@ -93,8 +93,8 @@ footer.credit{margin-top:40px;padding-top:16px;border-top:1px solid var(--l);fon
     <p>颗粒物模型根据颗粒稀释、散热与换气次数要求，确定每个房间的控制性风量。AHU 工程报告与服务流体引擎据此确定空气处理机组的风侧与水侧负荷。空气网络引擎与空气流量引擎随后使用 AHU 的负荷数据，进行风管分配与房间压差校验。RSA 结构引擎为独立计算 —— 仅与颗粒物模型共享房间几何信息。</p>
     <h3>3. 打开某个引擎</h3>
     <p>点击上方任意卡片即可打开对应引擎。在联网的网页会话中，它会作为独立页面打开；在下载的离线副本中，它会在本页内直接打开，无需网络连接。每个引擎都有自己的应用内帮助按钮，提供该工具的具体说明。</p>
-    <h3>4. 安装以供离线使用</h3>
-    <p>通过 HTTPS 访问时，本页面会注册一个 Service Worker，使其在首次加载后即可在无网络连接的情况下继续使用。您也可以直接保存此文件本身（例如使用"网页另存为"）以获得完全离线、自包含的副本 —— 标题下方的状态行会显示离线访问是否已就绪。</p>
+    <h3>4. 安装以供离线使用（在支持的浏览器上为附加功能）</h3>
+    <p>本工具始终可作为普通网页直接使用，无需安装。在支持的浏览器（如桌面版及安卓版 Chrome/Edge 等较新的 Chromium 内核浏览器）中通过 HTTPS 访问时，本页面还会额外注册一个 Service Worker，使其在首次加载后即可在无网络连接的情况下继续使用；标题下方的状态行会显示离线访问是否已就绪。请注意：微信内置浏览器及部分国产安卓浏览器/系统内置浏览器（如因未随 Google Play 服务更新而停留在较旧内核版本的机型）可能不支持"添加到主屏幕"的真正安装与离线缓存——这些环境下本工具仍可正常使用，只是不会出现安装提示或离线缓存功能。如遇此情况，也可直接保存此文件本身（例如使用"网页另存为"）以获得完全离线、自包含的副本。</p>
     <h3>5. 更新</h3>
     <p>联网托管的版本会在重新加载时自动更新。已保存/离线的副本不会自动更新 —— 如需获取最新的引擎修复与数据，请定期重新下载。已安装（可离线使用）的副本会在后台检查更新，并在您下次重新加载时应用更新，因此偶尔重新加载各引擎的 PWA 有助于获取最新修复。</p>
     <h3>6. 项目声明与交接</h3>
@@ -204,10 +204,10 @@ if (['https:','http:'].includes(location.protocol)) {
    const el=document.createElement('link');el.rel=rel;el.href=href;document.head.append(el);
  }
  const status=document.getElementById('offlineStatus');
- status.textContent='正在准备离线访问…';
+ status.textContent='本工具可直接在线使用；正在检查离线安装是否可用…';
  if ('serviceWorker' in navigator) {
    navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready)
-   .then(() => status.textContent='已可离线使用')
-   .catch(() => status.textContent='离线设置失败，请在联网状态下重新打开。');
- } else status.textContent='请使用 HTTPS 或 localhost 以启用安装。';
+   .then(() => status.textContent='已可离线使用（可安装到主屏幕）')
+   .catch(() => status.textContent='当前浏览器不支持离线安装，但本工具仍可正常在线使用。');
+ } else status.textContent='当前浏览器不支持离线安装（如微信内置浏览器、部分国产安卓浏览器），但本工具仍可正常在线使用。';
 } else startEmbedded();</script></body></html>
