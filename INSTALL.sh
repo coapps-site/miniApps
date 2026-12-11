@@ -3,6 +3,17 @@ set -e
 cd "$(dirname "$0")"
 PORT=8080
 
+if [ -f "index.html" ]; then
+    ENTRY="index.html"
+elif [ -f "air-zh/index.html" ]; then
+    ENTRY="air-zh/index.html"
+else
+    echo "Could not find index.html or air-zh/index.html in this folder."
+    echo "Please run this script from the folder where you extracted the .zip."
+    read -r -p "Press Enter to exit..." _
+    exit 1
+fi
+
 echo "============================================"
 echo " AIRKEY Calculation Engines - Local Install"
 echo "============================================"
@@ -40,7 +51,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 sleep 2
-URL="http://localhost:$PORT/air-zh/index.html"
+URL="http://localhost:$PORT/$ENTRY"
 if command -v open >/dev/null 2>&1; then
     open "$URL"
 elif command -v xdg-open >/dev/null 2>&1; then

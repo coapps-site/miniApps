@@ -3,6 +3,17 @@ setlocal
 cd /d "%~dp0"
 set PORT=8080
 
+if exist "index.html" (
+    set ENTRY=index.html
+) else if exist "air-zh\index.html" (
+    set ENTRY=air-zh/index.html
+) else (
+    echo Could not find index.html or air-zh\index.html in this folder.
+    echo Please run this file from the folder where you extracted the .zip.
+    pause
+    exit /b 1
+)
+
 echo ============================================
 echo  AIRKEY Calculation Engines - Local Install
 echo ============================================
@@ -45,11 +56,11 @@ exit /b 1
 :openbrowser
 echo Waiting for the server to start...
 timeout /t 2 /nobreak >nul
-start "" http://localhost:%PORT%/air-zh/index.html
+start "" http://localhost:%PORT%/%ENTRY%
 
 echo.
 echo If your browser did not open automatically, visit this address:
-echo   http://localhost:%PORT%/air-zh/index.html
+echo   http://localhost:%PORT%/%ENTRY%
 echo.
 echo To install as an app: look for an "Install" icon in the address
 echo bar, or the browser menu's "Install app" / "Add to Home Screen"

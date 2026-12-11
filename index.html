@@ -93,8 +93,9 @@ footer.credit{margin-top:40px;padding-top:16px;border-top:1px solid var(--l);fon
     <p>Particle Model sets the governing required airflow per room from particle dilution, heat and scheduled-ACH criteria. AHU Report and Service Fluid size the air handler's air-side and water-side duty from that output. Air Network and Air Flow then consume the AHU's duty figures for duct distribution and room-pressure verification. The RSA Structural Engine is independent — it only shares room geometry with Particle Model.</p>
     <h3>3. Opening an engine</h3>
     <p>Click any card above to open that engine. On a hosted web session it opens as its own page; in a downloaded/offline copy of this file it opens inline without needing a network connection. Each engine has its own in-app Help button with details specific to that tool.</p>
-    <h3>4. Installing for offline use</h3>
-    <p>When served over HTTPS, this page registers a service worker so it keeps working without a connection once it has loaded at least once. You can also save this file itself (e.g. "Save Page As") for a fully offline, self-contained copy — the status line under the title shows whether offline access is ready.</p>
+    <h3>4. Installing for offline use (a bonus on supported browsers)</h3>
+    <p>This tool always works as a regular web page, no installation required. When served over HTTPS in a supported browser (desktop and Android Chrome/Edge and other reasonably current Chromium-based browsers), this page also registers a service worker so it keeps working without a connection once it has loaded at least once — the status line under the title shows whether offline access is ready. Some browsers and in-app/embedded webviews don't support "Add to Home Screen" install or offline caching at all; the tool still works normally there, it just won't offer an install prompt or offline cache. You can also save this file itself (e.g. "Save Page As") for a fully offline, self-contained copy.</p>
+    <p><strong>About a downloaded .zip:</strong> opening this file directly from inside a .zip (the address bar starts with <code>file://</code>) always blocks install and offline caching — this is a security rule enforced by every browser, not a defect in this tool. A bundled <code>INSTALL.bat</code> (Windows) or <code>INSTALL.sh</code> (macOS/Linux) file starts a local web server on this machine and opens the tool automatically; install and offline caching work normally over <code>http://localhost</code>. The first run needs Python or Node.js already installed (most computers already have one of these).</p>
     <h3>5. Updates</h3>
     <p>A hosted copy updates automatically on reload. A saved/offline copy does not — download it again periodically if you want the latest engine fixes and data. An installed (offline-ready) copy checks for updates in the background and applies them on your next reload, so reloading each engine's PWA from time to time is worth doing to pick up fixes.</p>
     <h3>6. Project declaration &amp; handover</h3>
@@ -204,10 +205,10 @@ if (['https:','http:'].includes(location.protocol)) {
    const el=document.createElement('link');el.rel=rel;el.href=href;document.head.append(el);
  }
  const status=document.getElementById('offlineStatus');
- status.textContent='Preparing offline access…';
+ status.textContent='Works online right now; checking if offline install is available…';
  if ('serviceWorker' in navigator) {
    navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready)
-   .then(() => status.textContent='Ready for offline use')
-   .catch(() => status.textContent='Offline setup failed. Reopen while connected.');
- } else status.textContent='Use HTTPS or localhost to install.';
+   .then(() => status.textContent='Ready for offline use (installable to your home screen)')
+   .catch(() => status.textContent="This browser doesn't support offline install, but the tool still works normally online.");
+ } else status.textContent="This browser doesn't support offline install (common in some in-app/embedded browsers), but the tool still works normally online.";
 } else startEmbedded();</script></body></html>
