@@ -1,6 +1,6 @@
 const base = self.registration.scope;
 const prefix = 'airkey-suite-zh:' + base + ':';
-const cacheName = prefix + 'ui-copy-179695';
+const cacheName = prefix + 'install-note-1';
 const paths = [
   "icon-192.png",
   "icon-512.png",
