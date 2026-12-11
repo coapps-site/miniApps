@@ -12,7 +12,7 @@ and zip it.
 
 Declare a project name once, either:
 
-- at the launcher (`index.html`), in the **Project declaration** panel —
+- at the launcher (`en/index.html`), in the **Project declaration** panel —
   opening any engine from the launcher then pre-fills that name, or
 - directly inside each engine's own project name/location field.
 

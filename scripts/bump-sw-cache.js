@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const swPath = path.resolve(__dirname, '..', 'sw.js');
+const swPath = path.resolve(__dirname, '..', 'en', 'sw.js');
 const version = (process.argv[2] || crypto.randomBytes(7).toString('hex')).slice(0, 14);
 
 let sw = fs.readFileSync(swPath, 'utf8');

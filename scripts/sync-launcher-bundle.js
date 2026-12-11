@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Regenerates index.html's embedded offline bundle (the <script type="application/json"
+// Regenerates en/index.html's embedded offline bundle (the <script type="application/json"
 // id="pages"> blob used by the file:// / downloaded-copy code path) from the current
 // content of the five AIRKEY engine files. Run this any time one of those files changes,
 // or let CI run it automatically before every deploy (see .github/workflows/deploy-pages.yml)
@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const indexPath = path.join(root, 'index.html');
+const indexPath = path.join(root, 'en', 'index.html');
 
 const files = {
   'ahu-report': 'ahu-report/index.html',
