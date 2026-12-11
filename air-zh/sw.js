@@ -1,6 +1,6 @@
 const base = self.registration.scope;
 const prefix = 'airkey-suite-zh:' + base + ':';
-const cacheName = prefix + 'manual-1796946';
+const cacheName = prefix + 'pwa-id-fix-179';
 const paths = [
   "icon-192.png",
   "icon-512.png",

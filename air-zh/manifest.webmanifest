@@ -1,7 +1,7 @@
 {
   "name": "AIRKEY 计算引擎",
   "short_name": "AIR-ZH",
-  "id": "./",
+  "id": "https://coapps-site.github.io/miniApps/air-zh/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

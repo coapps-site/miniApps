@@ -1,7 +1,7 @@
 {
   "name": "AIRKEY AHU Service Fluid Network Engine",
   "short_name": "AIRKEY SF",
-  "id": "./",
+  "id": "https://coapps-site.github.io/miniApps/service-fluid/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

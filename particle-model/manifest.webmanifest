@@ -1,7 +1,7 @@
 {
   "name": "Subsea Cable Particle Model",
   "short_name": "AIRKEY PM",
-  "id": "./",
+  "id": "https://coapps-site.github.io/miniApps/particle-model/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,7 +1,7 @@
 {
   "name": "AIRKEY Air Flow Engine",
   "short_name": "AIRKEY AF",
-  "id": "./",
+  "id": "https://coapps-site.github.io/miniApps/air-flow/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rsa-engine-v3';
+const CACHE_NAME = 'rsa-engine-v4';
 const PRECACHE_URLS = [
   './',
   './index.html',

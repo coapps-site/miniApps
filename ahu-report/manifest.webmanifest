@@ -1,7 +1,7 @@
 {
   "name": "AHU Engineering Calculation Report",
   "short_name": "AIRKEY AH",
-  "id": "./",
+  "id": "https://coapps-site.github.io/miniApps/ahu-report/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,7 +1,7 @@
 {
   "name": "AIRKEY Calculation Engines",
   "short_name": "AIR",
-  "id": "./",
+  "id": "https://coapps-site.github.io/miniApps/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

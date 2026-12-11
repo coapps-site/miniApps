@@ -4,7 +4,7 @@
   "description": "Structural, thermal and dynamic verification engine for cleanroom sandwich-panel wall and ceiling systems.",
   "start_url": "./index.html",
   "scope": "./",
-  "id": "./",
+  "id": "https://coapps-site.github.io/miniApps/rsa-engine/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#eef3f4",
