@@ -1,6 +1,6 @@
 const base = self.registration.scope;
 const prefix = 'airkey-suite:' + base + ':';
-const cacheName = prefix + 'install-note-1';
+const cacheName = prefix + 'new-icons-1796';
 const paths = [
   "ahu-report/icon-192.png",
   "ahu-report/icon-512.png",
