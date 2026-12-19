@@ -1,6 +1,6 @@
 const base = self.registration.scope;
 const prefix = 'airkey-suite-zh:' + base + ':';
-const cacheName = prefix + 'qr-1797701199';
+const cacheName = prefix + 'qr-logo-179770';
 const paths = [
   "icon-192.png",
   "icon-512.png",
