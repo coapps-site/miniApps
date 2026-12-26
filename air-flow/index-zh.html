@@ -189,7 +189,7 @@ function slug(s){return (s||'untitled-project').toLowerCase().replace(/[^a-z0-9]
 function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
 function exportJSON(){downloadSnapshot(false)}
 function autoSaveVersion(){const key='airkeyFlowAutosaveVersion';const v=Number(localStorage.getItem(key)||0)+1;localStorage.setItem(key,String(v));return v}
-function downloadSnapshot(auto){let data={schema:'airkey-hvac-project',schemaVersion:'1.0.0',origin:'AIRKEY Air Flow Engine',project:project,operatingMode:$('#mode').value,rooms:rooms,links:links,airFlow:{rooms:rooms,links:links}};let suffix=auto?`-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g,'-')}`:'';download(JSON.stringify(data,null,2),slug(project.name)+'-air-flow'+suffix+'.json','application/json')}
+function downloadSnapshot(auto){let data={schema:'airkey-hvac-project',schemaVersion:'1.0.0',runId:(Date.now().toString(36)+Math.random().toString(36).slice(2,8)),generatedAt:new Date().toISOString(),standardsBasis:['Orifice/leakage power-law room-pressurization model'],origin:'AIRKEY Air Flow Engine',project:project,operatingMode:$('#mode').value,rooms:rooms,links:links,airFlow:{rooms:rooms,links:links}};let suffix=auto?`-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g,'-')}`:'';download(JSON.stringify(data,null,2),slug(project.name)+'-air-flow'+suffix+'.json','application/json')}
 function calcAndAutoSave(){calc();downloadSnapshot(true)}
 function download(s,n,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:t}));a.download=n;a.click();URL.revokeObjectURL(a.href)}
 function importClick(){$('#file').value='';$('#file').click()}

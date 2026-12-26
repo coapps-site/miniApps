@@ -1354,7 +1354,7 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
     return v;
   }
   function downloadSnapshot(auto) {
-    const envelope = {schema:"airkey-hvac-project", schemaVersion:"1.0.0", origin:`AIRKEY AHU Engineering Report (${APP_VARIANT})`, project:{name:state.project.name||"", location:state.project.location||""}, ahuReport:state};
+    const envelope = {schema:"airkey-hvac-project", schemaVersion:"1.0.0", runId:(Date.now().toString(36)+Math.random().toString(36).slice(2,8)), generatedAt:new Date().toISOString(), standardsBasis:["ASHRAE Handbook -- Fundamentals (psychrometrics)","ASHRAE Handbook -- HVAC Systems and Equipment (AHU coil/fan sizing)"], origin:`AIRKEY AHU Engineering Report (${APP_VARIANT})`, project:{name:state.project.name||"", location:state.project.location||""}, ahuReport:state};
     const blob = new Blob([JSON.stringify(envelope,null,2)],{type:"application/json"});
     const suffix = auto ? `-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g,"-")}` : "";
     const link = Object.assign(document.createElement("a"),{href:URL.createObjectURL(blob),download:`${slug(state.project.name)}-ahu-report-${APP_VARIANT}${suffix}.json`});

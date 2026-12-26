@@ -1,6 +1,6 @@
 const base = self.registration.scope;
 const prefix = 'airkey-suite:' + base + ':';
-const cacheName = prefix + 'p2-1798295453';
+const cacheName = prefix + 'gov-1798295735';
 const paths = [
   "../ahu-report/icon-192.png",
   "../ahu-report/icon-512.png",

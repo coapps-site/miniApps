@@ -1720,7 +1720,7 @@
     function downloadSnapshot(auto) {
         const state = collectState();
         const roomId = document.getElementById("roomId").value || "room";
-        const envelope = { schema: "airkey-hvac-project", schemaVersion: "1.0.0", origin: "AIRKEY RSA Structural Engine (Complex Arrangement)", project: { name: document.getElementById("projectName").value || "", location: document.getElementById("projectLocation").value || "" }, rsa: state };
+        const envelope = { schema: "airkey-hvac-project", schemaVersion: "1.0.0", runId: (Date.now().toString(36)+Math.random().toString(36).slice(2,8)), generatedAt: new Date().toISOString(), standardsBasis: ["EN 1990 -- basis of structural design", "Classical sandwich-beam theory (Allen/Plantema)"], origin: "AIRKEY RSA Structural Engine (Complex Arrangement)", project: { name: document.getElementById("projectName").value || "", location: document.getElementById("projectLocation").value || "" }, rsa: state };
         const blob = new Blob([JSON.stringify(envelope, null, 2)], { type: "application/json" });
         const suffix = auto ? `-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g, "-")}` : "";
         const link = Object.assign(document.createElement("a"), {

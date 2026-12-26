@@ -425,7 +425,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
 });
 function collectState() {
   return {
-    schema: 'airkey-hvac-project', schemaVersion: '1.0.0', origin: 'AIRKEY Impact Assessment Engine',
+    schema: 'airkey-hvac-project', schemaVersion: '1.0.0', runId: (Date.now().toString(36)+Math.random().toString(36).slice(2,8)), generatedAt: new Date().toISOString(), standardsBasis: ['GB 50009-2012 cl.10.3.2 formula structure (forklift, parameters adapted from EN)', 'EN 1991-1-7 Annex C.2.2(1) -- MEWP soft impact', 'Steeves & Fleck (2004) -- core indentation (adapted)', 'Ardelmann & Naujoks (2025) -- core shear dispersion (adapted)'], origin: 'AIRKEY Impact Assessment Engine',
     project: { name: document.getElementById('roomId').value },
     impactAssessment: {
       source: document.getElementById('sourceSeg').querySelector('.active').dataset.v,
