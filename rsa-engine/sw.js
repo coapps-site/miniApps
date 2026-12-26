@@ -1,4 +1,10 @@
-const CACHE_NAME = 'rsa-engine-v4';
+// Cache Storage is shared across every service worker registered under this origin -- the
+// launchers' own service workers (en/sw.js, air-zh/sw.js) keep their caches under their own
+// "airkey-suite:"/"airkey-suite-zh:" prefixes. This worker's activate handler must only ever
+// delete caches under ITS OWN prefix, never every cache it doesn't recognize, or it silently
+// wipes out the launchers' offline installs whenever this engine's own cache version bumps.
+const CACHE_PREFIX = 'rsa-engine:';
+const CACHE_NAME = CACHE_PREFIX + 'v4';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -19,7 +25,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+      Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)))
     ).then(() => self.clients.claim())
   );
 });

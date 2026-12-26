@@ -48,6 +48,9 @@ jobs:
       - name: Bump AIR-ZH service-worker cache version
         run: node scripts/bump-sw-cache-zh.js "${{ github.sha }}"
 
+      - name: Regression gate — engine files must parse
+        run: node scripts/check-engines.js
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
