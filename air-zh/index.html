@@ -89,6 +89,7 @@ footer.credit{margin-top:40px;padding-top:16px;border-top:1px solid var(--l);fon
 <p class="section-sub">与上方流程链无计算依赖关系 —— 但与颗粒物模型的房间清单共享房间几何信息，因为墙体/吊顶跨度来自同一组房间尺寸。</p>
 <div class="standalone-wrap">
 <a class="card" id="rsaLink" href="../rsa-engine/index-zh.html" style="border-top-color:#60717a"><span class="code" style="background:#60717a">RSA</span><strong>RSA 结构引擎</strong><small>洁净室夹芯板墙体与吊顶结构校验。</small><span class="standalone-note">&#9679; 与颗粒物模型共享房间几何信息 &middot; 独立计算</span></a>
+<a class="card" id="impactLink" href="../impact-assessment/index-zh.html" style="border-top-color:#b84242"><span class="code" style="background:#b84242">IA</span><strong>冲击评估引擎</strong><small>针对经 RSA 评估的板材墙体的叉车 / 高空作业平台撞击分诊。</small><span class="standalone-note">&#9679; 仅在报告发生事故或意外事件时使用</span></a>
 </div>
 <footer class="credit">AIRKEY 计算引擎</footer>
 </main></div>
@@ -136,6 +137,14 @@ function updateRsaLink(project) {
     rsaLink.href = base + '?' + new URLSearchParams({ project: project.name, location: project.location || '' });
   } else {
     rsaLink.href = base;
+  }
+  const impactLink = document.getElementById('impactLink');
+  if (!impactLink) return;
+  const impactBase = '../impact-assessment/index-zh.html';
+  if (project && project.name) {
+    impactLink.href = impactBase + '?' + new URLSearchParams({ project: project.name, location: project.location || '' });
+  } else {
+    impactLink.href = impactBase;
   }
 }
 function loadProjectDecl() {

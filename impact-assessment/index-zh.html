@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#12384b">
+<meta name="description" content="针对经 RSA 结构引擎评估的洁净室夹芯板墙体，叉车、剪叉式/臂式高空作业平台撞击事件的独立分诊引擎。">
+<title>冲击评估引擎</title>
+<style>
+:root{
+  --bg:#eef3f4; --panel-bg:#ffffff; --navy:#0b2732; --navy2:#12384b;
+  --primary:#18a999; --primary-dark:#0c8e87; --text-main:#14232b; --text-muted:#60717a;
+  --border:#d6e0e3; --pass:#287552; --fail:#b84242; --amber:#eea53b;
+  --shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.2);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text-main);margin:0;padding:0;}
+header{background:var(--navy2);color:#fff;padding:0 20px;min-height:62px;display:flex;justify-content:space-between;align-items:center;gap:16px;box-shadow:0 2px 4px rgba(0,0,0,.15);flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;white-space:nowrap;padding:10px 0;}
+.brand-logo{height:30px;width:auto;background:#fff;border-radius:6px;padding:3px 7px;display:block;}
+.brand-text{display:flex;flex-direction:column;line-height:1.25;}
+.brand-text strong{font-size:14px;letter-spacing:.02em;}
+.brand-text small{font-size:9px;color:#9bb1bc;letter-spacing:.1em;font-weight:700;}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;}
+.header-actions button,.header-actions .file-button{border:1px solid #516e7c;background:transparent;color:#fff;padding:8px 12px;border-radius:7px;font-weight:650;font-size:12px;cursor:pointer;position:relative;overflow:hidden;}
+.header-actions .file-button input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.header-actions button:hover,.header-actions .file-button:hover{background:rgba(255,255,255,.08);}
+.hero{background:linear-gradient(135deg,#0b2732,#10515b);color:#fff;padding:22px 20px;}
+.hero small{color:#77ded5;font-weight:700;letter-spacing:.12em;font-size:10px;text-transform:uppercase;}
+.hero h1{font:24px/1.25 Georgia,serif;margin:8px 0;max-width:640px;}
+.hero p{max-width:680px;color:#c9dade;line-height:1.55;font-size:12.5px;margin:0;}
+.use-note{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:rgba(238,165,59,.14);border:1px solid var(--amber);color:#ffe3b0;border-radius:8px;padding:7px 12px;font-size:11.5px;font-weight:600;}
+main{max-width:980px;margin:0 auto;padding:22px 18px 60px;display:flex;flex-direction:column;gap:18px;}
+.card{background:var(--panel-bg);border:1px solid var(--border);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow);}
+.card h2{font-size:15px;margin:0 0 4px;color:var(--navy2);}
+.card .sub{font-size:12px;color:var(--text-muted);margin-bottom:14px;}
+.step-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;background:#e3f4f1;color:var(--primary-dark);font-size:11px;font-weight:700;margin-right:8px;}
+.row{display:flex;flex-wrap:wrap;gap:14px;}
+.field{flex:1;min-width:180px;display:flex;flex-direction:column;gap:5px;}
+label{font-size:11.5px;color:var(--text-muted);}
+select,input[type=text],input[type=number],textarea{font:inherit;font-size:13.5px;padding:8px 10px;border-radius:7px;border:1px solid var(--border);background:#fbfdfd;color:var(--text-main);width:100%;}
+textarea{resize:vertical;min-height:54px;}
+.seg{display:flex;border:1px solid var(--border);border-radius:9px;overflow:hidden;max-width:320px;}
+.seg button{flex:1;border:none;background:#fbfdfd;color:var(--text-main);padding:8px 6px;font:inherit;font-size:12.5px;cursor:pointer;}
+.seg button.active{background:var(--primary);color:#fff;}
+.seg button+button{border-left:1px solid var(--border);}
+.prov{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.prov span{font-size:10px;letter-spacing:.03em;text-transform:uppercase;padding:3px 9px;border-radius:99px;border:1px solid var(--border);color:var(--text-muted);cursor:pointer;}
+.prov span.active{border-color:var(--primary-dark);color:var(--primary-dark);background:#e3f4f1;font-weight:700;}
+svg.patch-canvas{width:100%;height:auto;background:#fbfdfd;border:1px dashed var(--border);border-radius:10px;display:block;touch-action:none;cursor:crosshair;}
+.canvas-tools{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--text-muted);flex-wrap:wrap;gap:8px;}
+.canvas-tools button{font:inherit;font-size:11.5px;background:#fbfdfd;border:1px solid var(--border);color:var(--text-main);padding:5px 10px;border-radius:7px;cursor:pointer;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.yn{display:flex;gap:6px;}
+.yn button{font:inherit;font-size:12.5px;padding:6px 14px;border-radius:7px;border:1px solid var(--border);background:#fbfdfd;color:var(--text-main);cursor:pointer;}
+.yn button.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.evidence{border:1px dashed var(--border);border-radius:10px;padding:14px;text-align:center;font-size:12.5px;color:var(--text-muted);}
+.evidence b{color:var(--text-main);}
+.evidence input[type=file]{margin-top:8px;}
+hr{border:none;border-top:1px solid var(--border);margin:14px 0;}
+.banner{border-radius:10px;padding:14px 16px;font-size:12.5px;line-height:1.55;}
+.banner.warn{background:#fdf3e0;border:1px solid var(--amber);color:var(--text-main);}
+.banner.warn b{color:#9a6a12;}
+.findings{display:flex;flex-direction:column;gap:10px;}
+.finding{border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;}
+.finding .dot{width:9px;height:9px;border-radius:99px;margin-top:5px;flex-shrink:0;}
+.dot.warn{background:var(--amber);} .dot.alert{background:var(--fail);} .dot.ok{background:var(--pass);}
+.finding h3{font-size:13.5px;margin:0;color:var(--navy2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.finding p{font-size:12px;color:var(--text-muted);margin:4px 0 0;line-height:1.55;}
+.tag{font-size:9.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--text-muted);border:1px solid var(--border);border-radius:99px;padding:2px 8px;white-space:nowrap;}
+.flag{font-size:10.5px;font-weight:700;letter-spacing:.02em;border-radius:99px;padding:3px 10px;white-space:nowrap;}
+.flag.unlikely{background:#e4f3ea;color:var(--pass);}
+.flag.possible{background:#fdf3e0;color:#9a6a12;}
+.flag.na{background:#eef1f2;color:var(--text-muted);}
+.analytical-badge{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;background:#fdece9;color:var(--fail);border:1px solid var(--fail);border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:middle;}
+.report-list{display:flex;flex-direction:column;gap:8px;}
+.report-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:12.5px;flex-wrap:wrap;}
+.report-row .num{color:var(--text-muted);font-size:11px;margin-right:6px;}
+.reports{display:flex;flex-wrap:wrap;gap:10px;}
+.reports button{flex:1;min-width:200px;font:inherit;font-size:12.5px;padding:11px 14px;border-radius:9px;border:1px solid var(--border);background:#fbfdfd;color:var(--text-main);cursor:pointer;text-align:left;}
+.reports button b{display:block;font-size:13px;margin-bottom:2px;color:var(--navy2);}
+.reports button span{color:var(--text-muted);font-size:11px;}
+.repair-log{display:flex;flex-direction:column;gap:8px;}
+.repair-row{display:grid;grid-template-columns:120px 1fr 140px auto;gap:8px;align-items:center;}
+@media (max-width:480px){.repair-row{grid-template-columns:1fr;}}
+.repair-row input,.repair-row select{font-size:12.5px;}
+.repair-row button{border:1px solid var(--border);background:#fbfdfd;border-radius:7px;cursor:pointer;font-size:12px;padding:6px 10px;}
+footer.credit{text-align:center;font-size:11px;color:var(--text-muted);padding:18px 0 6px;}
+.disclaimer{font-size:10.5px;line-height:1.6;color:var(--text-muted);border-top:1px solid var(--border);padding-top:12px;margin-top:4px;}
+.help-link{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:#fff;padding:5px 11px;border-radius:7px;font-size:11px;cursor:pointer;}
+.help-overlay{position:fixed;inset:0;background:rgba(6,16,20,.55);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow:auto;}
+.help-overlay.active{display:flex;}
+.help-modal{background:#fff;border-radius:12px;max-width:640px;width:100%;padding:26px 28px;position:relative;}
+.help-modal h2{margin-top:0;color:var(--navy2);font-size:17px;}
+.help-modal h3{font-size:13.5px;color:var(--navy2);margin:16px 0 4px;}
+.help-modal p,.help-modal li{font-size:12.5px;color:var(--text-main);line-height:1.6;}
+.help-close{position:absolute;top:14px;right:16px;border:none;background:none;font-size:20px;cursor:pointer;color:var(--text-muted);}
+[hidden]{display:none!important}
+@media print{header,.header-actions,.help-link,.reports,.canvas-tools,.evidence input{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../air-zh/index.html"><img class="brand-logo" src="data:image/png;base64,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"><div class="brand-text"><strong>AIRKEY</strong><small>冲击评估引擎</small></div></a>
+  <div class="header-actions">
+    <button type="button" class="file-button">导入 RSA / 项目文件<input type="file" id="importFile" accept="application/json"></button>
+    <button type="button" id="exportBtn">导出数据</button>
+    <button type="button" id="helpBtn" class="help-link" onclick="openHelpModal()">帮助</button>
+  </div>
+</header>
+<div class="hero">
+  <small>独立引擎 &middot; AIR-ZH</small>
+  <h1>冲击评估引擎</h1>
+  <p>针对经 RSA 结构引擎评估的墙体，叉车、剪叉式/臂式高空作业平台撞击事件的分诊分析。输出为可能受影响部位的文档记录与复查建议 &mdash; 并非通过/不通过的判定。</p>
+  <div class="use-note">&#9888; 仅在报告发生针对板材墙体的事故或意外事件时使用。</div>
+</div>
+<main>
+
+  <div class="card">
+    <h2><span class="step-badge">1</span>源项目</h2>
+    <div class="sub">导入受影响房间的 RSA 导出文件。面板/芯材属性与墙体几何信息将从中读取（如存在）；缺失项可直接手动输入。</div>
+    <div class="row">
+      <div class="field"><label>已导入文件</label><input type="text" id="srcFileName" placeholder="尚未导入文件" readonly></div>
+      <div class="field"><label>房间 / 墙体</label><input type="text" id="roomId" placeholder="例如 RM-101，东墙"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>墙体跨度，地面至支撑结构 (m)</label><input type="number" id="wallSpan" step="0.01" value="3.00"></div>
+      <div class="field"><label>面板厚度 t_f (mm)</label><input type="number" id="facingThk" step="0.01" value="0.60"></div>
+      <div class="field"><label>面板模量 E_f (GPa)</label><input type="number" id="facingMod" step="0.1" value="200"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>芯材厚度 d (mm)</label><input type="number" id="coreThk" step="1" value="100"></div>
+      <div class="field"><label>芯材抗压屈服强度 &sigma;_c (kPa)</label><input type="number" id="coreComp" step="1" value="150"></div>
+      <div class="field"><label>芯材抗剪强度 &tau;_c (kPa)</label><input type="number" id="coreShear" step="1" value="90"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step-badge">2</span>冲击来源</h2>
+    <div class="sub">等效静力 &mdash; 叉车采用 GB 50009-2012 第10.3.2条公式结构（P<sub>k</sub> = m&middot;u/t），质量/高度参数引自 EN 1991-1-1 表 6.5 与 EN 1991-1-7 第4.4条（已标注为参数改编）；高空作业平台采用 EN 1991-1-7 附录 C.2.2(1) 弹性软冲击方法，并给出参考预设表。</div>
+    <div class="seg" id="sourceSeg">
+      <button class="active" data-v="forklift">叉车</button>
+      <button data-v="mewp">高空作业平台</button>
+    </div>
+    <div id="forkliftBlock" class="row" style="margin-top:12px;">
+      <div class="field"><label>级别 (EN 1991-1-1 表 6.5，参数引用)</label>
+        <select id="classSel">
+          <option value="FL1" data-w="31">FL1 &mdash; W = 31 kN</option>
+          <option value="FL2" data-w="46">FL2 &mdash; W = 46 kN</option>
+          <option value="FL3" data-w="69">FL3 &mdash; W = 69 kN</option>
+          <option value="FL4" data-w="100" selected>FL4 &mdash; W = 100 kN</option>
+          <option value="FL5" data-w="150">FL5 &mdash; W = 150 kN</option>
+          <option value="FL6" data-w="190">FL6 &mdash; W = 190 kN</option>
+        </select>
+      </div>
+      <div class="field"><label>等效静力 P<sub>k</sub> = m&middot;u/t (GB 50009 结构)</label><input type="text" id="forkliftForce" readonly></div>
+    </div>
+    <div id="mewpBlock" class="row" hidden style="margin-top:12px;">
+      <div class="field"><label>高空作业平台类型 (指示性预设 &mdash; 请核对设备铭牌)</label>
+        <select id="mewpSel">
+          <option value="pusharound" data-m="450" data-v="1.0">Push-around vertical mast lift</option>
+          <option value="scissor-compact" data-m="2200" data-v="0.5" selected>Compact indoor electric scissor &le;8m</option>
+          <option value="scissor-mid" data-m="4200" data-v="0.5">Mid-size electric scissor 10-12m</option>
+          <option value="scissor-large" data-m="7000" data-v="0.5">Large/rough-terrain scissor 14m+</option>
+          <option value="boom-electric" data-m="6000" data-v="0.5">Electric articulating boom</option>
+          <option value="boom-diesel" data-m="11000" data-v="0.5">Diesel/rough-terrain boom 18m+</option>
+        </select>
+      </div>
+      <div class="field"><label>面板弹性刚度 k (kN/m) &mdash; 估算值</label><input type="number" id="panelK" value="800"></div>
+      <div class="field"><label>等效静力 F = v&middot;&radic;(k&middot;m)</label><input type="text" id="mewpForce" readonly></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>冲击点距地面高度 (m)</label><input type="number" id="impactHeight" step="0.01" value="0.75"></div>
+    </div>
+    <div class="prov" data-for="source">
+      <span data-p="observed">直接观测</span>
+      <span class="active" data-p="reported">现场人员报告</span>
+      <span data-p="estimated">估算 / 假定</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step-badge">3</span>接触区域 &mdash; 在墙体上绘制</h2>
+    <div class="sub">接触区域必须位于单一板跨内；跨越接缝的区域将被标记，系统不会自动修正。</div>
+    <svg class="patch-canvas" id="patchCanvas" viewBox="0 0 760 420" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="canvas-tools">
+      <span id="patchInfo">点击拖动以在单一板跨内声明接触区域。</span>
+      <button id="resetPatch">重置</button>
+    </div>
+    <div class="row" style="margin-top:12px;">
+      <div class="field"><label>接触区域宽度 (m)</label><input type="number" id="patchW" step="0.01" value="0.30"></div>
+      <div class="field"><label>接触区域高度 (m)</label><input type="number" id="patchH" step="0.01" value="0.18"></div>
+      <div class="field"><label>该墙段板跨数量</label><input type="number" id="bayCount" step="1" value="6" min="1"></div>
+      <div class="field"><label>受冲击板跨 (从1开始)</label><input type="number" id="bayIndex" step="1" value="3" min="1"></div>
+    </div>
+    <div class="prov" data-for="patch">
+      <span data-p="observed">直接观测</span>
+      <span data-p="reported">现场人员报告</span>
+      <span class="active" data-p="estimated">估算 / 假定</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step-badge">4</span>损坏描述 <span class="tag" style="margin-left:6px;">可选</span></h2>
+    <div class="sub">回答将决定下方重点核查项；留空则运行完整核查组。</div>
+    <div class="row">
+      <div class="field"><label>可见面板损坏</label>
+        <select id="damageFacing"><option value="">未报告</option><option value="dent">凹陷，无撕裂</option><option value="tear">撕裂 / 穿孔</option><option value="none">未见损坏</option></select>
+      </div>
+      <div class="field"><label>板材对齐状态</label>
+        <select id="damageAlign"><option value="">未报告</option><option value="flush">平整</option><option value="displaced">明显移位</option></select>
+      </div>
+    </div>
+    <hr>
+    <div class="toggle-row">
+      <div>
+        <label style="font-size:13px;color:var(--text-main);">是否还存在拉拽 / 牵拉动作？</label>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">例如损坏方向与冲击方向相反</div>
+      </div>
+      <div class="yn" id="pullYN"><button data-v="no" class="active">否</button><button data-v="yes">是</button></div>
+    </div>
+    <div id="pullDetail" hidden style="margin-top:12px;">
+      <div class="row">
+        <div class="field"><label>拉拽方向 (大致)</label><input type="text" id="pullDirection" placeholder="例如朝向门洞方向"></div>
+        <div class="field"><label>固定件拉拔承载力 (kN) &mdash; 如已知</label><input type="number" id="pulloutCap" placeholder="制造商提供数值"></div>
+        <div class="field"><label>面板-芯材粘结强度 (kPa) &mdash; 如已知</label><input type="number" id="bondCap" placeholder="制造商提供数值"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step-badge">5</span>局部核查依据 <span class="tag" style="margin-left:6px;">阶段 B，一级 / 二级</span></h2>
+    <div class="sub">一级（优先）：直接输入制造商公布的局部/点荷载承载力。二级（备用）：基于上述属性的通用解析核查。</div>
+    <div class="row">
+      <div class="field"><label>制造商局部荷载承载力 (kN) &mdash; 如已知</label><input type="number" id="mfrLocalCap" placeholder="留空则使用二级方法"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>冲击分析报告</h2>
+    <div class="banner warn" id="reportBanner" style="margin-bottom:14px;"></div>
+    <div class="findings" id="findings"></div>
+    <hr>
+    <h3 style="font-size:13px;color:var(--navy2);">输入来源</h3>
+    <div id="provTable" style="font-size:12px;color:var(--text-muted);"></div>
+  </div>
+
+  <div class="card">
+    <h2>RSA 24项核查报告 &mdash; 修订<span class="analytical-badge">仅限分析用途</span></h2>
+    <div class="sub">标记该房间在报告冲击事件后可能需要复核的 RSA 核查项。不能替代对受影响区域的现场检查。</div>
+    <div class="report-list" id="revisionList"></div>
+  </div>
+
+  <div class="card">
+    <h2>冲击后修复记录</h2>
+    <div class="sub">追踪针对上述标记项的修复工作，闭环至复核确认。</div>
+    <div class="repair-log" id="repairLog"></div>
+    <button type="button" id="addRepairRow" style="margin-top:10px;border:1px solid var(--border);background:#fbfdfd;border-radius:7px;cursor:pointer;font-size:12px;padding:7px 12px;">+ 添加修复项</button>
+  </div>
+
+  <div class="card">
+    <h2>报告输出</h2>
+    <div class="reports">
+      <button type="button" id="printReport"><b>冲击分析报告</b><span>打印 / 另存为 PDF &mdash; 发现项 + 来源</span></button>
+      <button type="button" id="printRevision"><b>RSA 24项核查修订</b><span>打印 / 另存为 PDF &mdash; 标记核查项</span></button>
+      <button type="button" id="printRepair"><b>冲击后修复记录</b><span>打印 / 另存为 PDF &mdash; 修复日志</span></button>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    本引擎依据所提供的信息和输入，生成不承诺性的文档式分诊结果。本引擎未对任何输入进行现场检查核实，其输出不应替代工程师本人的现场评估。当输入为转述或估算而非直接观测时，应对所有输出保持相应更高的谨慎态度。随附照片仅作证据用途，本引擎不对其进行图像分析。二级局部核查方法（面板/芯材抗压与抗剪）改编自已发表研究（Steeves &amp; Fleck, 2004；Ardelmann &amp; Naujoks, 2025），其荷载工况与车辆撞击不同，结果为近似值。叉车冲击力公式结构引自 GB 50009-2012 第10.3.2条，质量与高度参数改编自 EN 标准，已标注说明。&copy; CoApps Ltd.
+  </div>
+  <footer class="credit">AIRKEY 计算引擎套件 &mdash; 冲击评估引擎</footer>
+</main>
+
+<div class="help-overlay" id="helpOverlay">
+  <div class="help-modal">
+    <button class="help-close" onclick="closeHelpModal()">&times;</button>
+    <h2>冲击评估引擎 &mdash; 帮助</h2>
+    <p>仅在报告或怀疑发生叉车、剪叉式/臂式高空作业平台等针对洁净室板材墙体的撞击事件时使用本引擎。本引擎独立运行，但可读取受影响房间的 RSA 结构引擎导出文件。</p>
+    <h3>输出内容</h3>
+    <p>并非通过/不通过的判定。本引擎记录可能受影响的部位并给出复查建议，结果为不承诺性，完全基于您提供的输入。同时生成仅限分析用途的 RSA 24项报告修订，以及冲击后修复日志。</p>
+    <h3>推压与拉拽</h3>
+    <p>若损坏模式显示板材朝冲击反方向被拉拽（牵拉/钩挂动作），请在拉拽问题中选择"是" &mdash; 这将在推压核查基础上增加固定件拉拔与粘结抗拉核查。</p>
+    <h3>照片</h3>
+    <p>将照片作为证据附于记录中。本引擎不对照片进行分析。</p>
+    <h3>项目文件夹</h3>
+    <p>按照各引擎帮助中描述的统一约定，将本引擎的数据与其他 AIRKEY 引擎导出文件及 RSA 导出文件一并导出至项目文件夹。</p>
+  </div>
+</div>
+
+<script>
+// --- State ---
+const prov = { source: 'reported', patch: 'estimated' };
+const PROV_WEIGHT = { observed: 0, reported: 1, estimated: 2 };
+let pulloutYes = false;
+let importedProject = null;
+
+// --- Segmented / toggle wiring ---
+document.getElementById('sourceSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  [...e.currentTarget.children].forEach(c => c.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('forkliftBlock').hidden = b.dataset.v !== 'forklift';
+  document.getElementById('mewpBlock').hidden = b.dataset.v !== 'mewp';
+  recompute();
+});
+document.querySelectorAll('.prov').forEach(group => {
+  group.addEventListener('click', e => {
+    const s = e.target.closest('span'); if (!s) return;
+    [...group.children].forEach(c => c.classList.remove('active'));
+    s.classList.add('active');
+    prov[group.dataset.for] = s.dataset.p;
+    recompute();
+  });
+});
+const pullYN = document.getElementById('pullYN'), pullDetail = document.getElementById('pullDetail');
+pullYN.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  [...pullYN.children].forEach(c => c.classList.remove('active'));
+  b.classList.add('active');
+  pulloutYes = b.dataset.v === 'yes';
+  pullDetail.hidden = !pulloutYes;
+  recompute();
+});
+['wallSpan','facingThk','facingMod','coreThk','coreComp','coreShear','classSel','mewpSel','panelK',
+ 'impactHeight','patchW','patchH','bayCount','bayIndex','mfrLocalCap','pulloutCap','bondCap',
+ 'damageFacing','damageAlign','roomId'
+].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', recompute), el.addEventListener('change', recompute);
+});
+
+// --- Patch canvas (simple click-drag on SVG, illustrative + feeds bay index) ---
+const NS = 'http://www.w3.org/2000/svg';
+const canvas = document.getElementById('patchCanvas');
+function drawWall() {
+  canvas.innerHTML = '';
+  const bays = Math.max(1, parseInt(document.getElementById('bayCount').value) || 6);
+  const bw = 760 / bays;
+  for (let i = 0; i <= bays; i++) {
+    const l = document.createElementNS(NS, 'line');
+    l.setAttribute('x1', i * bw); l.setAttribute('x2', i * bw);
+    l.setAttribute('y1', 10); l.setAttribute('y2', 410);
+    l.setAttribute('stroke', '#d6e0e3'); l.setAttribute('stroke-width', 2);
+    canvas.appendChild(l);
+  }
+  const activeBay = Math.min(bays, Math.max(1, parseInt(document.getElementById('bayIndex').value) || 1));
+  const cx = (activeBay - 0.5) * bw, cy = 210;
+  const pw = Math.max(10, (parseFloat(document.getElementById('patchW').value) || 0.3) * 300);
+  const ph = Math.max(10, (parseFloat(document.getElementById('patchH').value) || 0.18) * 300);
+  const r = document.createElementNS(NS, 'rect');
+  r.setAttribute('x', cx - pw/2); r.setAttribute('y', cy - ph/2);
+  r.setAttribute('width', pw); r.setAttribute('height', ph);
+  r.setAttribute('fill', '#b8424230'); r.setAttribute('stroke', '#b84242'); r.setAttribute('stroke-width', 2);
+  canvas.appendChild(r);
+  for (let i = 0; i < bays; i++) {
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', i * bw + 6); t.setAttribute('y', 24);
+    t.setAttribute('font-size', '11'); t.setAttribute('fill', '#60717a');
+    t.textContent = '板跨 ' + (i + 1);
+    canvas.appendChild(t);
+  }
+  document.getElementById('patchInfo').textContent =
+    '板跨 ' + activeBay + ' / 共 ' + bays + ' · 接触区域 ' +
+    (parseFloat(document.getElementById('patchW').value)||0).toFixed(2) + ' m × ' +
+    (parseFloat(document.getElementById('patchH').value)||0).toFixed(2) + ' m';
+}
+document.getElementById('resetPatch').addEventListener('click', () => {
+  document.getElementById('patchW').value = 0.30;
+  document.getElementById('patchH').value = 0.18;
+  drawWall(); recompute();
+});
+
+// --- Import / export ---
+document.getElementById('importFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(reader.result);
+      importedProject = d;
+      document.getElementById('srcFileName').value = f.name;
+      if (d.project && d.project.name) document.getElementById('roomId').value = d.project.name;
+      const rsa = d.rsa || {};
+      if (rsa.wallHeight) document.getElementById('wallSpan').value = rsa.wallHeight;
+      if (rsa.facingThickness) document.getElementById('facingThk').value = rsa.facingThickness;
+      if (rsa.coreThickness) document.getElementById('coreThk').value = rsa.coreThickness;
+    } catch (err) {
+      alert('Could not read this file as a project export: ' + err.message);
+    }
+    recompute();
+  };
+  reader.readAsText(f);
+});
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const data = collectState();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const slug = (document.getElementById('roomId').value || 'untitled-project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  a.href = URL.createObjectURL(blob);
+  a.download = (slug || 'untitled-project') + '-impact-assessment.json';
+  a.click();
+});
+function collectState() {
+  return {
+    schema: 'airkey-hvac-project', schemaVersion: '1.0.0', origin: 'AIRKEY Impact Assessment Engine',
+    project: { name: document.getElementById('roomId').value },
+    impactAssessment: {
+      source: document.getElementById('sourceSeg').querySelector('.active').dataset.v,
+      class: document.getElementById('classSel').value,
+      mewp: document.getElementById('mewpSel').value,
+      impactHeight: +document.getElementById('impactHeight').value,
+      patch: { w: +document.getElementById('patchW').value, h: +document.getElementById('patchH').value,
+               bay: +document.getElementById('bayIndex').value, bays: +document.getElementById('bayCount').value },
+      pullDragReported: pulloutYes,
+      provenance: { ...prov },
+      repairLog: [...document.querySelectorAll('.repair-row')].map(r => ({
+        date: r.querySelector('[data-f=date]').value, action: r.querySelector('[data-f=action]').value,
+        status: r.querySelector('[data-f=status]').value
+      }))
+    }
+  };
+}
+
+// --- Repair log rows ---
+function addRepairRow(vals) {
+  vals = vals || {};
+  const row = document.createElement('div');
+  row.className = 'repair-row';
+  row.innerHTML =
+    '<input type="text" data-f="date" placeholder="日期" value="'+(vals.date||'')+'">' +
+    '<input type="text" data-f="action" placeholder="已采取的修复措施" value="'+(vals.action||'')+'">' +
+    '<select data-f="status"><option value="pending">待复查</option><option value="done">已复查，通过</option></select>' +
+    '<button type="button" data-rm>移除</button>';
+  row.querySelector('select').value = vals.status || 'pending';
+  row.querySelector('[data-rm]').addEventListener('click', () => row.remove());
+  document.getElementById('repairLog').appendChild(row);
+}
+document.getElementById('addRepairRow').addEventListener('click', () => addRepairRow());
+addRepairRow();
+
+// --- Calculation core ---
+const FORKLIFT_TABLE = { FL1: 31, FL2: 46, FL3: 69, FL4: 100, FL5: 150, FL6: 190 }; // W (kN), EN 1991-1-1 Table 6.5
+const FORKLIFT_SPEED = { FL1: 1.4, FL2: 1.4, FL3: 1.1, FL4: 1.1, FL5: 0.8, FL6: 0.8 }; // u (m/s), estimated typical indoor speed
+
+function impactForceKN() {
+  const sel = document.getElementById('sourceSeg').querySelector('.active').dataset.v;
+  if (sel === 'forklift') {
+    // GB 50009-2012 cl.10.3.2 formula structure: Pk = m*u/t (m in tonnes, u in m/s, t in s, Pk in kN).
+    // m adapted from EN 1991-1-1 Table 6.5 (W[kN]/9.81 -> tonnes); u is an estimated typical indoor forklift
+    // speed (not a GB or EN value); t = 1.0 s carried over from GB's own default; height 0.75 m from EN cl.4.4.
+    const cls = document.getElementById('classSel').value;
+    const W = FORKLIFT_TABLE[cls] || 100;
+    const m_t = W / 9.81;
+    const u = FORKLIFT_SPEED[cls] || 1.1;
+    const t = 1.0;
+    const F = m_t * u / t;
+    document.getElementById('forkliftForce').value = F.toFixed(0) + ' kN';
+    return F;
+  } else {
+    const opt = document.getElementById('mewpSel').selectedOptions[0];
+    const m = +opt.dataset.m;                      // kg
+    const v = +opt.dataset.v;                       // m/s
+    const k = (+document.getElementById('panelK').value || 800) * 1000; // N/m
+    const F = v * Math.sqrt(k * m) / 1000;           // kN
+    document.getElementById('mewpForce').value = F.toFixed(1) + ' kN (EN 1991-1-7 附录 C.2.2(1)，弹性软冲击)';
+    return F;
+  }
+}
+
+function singleBayReactions(F, L, x) {
+  // Simply-supported point load reactions for the impacted bay.
+  const R1 = F * (L - x) / L; // support reaction nearest to x=0
+  const R2 = F * x / L;
+  return { R1, R2 };
+}
+
+function crushCheckKN(F, patchW, patchH, tf_mm, Ef_GPa, d_mm, sigmaC_kPa) {
+  // Steeves & Fleck (2004) Eq.28: Pmax = b * tf * (d*Ef*sigmaC^2 / (3L))^(1/3)
+  // Patch approximated as a line load: b = shorter patch dimension, L ~ 2x longer patch dimension (approximation, disclosed).
+  const b = Math.min(patchW, patchH);           // m
+  const L = Math.max(0.05, 2 * Math.max(patchW, patchH)); // m
+  const tf = tf_mm / 1000, d = d_mm / 1000;
+  const Ef = Ef_GPa * 1e9, sigmaC = sigmaC_kPa * 1e3;
+  const Pmax = b * tf * Math.cbrt(d * Ef * sigmaC * sigmaC / (3 * L)); // N
+  return Pmax / 1000; // kN
+}
+
+function shearCheckKN(patchW, patchH, d_mm, tauC_kPa, onEdge) {
+  // Ardelmann & Naujoks (2025): core shear dispersion at 50 deg from the point load; edge loads halved.
+  const angle = 50 * Math.PI / 180;
+  const d = d_mm / 1000;
+  const spread = d / Math.tan(angle); // lateral spread per side at mid-depth
+  let effW = patchW + 2 * spread, effH = patchH + 2 * spread;
+  const perimeter = 2 * (effW + effH);
+  let capacity = tauC_kPa * 1000 * perimeter * d; // N
+  if (onEdge) capacity *= 0.5;
+  return capacity / 1000; // kN
+}
+
+function flagFor(ratio) {
+  if (ratio == null || !isFinite(ratio)) return { label: '不适用', cls: 'na' };
+  if (ratio < 0.6) return { label: '可能性低', cls: 'unlikely' };
+  return { label: '存在可能', cls: 'possible' };
+}
+
+function provBadge(key) {
+  const p = prov[key];
+  const label = p === 'observed' ? '直接观测' : p === 'reported' ? '现场人员报告' : '估算 / 假定';
+  return '<span class="tag">' + label + '</span>';
+}
+
+function recompute() {
+  drawWall();
+  const F = impactForceKN();
+  const L = +document.getElementById('wallSpan').value || 3;
+  const x = Math.min(L, Math.max(0, +document.getElementById('impactHeight').value || 0.75));
+  const { R1, R2 } = singleBayReactions(F, L, x);
+
+  const patchW = +document.getElementById('patchW').value || 0.3;
+  const patchH = +document.getElementById('patchH').value || 0.18;
+  const bay = +document.getElementById('bayIndex').value || 1;
+  const bays = +document.getElementById('bayCount').value || 6;
+  const onEdge = bay === 1 || bay === bays;
+
+  const mfrCap = parseFloat(document.getElementById('mfrLocalCap').value);
+  const tier1 = !isNaN(mfrCap) && mfrCap > 0;
+
+  const crushCap = crushCheckKN(F, patchW, patchH,
+    +document.getElementById('facingThk').value, +document.getElementById('facingMod').value,
+    +document.getElementById('coreThk').value, +document.getElementById('coreComp').value);
+  const shearCap = shearCheckKN(patchW, patchH, +document.getElementById('coreThk').value,
+    +document.getElementById('coreShear').value, onEdge);
+
+  const crushRatio = tier1 ? F / mfrCap : F / crushCap;
+  const shearRatio = tier1 ? F / mfrCap : F / shearCap;
+  const bendRatio = F / (R1 + R2); // placeholder magnitude indicator, always ~1; real governing check is R1/R2 vs support capacity (user cross-checks against RSA)
+
+  const worstSeverity = Math.max(PROV_WEIGHT[prov.source], PROV_WEIGHT[prov.patch]);
+  const severityNote = worstSeverity === 0
+    ? '所有关键输入均为直接观测。'
+    : worstSeverity === 1
+      ? '至少一项关键输入为间接转述而非直接观测 —— 请在依据本输出行动前先行现场核实。'
+      : '至少一项关键输入为估算/假定而非观测或转述 —— 请将本输出仅作参考，在采取行动前对每一个标记项进行现场核实。';
+
+  document.getElementById('reportBanner').innerHTML =
+    '<b>不承诺性、依赖输入的结果。</b>基于他人提供的信息；未经现场检查独立核实。' + severityNote +
+    ' 本结果用于指导工程师本人的现场评估，不能替代该评估。';
+
+  const findings = [];
+  const localFlag = flagFor(Math.max(crushRatio, shearRatio));
+  findings.push({
+    dot: localFlag.cls === 'possible' ? 'warn' : 'ok',
+    title: '板跨 ' + bay + ' — 直接受冲击',
+    flag: localFlag,
+    body: tier1
+      ? '已输入制造商局部荷载承载力（' + mfrCap.toFixed(0) + ' kN），与声明的冲击力（' + F.toFixed(0) + ' kN）对比。'
+      : '二级解析核查：芯材抗压承载力 ≈ ' + crushCap.toFixed(0) + ' kN（Steeves & Fleck 凹陷模型，接触区域按线荷载近似处理），芯材抗冲切承载力 ≈ ' + shearCap.toFixed(0) + ' kN（50° 扩散角' + (onEdge ? '，已折半 —— 该板跨位于边跨' : '') + '，Ardelmann & Naujoks）。面板穿孔尚无可引用方法，本引擎未对其进行评估。'
+  });
+  findings.push({
+    dot: 'warn',
+    title: '共用支座，板跨 ' + bay + ' 边界',
+    flag: { label: '建议复核', cls: 'possible' },
+    body: '受冲击板跨的反力（R\u2081 ≈ ' + R1.toFixed(0) + ' kN，R\u2082 ≈ ' + R2.toFixed(0) + ' kN，接触点高度 ' + x.toFixed(2) + ' m）应与相邻板跨既有在役反力叠加（EN 1990 偶然组合，准永久值）后，对照 RSA 报告中共用桁架/锚固件的额定承载力进行复核。'
+  });
+  if (pulloutYes) {
+    const hasPulloutData = !isNaN(parseFloat(document.getElementById('pulloutCap').value));
+    const hasBondData = !isNaN(parseFloat(document.getElementById('bondCap').value));
+    findings.push({
+      dot: 'alert',
+      title: '报告存在拉拽 / 牵拉动作',
+      flag: { label: '存在可能', cls: 'possible' },
+      body: '方向：' + (document.getElementById('pullDirection').value || '未说明') + '。' +
+        (hasPulloutData ? '已输入固定件拉拔承载力 —— 可直接与声明冲击力对比。' : '未输入固定件拉拔承载力 —— 无法定量核查固定件拉拔承载力；请沿所述方向检查共用支座及板缝处的固定件。') +
+        (hasBondData ? '已输入面板-芯材粘结强度 —— 可直接与接触区域抗拉需求对比。' : '未输入粘结强度 —— 无法定量核查面板-芯材粘结失效；请沿拉拽路径检查局部脱粘情况。')
+    });
+  } else {
+    findings.push({ dot: 'ok', title: '拉拽 / 牵拉核查', flag: { label: '不适用', cls: 'na' },
+      body: '未报告拉拽/牵拉动作 —— 未运行固定件拉拔与粘结抗拉核查。上述推压核查结果适用，且需满足所有已说明的限定条件。' });
+  }
+
+  document.getElementById('findings').innerHTML = findings.map(f =>
+    '<div class="finding"><div class="dot ' + f.dot + '"></div><div><h3>' + f.title +
+    '<span class="flag ' + f.flag.cls + '">' + f.flag.label + '</span></h3><p>' + f.body + '</p></div></div>'
+  ).join('');
+
+  document.getElementById('provTable').innerHTML =
+    '冲击来源/级别：' + provBadge('source') + '&nbsp;&nbsp; 接触区域：' + provBadge('patch');
+
+  renderRevision(bay, findings);
+}
+
+function renderRevision(bay, findings) {
+  const affectedPossible = findings.some(f => f.flag.cls === 'possible');
+  const groups = [
+    { range: '与板跨 ' + bay + ' 相关的核查项（板材弯曲、挠度、固定件）', status: affectedPossible },
+    { range: '与板跨 ' + bay + ' 共用支座/桁架反力相关的核查项', status: true },
+    { range: '与共用该支座的相邻板跨相关的核查项', status: affectedPossible },
+    { range: '该房间内与板跨 ' + bay + ' 无几何关联的其他 RSA 核查项', status: false },
+  ];
+  document.getElementById('revisionList').innerHTML = groups.map((g, i) =>
+    '<div class="report-row"><span><span class="num">' + (i + 1) + '.</span>' + g.range + '</span>' +
+    '<span class="flag ' + (g.status ? 'possible' : 'unlikely') + '">' +
+    (g.status ? '建议复核 —— 仅限分析用途' : '依据所提供输入，预计无影响') + '</span></div>'
+  ).join('') +
+  '<p style="font-size:11px;color:var(--text-muted);margin-top:10px;">本表按与受冲击板跨的结构连接关系对核查项分组，而非逐项对应 RSA 核查编号。请对照该房间的 RSA 24项报告，确定各组内的具体核查项。</p>';
+}
+
+document.getElementById('printReport').addEventListener('click', () => window.print());
+document.getElementById('printRevision').addEventListener('click', () => window.print());
+document.getElementById('printRepair').addEventListener('click', () => window.print());
+function openHelpModal(){ document.getElementById('helpOverlay').classList.add('active'); }
+function closeHelpModal(){ document.getElementById('helpOverlay').classList.remove('active'); }
+document.getElementById('helpOverlay').addEventListener('click', e => { if (e.target.id === 'helpOverlay') closeHelpModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHelpModal(); });
+
+recompute();
+
+</script>
+</body>
+</html>

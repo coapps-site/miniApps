@@ -89,6 +89,7 @@ footer.credit{margin-top:40px;padding-top:16px;border-top:1px solid var(--l);fon
 <p class="section-sub">No calculation dependency on the process chain above -- but it shares room geometry with Particle Model's room schedule, since wall/ceiling spans come from the same room sizes.</p>
 <div class="standalone-wrap">
 <a class="card" id="rsaLink" href="rsa-engine/index.html" style="border-top-color:#60717a"><span class="code" style="background:#60717a">RSA</span><strong>RSA Structural Engine</strong><small>Cleanroom sandwich-panel wall &amp; ceiling structural verification.</small><span class="standalone-note">&#9679; Shares room geometry with Particle Model &middot; independent calculation</span></a>
+<a class="card" id="impactLink" href="../impact-assessment/index.html" style="border-top-color:#b84242"><span class="code" style="background:#b84242">IA</span><strong>Impact Assessment Engine</strong><small>Forklift / MEWP impact triage against an RSA-assessed panel wall.</small><span class="standalone-note">&#9679; Use only when required &mdash; in case of a reported incident or accident</span></a>
 </div>
 <footer class="credit">AIRKEY Calculation Engines</footer>
 </main></div>
@@ -136,6 +137,14 @@ function updateRsaLink(project) {
     rsaLink.href = base + '?' + new URLSearchParams({ project: project.name, location: project.location || '' });
   } else {
     rsaLink.href = base;
+  }
+  const impactLink = document.getElementById('impactLink');
+  if (!impactLink) return;
+  const impactBase = '../impact-assessment/index.html';
+  if (project && project.name) {
+    impactLink.href = impactBase + '?' + new URLSearchParams({ project: project.name, location: project.location || '' });
+  } else {
+    impactLink.href = impactBase;
   }
 }
 function loadProjectDecl() {
