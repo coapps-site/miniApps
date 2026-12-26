@@ -886,12 +886,17 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       // declared coil-off/supply condition, before any moisture-neutral reheat) is the only
       // thing actually carrying occupant moisture back out of the room in steady state.
       const roomMoisture = sum(rooms, "moisture"); // kg/h generated inside the room(s)
-      const supplyMass = supplyAir * rho; // kg/h dry air, approx.
-      const moistureCapacity = Math.max(0, supplyMass * (indoor.w - coilOff.w)); // kg/h this supply air can carry out before the room drifts above its target humidity ratio
+      // Secondary return bypasses the coil entirely -- it is NOT dehumidified, so basing capacity
+      // on total supplyAir badly overstates it whenever secondary return is in use (e.g. 2,500 of
+      // 3,000 m3/h bypassing leaves only 500 m3/h actually treated). coilAir is the air that
+      // actually passes the coil and leaves at coilOff.w; that is the only air carrying moisture
+      // out of the space.
+      const treatedMass = coilAir * rho; // kg/h dry air through the coil, approx.
+      const moistureCapacity = Math.max(0, treatedMass * (indoor.w - coilOff.w)); // kg/h this treated air can carry out before the room drifts above its target humidity ratio
       const warnings = [];
       if (freshRequired > supplyAir) warnings.push("Outdoor air exceeds total supply airflow");
       if (coilOff.w > mixed.w) warnings.push("Coil-off humidity ratio exceeds mixed-air humidity ratio — a cooling/dehumidifying coil cannot add moisture; check Coil-off DB/RH inputs");
-      if (roomMoisture > moistureCapacity) warnings.push("Room moisture generation (" + roomMoisture.toFixed(2) + " kg/h) exceeds the supply air's moisture-removal capacity at the declared coil-off condition (" + moistureCapacity.toFixed(2) + " kg/h) — room RH will drift above the indoor design point at steady state; increase supply airflow, lower the coil-off humidity ratio, or re-check the occupant latent load. This check compares steady-state capacity only; it does not resize the coil or iterate a new coil-off condition.");
+      if (roomMoisture > moistureCapacity) warnings.push("Room moisture generation (" + roomMoisture.toFixed(2) + " kg/h) exceeds the treated (through-coil) air's moisture-removal capacity at the declared coil-off condition (" + moistureCapacity.toFixed(2) + " kg/h) — room RH will drift above the indoor design point at steady state; increase coil airflow (reduce secondary return), lower the coil-off humidity ratio, or re-check the occupant latent load. This is aggregated across all rooms on this AHU -- a single room with a disproportionate moisture load relative to its own airflow share may not be individually flagged. It compares steady-state capacity only; it does not resize the coil or iterate a new coil-off condition.");
       if (oaRatio > .5) warnings.push("High primary outdoor-air ratio");
       if (rooms.some(r => r.supplyAir < r.exhaust + r.leakage)) warnings.push("Room supply below exhaust + leakage");
       if (n(ahu.secondaryReturn) > Math.max(0, supplyAir - freshRequired)) warnings.push("Secondary return exceeds available recirculation — value has been capped");

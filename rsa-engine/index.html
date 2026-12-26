@@ -1568,6 +1568,12 @@
         }
     });
     function saveDraft() {
+        // Single choke point for "an input changed" -- covers direct user typing (the input-event
+        // listener below), but also every programmatic mutation path that calls saveDraft() itself:
+        // drawing import (applyDrawingImport), resets, topology/notch toggles, hanger-position edits.
+        // Those set element .value directly and never fire a bubbling 'input' event, so staleness
+        // must be marked here rather than relying on event listeners alone.
+        if (document.getElementById("reportExportArea").classList.contains("active")) reportStale = true;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); } catch (e) { /* storage unavailable */ }
     }
     function resetReportView() {
@@ -1692,7 +1698,6 @@
             setHeroCollapsed(!document.getElementById("hero").classList.contains("collapsed"));
         });
         document.getElementById("inputForm").addEventListener("input", saveDraft);
-        document.getElementById("inputForm").addEventListener("input", () => { if (document.getElementById("reportExportArea").classList.contains("active")) reportStale = true; });
         document.getElementById("inputForm").addEventListener("input", updateMaterialMechanicsLive);
         MM_DERIVED_FIELDS.forEach(id => {
             document.getElementById(id).addEventListener("input", () => { mmDirty.add(id); });

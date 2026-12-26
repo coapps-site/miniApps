@@ -390,21 +390,30 @@ document.getElementById('importFile').addEventListener('change', e => {
   reader.onload = () => {
     try {
       const d = JSON.parse(reader.result);
-      if (d.schema !== 'airkey-hvac-project' || !d.rsa) {
-        alert('This file is not a recognized RSA export (missing schema/rsa data). Facing/core/geometry fields were not changed.');
+      // Validate atomically: require schema + every field this engine actually reads to be
+      // present and well-formed BEFORE touching any current field. An empty/partial rsa object
+      // previously still passed the truthy check and let roomId/project name overwrite the
+      // current incident identity while leaving stale geometry/materials in place -- reject the
+      // whole import instead, so the current incident is never partially mutated.
+      const rsa = d && d.rsa;
+      const required = ['roomId', 'roomHeight', 'facingThickness', 'coreThickness'];
+      const missing = (d.schema !== 'airkey-hvac-project' || !rsa)
+        ? ['schema/rsa data']
+        : required.filter(k => rsa[k] === undefined || rsa[k] === null || rsa[k] === '' || isNaN(+rsa[k]) && k !== 'roomId');
+      if (missing.length) {
+        alert('This file is not a complete RSA export (missing or invalid: ' + missing.join(', ') + '). No fields were changed.');
         return;
       }
       importedProject = d;
       document.getElementById('srcFileName').value = f.name;
-      const rsa = d.rsa;
       const label = [d.project && d.project.name, rsa.roomId].filter(Boolean).join(' — ');
       if (label) document.getElementById('roomId').value = label;
       // Field names below are RSA's own <input id> keys, taken from its raw collectState() dump
       // (rsa-engine/index.html), not a documented schema — re-check against RSA if its form changes.
-      if (rsa.roomHeight) document.getElementById('wallSpan').value = rsa.roomHeight;
-      if (rsa.facingThickness) document.getElementById('facingThk').value = rsa.facingThickness;
+      document.getElementById('wallSpan').value = rsa.roomHeight;
+      document.getElementById('facingThk').value = rsa.facingThickness;
       if (rsa.facingModulus) document.getElementById('facingMod').value = rsa.facingModulus;
-      if (rsa.coreThickness) document.getElementById('coreThk').value = rsa.coreThickness;
+      document.getElementById('coreThk').value = rsa.coreThickness;
       if (rsa.coreShearStrength) document.getElementById('coreShear').value = (+rsa.coreShearStrength * 1000).toFixed(0); // MPa -> kPa
       // RSA has no core compressive YIELD/crush strength field (only an elastic modulus) -- coreComp
       // stays manual entry; flag this so it isn't mistaken for an imported, verified value.
@@ -541,16 +550,31 @@ function provBadge(key) {
 
 function validateGeometry() {
   const errors = [];
-  const L = +document.getElementById('wallSpan').value;
-  const x = +document.getElementById('impactHeight').value;
-  const bay = +document.getElementById('bayIndex').value;
-  const bays = +document.getElementById('bayCount').value;
-  if (!(L > 0)) errors.push('Wall span must be a positive number.');
-  if (!(x >= 0)) errors.push('Impact height cannot be negative.');
-  if (L > 0 && x > L) errors.push('Impact height (' + x + ' m) exceeds the wall span (' + L + ' m) — correct one of these values.');
-  if (!(bays >= 1)) errors.push('Number of bays must be at least 1.');
-  if (bays >= 1 && (bay < 1 || bay > bays)) errors.push('Impacted bay (' + bay + ') is outside the declared range of 1–' + bays + ' bays.');
+  // Number('') is 0, not NaN -- reading .value through + alone let a blank field silently pass
+  // as "0", indistinguishable from a deliberately-entered zero. Check the raw string first.
+  const raw = id => document.getElementById(id).value;
+  const blank = id => raw(id).trim() === '';
+  ['wallSpan', 'impactHeight', 'bayIndex', 'bayCount', 'patchW', 'patchH'].forEach(id => {
+    if (blank(id)) errors.push(fieldLabel(id) + ' is required.');
+  });
+  const L = +raw('wallSpan');
+  const x = +raw('impactHeight');
+  const bay = +raw('bayIndex');
+  const bays = +raw('bayCount');
+  const patchW = +raw('patchW');
+  const patchH = +raw('patchH');
+  if (!blank('wallSpan') && !(L > 0)) errors.push('Wall span must be a positive number.');
+  if (!blank('impactHeight') && !(x >= 0)) errors.push('Impact height cannot be negative.');
+  if (!blank('wallSpan') && !blank('impactHeight') && L > 0 && x > L) errors.push('Impact height (' + x + ' m) exceeds the wall span (' + L + ' m) — correct one of these values.');
+  if (!blank('bayCount') && !(bays >= 1)) errors.push('Number of bays must be at least 1.');
+  if (!blank('bayIndex') && !Number.isInteger(bay)) errors.push('Impacted bay (' + raw('bayIndex') + ') must be a whole number, not a fraction.');
+  if (!blank('bayIndex') && !blank('bayCount') && bays >= 1 && Number.isInteger(bay) && (bay < 1 || bay > bays)) errors.push('Impacted bay (' + bay + ') is outside the declared range of 1–' + bays + ' bays.');
+  if (!blank('patchW') && !(patchW > 0)) errors.push('Patch width must be a positive number.');
+  if (!blank('patchH') && !(patchH > 0)) errors.push('Patch height must be a positive number.');
   return errors;
+}
+function fieldLabel(id) {
+  return { wallSpan: 'Wall span', impactHeight: 'Impact height', bayIndex: 'Impacted bay', bayCount: 'Number of bays', patchW: 'Patch width', patchH: 'Patch height' }[id] || id;
 }
 
 function recompute() {

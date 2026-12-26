@@ -767,12 +767,15 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       // 也不会影响盘管负荷、所选送风量，也不会触发任何警告。在此补上这一校核：在稳态下，真正把人员产生的湿量
       // 带出房间的，只有送风（按声明的盘管出风/送风状态，在不增湿的再热之前）相对房间目标含湿量的含湿量亏空。
       const roomMoisture = sum(rooms, "moisture"); // 房间内产生的散湿量 kg/h
-      const supplyMass = supplyAir * rho; // 送风干空气质量流量 kg/h，近似值
-      const moistureCapacity = Math.max(0, supplyMass * (indoor.w - coilOff.w)); // 在房间湿度超出目标含湿量之前，该送风量可带走的湿量 kg/h
+      // 二次回风完全绕过盘管——未经除湿处理，若以总送风量为基础计算除湿能力，在二次回风投入使用时会严重高估
+      // 该能力（例如3000 m3/h中2500 m3/h绕过盘管，实际仅500 m3/h经过处理）。coilAir 才是真正经过盘管、
+      // 并以 coilOff.w 状态离开的风量——唯有这部分风量才能将湿量带出房间。
+      const treatedMass = coilAir * rho; // 经盘管处理的干空气质量流量 kg/h，近似值
+      const moistureCapacity = Math.max(0, treatedMass * (indoor.w - coilOff.w)); // 在房间湿度超出目标含湿量之前，该经处理风量可带走的湿量 kg/h
       const warnings = [];
       if (freshRequired > supplyAir) warnings.push("室外新风量超过总送风量");
       if (coilOff.w > mixed.w) warnings.push("盘管出风含湿量超过混风含湿量——冷却/除湿盘管无法增加湿量；请检查盘管出风干球/相对湿度输入值");
-      if (roomMoisture > moistureCapacity) warnings.push("房间散湿量（"+roomMoisture.toFixed(2)+" kg/h）超过了所声明盘管出风状态下送风的除湿能力（"+moistureCapacity.toFixed(2)+" kg/h）——稳态下房间相对湿度将高于室内设计目标；请增加送风量、降低盘管出风含湿量，或重新核实人员潜热负荷。本校核仅比较稳态能力，不会自动重新调整盘管尺寸或迭代新的盘管出风状态。");
+      if (roomMoisture > moistureCapacity) warnings.push("房间散湿量（"+roomMoisture.toFixed(2)+" kg/h）超过了所声明盘管出风状态下经处理风量的除湿能力（"+moistureCapacity.toFixed(2)+" kg/h）——稳态下房间相对湿度将高于室内设计目标；请增加经盘管风量（减少二次回风）、降低盘管出风含湿量，或重新核实人员潜热负荷。本校核按该AHU下全部房间汇总计算——若某一房间相对其自身风量占比存在不成比例的散湿负荷，可能不会被单独标记。本校核仅比较稳态能力，不会自动重新调整盘管尺寸或迭代新的盘管出风状态。");
       if (oaRatio > .5) warnings.push("一次新风比偏高");
       if (rooms.some(r => r.supplyAir < r.exhaust + r.leakage)) warnings.push("房间送风量低于排风量+渗漏补风量");
       if (n(ahu.secondaryReturn) > Math.max(0, supplyAir - freshRequired)) warnings.push("二次回风超过可回风量上限——数值已被限制");

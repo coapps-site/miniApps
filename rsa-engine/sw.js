@@ -33,7 +33,12 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    // caches.match(request) with no cache name searches every cache in the origin, including
+    // any older/foreign cache left over from a previous version naming scheme (e.g. the
+    // pre-prefix "rsa-engine-v4") or another worker's cache -- it can return a stale response
+    // even after this worker has moved on to a new CACHE_NAME. Scope the lookup to this
+    // worker's own current cache only, so a stale entry elsewhere can never shadow a fresh one.
+    caches.open(CACHE_NAME).then((cache) => cache.match(event.request)).then((cached) => {
       const fetchPromise = fetch(event.request)
         .then((response) => {
           if (response && response.status === 200) {

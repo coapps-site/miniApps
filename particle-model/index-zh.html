@@ -86,13 +86,19 @@ const fmt=(v,d=1)=>Number(v).toLocaleString("en-GB",{maximumFractionDigits:d});
 // 而非按语言版本共享，因此在一个语言版本中保存的工况，可能被直接在另一语言版本中打开；若只按本文件自身的
 // 标签做字符串比较，会在这种情况下静默出错。
 const CONTINUOUS_LINE_LABELS=new Set(["Continuous line source","连续线源"]);
+// 本套件在任一语言下所识别的全部源类型标签——此前无法识别的字符串（拼写错误、本文件尚未识别的
+// 新标签、数据损坏）会静默落入"非连续线源"分支，悄悄丢失长度乘数而不作任何提示。现改为直接拒绝为无效输入。
+const KNOWN_TYPE_LABELS=new Set(["Continuous line source","连续线源","Transient point source","瞬态点源","Transient volume source","瞬态体源","Cyclic volume source","周期性体源"]);
 function validatePhase(p){const problems=[];
  if(!(p.volume>0))problems.push("体积必须为正数。");
  if(!(p.ach>0))problems.push("所选ACH必须为正数。");
+ if(!(p.duration>0))problems.push("持续时间必须为正数。");
  if(!(p.capture>=0&&p.capture<=100))problems.push("捕集率%必须介于0到100之间。");
  if(!(p.deposition>=0&&p.deposition<=100))problems.push("沉积率%必须介于0到100之间。");
  if(!(p.rate05>=0))problems.push("≥0.5 μm速率不能为负值。");
  if(!(p.rate5>=0))problems.push("≥5 μm速率不能为负值。");
+ if(p.rate05>=0&&p.rate5>=0&&p.rate5>p.rate05)problems.push("≥5 μm计数不能超过≥0.5 μm计数（粒径累积计数必须单调不增）。");
+ if(!KNOWN_TYPE_LABELS.has(p.type))problems.push("源类型\""+p.type+"\"无法识别——请先更正后再计算。");
  if(CONTINUOUS_LINE_LABELS.has(p.type)&&!(p.length>0))problems.push("连续线源的长度/系数必须为正数。");
  return problems;}
 function calc(p){const problems=validatePhase(p);if(problems.length)return{invalid:true,problems};const mult=CONTINUOUS_LINE_LABELS.has(p.type)?p.length:1,s05=p.rate05*mult*(1-p.capture/100)*(1-p.deposition/100),s5=p.rate5*mult*(1-p.capture/100)*(1-p.deposition/100),a05=60*s05/(ETA*p.volume*TARGET05),a5=60*s5/(ETA*p.volume*TARGET5),req=Math.max(a05,a5),gov=a5>=a05?"≥5.0 μm":"≥0.5 μm",lambda=p.ach*ETA/60,css05=s05/(lambda*p.volume),css5=s5/(lambda*p.volume),peak05=css05*(1-Math.exp(-lambda*p.duration)),peak5=css5*(1-Math.exp(-lambda*p.duration)),rec=Math.max(peak05>TARGET05?60/(p.ach*ETA)*Math.log(peak05/TARGET05):0,peak5>TARGET5?60/(p.ach*ETA)*Math.log(peak5/TARGET5):0),particle=req*p.volume,heat=(p.sensible||0)>0?p.sensible*3600/(1.2*1.006*Math.max(.5,(p.roomTemp||23)-(p.supplyTemp||16))):0,air=p.ach*p.volume,design=Math.max(particle,heat,air),basis=design===particle?"颗粒物质量平衡":design===heat?"显热平衡":"计划值/最低ACH";return{s05,s5,a05,a5,req,gov,rec,air,particle,heat,design,designAch:design/p.volume,basis,pass:p.ach>=req};}
@@ -159,7 +165,7 @@ phaseText+
 "<div style='margin-top:20px;padding-top:10px;border-top:1px solid var(--line);font-size:8px;line-height:1.5;color:var(--muted)'><p style='margin:0 0 6px'><b>设计开发阶段计算 —— 非经认证的检测报告</b></p><p style='margin:0 0 6px'>本报告基于所提供的输入值提出工程计算结果，仅用于支持设计开发阶段。本报告不对竣工性能进行认证、验证或保证，也不能替代制造商认证的设备数据、调试测量结果或独立工程审查。</p><p style='margin:0 0 6px'>客户——直接或通过其委托的工程师——有责任就其具体项目及所在司法管辖区，取得适用法规、标准及监管机构所要求的审查、验证与认证，并核实已安装/已调试的实际性能与本报告所反映的设计相符。</p><p style='margin:0'>Airkey Envirotech Co., Ltd 不对本报告满足任何特定法规、规范或认证要求作出任何声明，亦不对以本报告替代制造商数据、调试验证或司法管辖区要求的工程审查所产生的后果承担责任。</p></div><div class='footer'><span>AIRKEY · 颗粒物与热负荷综合平衡模型</span><span>设计开发阶段 · 采购前请予验证</span></div>";
 }
 function exportData(){downloadSnapshot(false);}
-function downloadSnapshot(auto){const envelope={schema:"airkey-hvac-project",schemaVersion:"1.0.0",runId:(Date.now().toString(36)+Math.random().toString(36).slice(2,8)),generatedAt:new Date().toISOString(),standardsBasis:["ISO 14644-1/-2 -- cleanroom particle classification","Project-specific particle/heat mass-balance method (uncertified source rates)"],origin:"AIRKEY Particle Model Engine",project:project,particleModel:{phases:phases}};const suffix=auto?`-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g,"-")}`:"";const b=new Blob([JSON.stringify(envelope,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=slug(project.name)+"-particle-model"+suffix+".json";a.click();URL.revokeObjectURL(u);}
+function downloadSnapshot(auto){const envelope={schema:"airkey-hvac-project",schemaVersion:"1.0.0",runId:(Date.now().toString(36)+Math.random().toString(36).slice(2,8)),generatedAt:new Date().toISOString(),standardsBasis:["ISO 14644-1/-2 -- cleanroom particle classification","Project-specific particle/heat mass-balance method (uncertified source rates)"],origin:"AIRKEY Particle Model Engine",project:project,particleModel:{phases:phases,filtrationEfficiencyPct:ETA*100}};const suffix=auto?`-v${autoSaveVersion()}-${new Date().toISOString().replace(/[:.]/g,"-")}`:"";const b=new Blob([JSON.stringify(envelope,null,2)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=slug(project.name)+"-particle-model"+suffix+".json";a.click();URL.revokeObjectURL(u);}
 function resetData(){if(confirm("是否恢复原始工程输入值？")){phases=JSON.parse(JSON.stringify(defaults));ETA=ETA_DEFAULT;try{localStorage.removeItem("subseaParticlePortable");localStorage.removeItem("subseaParticleEta");}catch(e){}renderInputs();initEtaInput();calculate();}}
 function printReport(){calculate();setTimeout(()=>window.print(),100);}
 function updateStandardBasisUI(){const sel=document.getElementById("designStandardBasis");if(!sel)return;try{localStorage.setItem("subseaParticleStandardBasis",sel.value);}catch(e){}const gb=sel.value==="gb";const hint=document.getElementById("standardBasisHint");if(hint)hint.textContent=gb?"已选择中国国家标准 GB（GB 50073《洁净厂房设计规范》/ GB/T 25915《洁净室及相关受控环境》）。本工具采用的ISO洁净度分级与换气次数判据数值在GB 50073下保持一致（GB 50073直接采用ISO 14644-1分级体系），因此计算结果不变，仅标准依据标注随此切换。":"已选择国际标准（ISO 14644 系列 / ASHRAE）。";calculate();}
