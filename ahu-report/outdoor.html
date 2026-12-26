@@ -763,16 +763,26 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
       const motorSelected = standardMotor(motorRequired);
       const thermalAir = sum(rooms, "thermalAir");
       const cleanAir = sum(rooms, "cleanAir");
+      // Room moisture generation is calculated per room (occupant latent load) but, on its own,
+      // was never checked against anything -- a room's calculated moisture could rise with no
+      // effect on coil duty, selected supply airflow, or any warning. Close that loop here: the
+      // supply air's own humidity deficit below the room's target humidity ratio (at the
+      // declared coil-off/supply condition, before any moisture-neutral reheat) is the only
+      // thing actually carrying occupant moisture back out of the room in steady state.
+      const roomMoisture = sum(rooms, "moisture"); // kg/h generated inside the room(s)
+      const supplyMass = supplyAir * rho; // kg/h dry air, approx.
+      const moistureCapacity = Math.max(0, supplyMass * (indoor.w - coilOff.w)); // kg/h this supply air can carry out before the room drifts above its target humidity ratio
       const warnings = [];
       if (freshRequired > supplyAir) warnings.push("Outdoor air exceeds total supply airflow");
       if (coilOff.w > mixed.w) warnings.push("Coil-off humidity ratio exceeds mixed-air humidity ratio — a cooling/dehumidifying coil cannot add moisture; check Coil-off DB/RH inputs");
+      if (roomMoisture > moistureCapacity) warnings.push("Room moisture generation (" + roomMoisture.toFixed(2) + " kg/h) exceeds the supply air's moisture-removal capacity at the declared coil-off condition (" + moistureCapacity.toFixed(2) + " kg/h) — room RH will drift above the indoor design point at steady state; increase supply airflow, lower the coil-off humidity ratio, or re-check the occupant latent load. This check compares steady-state capacity only; it does not resize the coil or iterate a new coil-off condition.");
       if (oaRatio > .5) warnings.push("High primary outdoor-air ratio");
       if (rooms.some(r => r.supplyAir < r.exhaust + r.leakage)) warnings.push("Room supply below exhaust + leakage");
       if (n(ahu.secondaryReturn) > Math.max(0, supplyAir - freshRequired)) warnings.push("Secondary return exceeds available recirculation — value has been capped");
       if (!n(ahu.pressurePa)) warnings.push("Fan pressure not entered");
       return {...ahu, rooms, supplyAir, freshAir, secondaryReturn, coilAir, primaryReturn, oaRatio, mixedH, mixedW, mixed,
         cooling, reheat, heating, casingLoss, frostHeat, humidification, absorbedFan, motorRequired, motorSelected,
-        thermalAir, cleanAir, driver: cleanAir >= thermalAir ? "Cleanliness" : "Thermal", warnings};
+        thermalAir, cleanAir, roomMoisture, moistureCapacity, driver: cleanAir >= thermalAir ? "Cleanliness" : "Thermal", warnings};
     });
     return { project:p, psych:{indoor,summer,winter,coilOff,supply}, ahus };
   }
@@ -1293,7 +1303,12 @@ tfoot td { font-weight: 800; background: #f2f7f8; border-top: 2px solid var(--na
   }
 
   function saveReportPdf() {
-    if (!lastCalc) lastCalc = calculate();
+    // Previously: a stale lastCalc (from before an un-recalculated input edit) was reused here
+    // for the printed/PDF report, while downloadSnapshot() below always serializes the CURRENT,
+    // already-edited `state` -- so the PDF could show one revision's results while the JSON
+    // export alongside it carried a different (newer) revision's inputs. Recalculate from the
+    // current state every time this is called, instead of reusing lastCalc only when absent.
+    if (calculationDirty || !lastCalc) lastCalc = calculate();
     renderReport(lastCalc);
     downloadSnapshot(true);
     const originalTitle = document.title;

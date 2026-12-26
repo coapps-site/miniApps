@@ -169,6 +169,8 @@ function calc(){let cs=rooms.map(solve);document.querySelectorAll('#grid tbody t
   let failing=links.map((l,i)=>({l,s:linkStats[i]})).filter(x=>x.s.status!=='pass'||x.s.forceBad);
   if(failing.length){
     $('#linkFailTable').innerHTML='<table><thead><tr><th>Room A</th><th>Room B</th><th>Type</th><th>Required Δp</th><th>Actual Δp</th><th>Direction</th><th>Door force</th></tr></thead><tbody>'+failing.map(x=>{let a=roomById(x.l.from),b=roomById(x.l.to);return `<tr><td>${a?a.name:x.l.from}</td><td>${b?b.name:x.l.to}</td><td>${LINK_TYPE_BY_ID[x.l.type].label}</td><td>${fmt(x.l.dp,0)} Pa</td><td>${fmt(x.s.actual)} Pa</td><td>${x.s.dirOk?'OK':'Wrong direction'}</td><td>${x.s.forceN!==null?fmt(x.s.forceN,0)+' N'+(x.s.forceBad?' — exceeds threshold':''):'Not checked'}</td></tr>`}).join('')+'</tbody></table>';
+  }else if(!links.length){
+    $('#linkFailTable').innerHTML='<p><b>No boundaries assessed.</b> No connections have been modelled between rooms, so no differential-pressure or direction requirement has been checked for this project.</p>';
   }else{
     $('#linkFailTable').innerHTML='<p>No failing connections — all modelled boundaries meet or exceed their minimum differential in the correct direction, and no door exceeds the opening-force screening threshold.</p>';
   }

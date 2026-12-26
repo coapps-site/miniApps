@@ -223,8 +223,15 @@ function calc(){let rho=+$('#rho').value,cp=+$('#cp').value,duty=+$('#duty').val
   subcoolMargin=+$('#subcoolMargin').value||0;
   let flashHTML='';
   if(topology==='R'){
-    let flashRisk=press>subcoolMargin;
-    flashHTML=`<div class="note" style="border-left-color:${flashRisk?'var(--r)':'var(--g)'}"><b>${flashRisk?'FLASH-GAS RISK':'No flash-gas risk flagged'}</b> — total liquid-line pressure drop ${fmt(press,1)} kPa vs declared available subcooling margin ${fmt(subcoolMargin,1)} kPa (user-declared from your refrigerant P-T chart/selection software; this tool does not assume a saturation slope). ${flashRisk?'Pressure drop exceeds the declared margin: refrigerant may partially flash to vapour before the expansion device. Increase subcooling, reduce liquid-line loss, or re-check the margin.':'Pressure drop is within the declared margin.'}</div>`;
+    // Net end-to-end pressure drop can look small (or even negative) when an elevation rise is
+    // later cancelled by an elevation drop, masking a high point partway along the line where the
+    // refrigerant genuinely lost the most pressure. Track the running cumulative drop along the
+    // declared section order (assumed to be the physical flow path) and flag against its PEAK,
+    // not the final net value, since flash-gas risk is set by the worst local point, not the net.
+    let cum=0,peakCum=0;
+    cs.forEach(c=>{cum+=c.total;if(cum>peakCum)peakCum=cum});
+    let flashRisk=peakCum>subcoolMargin;
+    flashHTML=`<div class="note" style="border-left-color:${flashRisk?'var(--r)':'var(--g)'}"><b>${flashRisk?'FLASH-GAS RISK':'No flash-gas risk flagged'}</b> — peak cumulative liquid-line pressure drop ${fmt(peakCum,1)} kPa (worst point along the declared section order; net end-to-end drop is ${fmt(press,1)} kPa) vs declared available subcooling margin ${fmt(subcoolMargin,1)} kPa (user-declared from your refrigerant P-T chart/selection software; this tool does not assume a saturation slope). ${flashRisk?'Cumulative pressure drop exceeds the declared margin at some point along the line: refrigerant may partially flash to vapour before the expansion device, even if the net end-to-end drop looks acceptable (e.g. an elevation rise later cancelled by a drop). Increase subcooling, reduce liquid-line loss, or re-check the margin.':'Cumulative pressure drop stays within the declared margin at every point along the declared section order.'} Assumes sections are entered in actual physical flow-path order; re-check manually if the project uses parallel/branched liquid lines.</div>`;
   }
   let audit=`<dl><div><dt>Thermal design flow</dt><dd>${fmt(design,1)} m³/h</dd></div><div><dt>Maximum entered circuit flow</dt><dd>${fmt(pumpFlow,1)} m³/h</dd></div><div><dt>Sum of entered section losses</dt><dd>${fmt(press,1)} kPa</dd></div><div><dt>Equivalent pump head</dt><dd>${fmt(head,1)} m</dd></div><div><dt>Hydraulic power</dt><dd>${fmt(phyd,2)} kW</dd></div><div><dt>Pump input at ${fmt(eff*100,0)}%</dt><dd>${fmt(power,2)} kW</dd></div></dl>${flashHTML}<div class="note">NPSH available requires site-specific suction pressure, fluid vapour pressure, suction lift and suction-line losses. Confirm against the selected pump NPSHr plus project margin.</div>`;$('#audit').innerHTML=audit;
   let groups=buildChecklist(cs);

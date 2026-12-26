@@ -174,6 +174,8 @@ function calc(){let cs=rooms.map(solve);document.querySelectorAll('#grid tbody t
   let failing=links.map((l,i)=>({l,s:linkStats[i]})).filter(x=>x.s.status!=='pass'||x.s.forceBad);
   if(failing.length){
     $('#linkFailTable').innerHTML='<table><thead><tr><th>房间 A</th><th>房间 B</th><th>类型</th><th>要求 Δp</th><th>实际 Δp</th><th>方向</th><th>开门力</th></tr></thead><tbody>'+failing.map(x=>{let a=roomById(x.l.from),b=roomById(x.l.to);return `<tr><td>${a?a.name:x.l.from}</td><td>${b?b.name:x.l.to}</td><td>${LINK_TYPE_BY_ID[x.l.type].label}</td><td>${fmt(x.l.dp,0)} Pa</td><td>${fmt(x.s.actual)} Pa</td><td>${x.s.dirOk?'正确':'方向错误'}</td><td>${x.s.forceN!==null?fmt(x.s.forceN,0)+' N'+(x.s.forceBad?' — — 超出阈值':''):'未检查'}</td></tr>`}).join('')+'</tbody></table>';
+  }else if(!links.length){
+    $('#linkFailTable').innerHTML='<p><b>未对任何边界进行评估。</b> 本项目尚未建立任何房间间连接，因此未对任何压差或气流方向要求进行核查。</p>';
   }else{
     $('#linkFailTable').innerHTML='<p>没有不合格连接 — 所有已建模边界均在正确方向上达到或超过其最小压差，且没有门超出开门力筛查阈值。</p>';
   }
