@@ -1692,6 +1692,7 @@
             setHeroCollapsed(!document.getElementById("hero").classList.contains("collapsed"));
         });
         document.getElementById("inputForm").addEventListener("input", saveDraft);
+        document.getElementById("inputForm").addEventListener("input", () => { if (document.getElementById("reportExportArea").classList.contains("active")) reportStale = true; });
         document.getElementById("inputForm").addEventListener("input", updateMaterialMechanicsLive);
         MM_DERIVED_FIELDS.forEach(id => {
             document.getElementById(id).addEventListener("input", () => { mmDirty.add(id); });
@@ -1800,6 +1801,7 @@
         plainFailures = [];
         plainResults = [];
         reportBlocked = false;
+        reportStale = false;
         anyReviseFailure = false;
 
         // Read Room Metadata
@@ -2523,6 +2525,7 @@
     let plainFailures = [];
     let plainResults = []; // { pass, text } for every check, in order — powers the full Executive Summary checklist
     let reportBlocked = false; // true when an input is out of the model's valid range (e.g. impact height beyond post span) — blocks export
+    let reportStale = false; // true once any input changes after an analysis has run -- blocks export until re-run, so a PDF/Word file can never show one room's edits with another's (or an earlier) report content
     let anyReviseFailure = false; // true if any non-REVIEW (i.e. standard REVISE) check failed -- distinguishes "REVISION REQUIRED" from "REVIEW REQUIRED" (Check 20-only) in the overall banner
 
     function setParamRow(prefix, valStr, limitStr, isPass, failLabel) {
@@ -2564,6 +2567,10 @@
             alert('Export is blocked: an input (Check 20 impact height/force) is outside the valid range. Correct it and re-run the analysis before exporting.');
             return;
         }
+        if (reportStale) {
+            alert('Inputs have changed since this report was generated. Re-run the analysis before exporting, so the exported file matches what you see.');
+            return;
+        }
         const element = document.getElementById('reportExportArea');
         const roomId = document.getElementById('roomId').value;
         const opt = {
@@ -2603,6 +2610,10 @@
         }
         if (reportBlocked) {
             alert('Export is blocked: an input (Check 20 impact height/force) is outside the valid range. Correct it and re-run the analysis before exporting.');
+            return;
+        }
+        if (reportStale) {
+            alert('Inputs have changed since this report was generated. Re-run the analysis before exporting, so the exported file matches what you see.');
             return;
         }
         if (typeof docx === 'undefined') {

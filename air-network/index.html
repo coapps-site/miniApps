@@ -357,7 +357,10 @@ function ncRating(lp){
   const curve=NC_CURVES[k];
   if(Math.max(...lp.map((v,i)=>v-curve[i]))<=0)return k;
  }
- return NC_KEYS[NC_KEYS.length-1];
+ return null; // exceeds every supported curve (even the highest, NC65) -- never silently report NC65 as if it were met
+}
+function ncLabel(rating){
+ return rating===null?'above supported NC range (>65)':('NC '+rating);
 }
 function getTargetNC(){
  let sel=document.getElementById('noiseTarget');
@@ -387,7 +390,7 @@ function calcSystemNoise(sys){
  let Lp=netLw.map((v,i)=>v-10*Math.log10(r)-5*Math.log10(V)-3*Math.log10(NOISE_BANDS[i])+12);
  let rating=ncRating(Lp);
  let target=getTargetNC();
- return{sys,Lw,ductTotal,fitTotal,endRefl,netLw,Lp,rating,target,pass:rating<=target};
+ return{sys,Lw,ductTotal,fitTotal,endRefl,netLw,Lp,rating,target,pass:rating!==null&&rating<=target};
 }
 function renderDutyFlag(sys){
  let el=document.querySelector(`[data-duty-flag="${sys}"]`);
@@ -446,13 +449,13 @@ window.renderNoisePanel=function(){
 function renderNoiseResults(results,target){
  document.getElementById('noiseResults').innerHTML=results.map(res=>{
   let tableRows=[['Fan Lw (placeholder/declared)',res.Lw],['Duct attenuation',res.ductTotal.map(v=>-v)],['Elbow/branch effects',res.fitTotal.map(v=>-v)],['End reflection',res.endRefl.map(v=>-v)],['Net Lw at room',res.netLw],['Lp at receiver',res.Lp]];
-  return `<article class="panel" style="margin-top:14px"><div class="panel-head"><h3>${res.sys}</h3><span class="${res.pass?'ok':'bad'}">NC ${res.rating} &mdash; ${res.pass?'meets':'exceeds'} target NC ${target}</span></div><div class="scroll"><table><thead><tr><th>Octave band Hz</th>${NOISE_BANDS.map(b=>`<th>${b}</th>`).join('')}</tr></thead><tbody>${tableRows.map(([label,vals])=>`<tr><td>${label}</td>${vals.map(v=>`<td>${fmt(v,1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></article>`;
+  return `<article class="panel" style="margin-top:14px"><div class="panel-head"><h3>${res.sys}</h3><span class="${res.pass?'ok':'bad'}">${ncLabel(res.rating)} &mdash; ${res.pass?'meets':'exceeds'} target NC ${target}</span></div><div class="scroll"><table><thead><tr><th>Octave band Hz</th>${NOISE_BANDS.map(b=>`<th>${b}</th>`).join('')}</tr></thead><tbody>${tableRows.map(([label,vals])=>`<tr><td>${label}</td>${vals.map(v=>`<td>${fmt(v,1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></article>`;
  }).join('')||'<p class="note">No systems to calculate. Add duct sections and run Calculate first.</p>';
 }
 function renderNoiseReport(results,target){
  let el=document.getElementById('reportNoise');
  if(!el)return;
- el.innerHTML=`<p>Target room criterion: NC ${target}. Results below use simplified, bucketed approximations of ASHRAE Chapter 48 duct, fitting and end-reflection attenuation data, combined with the per-system fan sound power level entered in the Noise tab.</p><div class="scroll"><table><thead><tr><th>System</th><th>Resulting rating</th><th>Target</th><th>Status</th></tr></thead><tbody>${results.map(r=>`<tr><td>${r.sys}</td><td>NC ${r.rating}</td><td>NC ${target}</td><td>${r.pass?'Pass':'Exceeds target'}</td></tr>`).join('')}</tbody></table></div><div class="note"><b>Noise methodology and limitations.</b> Calculated per ASHRAE Handbook&mdash;HVAC Applications, Chapter 48, Noise and Vibration Control, using simplified/bucketed approximations of Tables 16, 19, 22, 26 and 28 rather than full tabulated interpolation. Fan sound power levels are placeholder values pending manufacturer-confirmed data and must be replaced before this result is relied upon. This screening result does not replace a detailed acoustic design or manufacturer selection software.</div>`;
+ el.innerHTML=`<p>Target room criterion: NC ${target}. Results below use simplified, bucketed approximations of ASHRAE Chapter 48 duct, fitting and end-reflection attenuation data, combined with the per-system fan sound power level entered in the Noise tab.</p><div class="scroll"><table><thead><tr><th>System</th><th>Resulting rating</th><th>Target</th><th>Status</th></tr></thead><tbody>${results.map(r=>`<tr><td>${r.sys}</td><td>${ncLabel(r.rating)}</td><td>NC ${target}</td><td>${r.pass?'Pass':'Exceeds target'}</td></tr>`).join('')}</tbody></table></div><div class="note"><b>Noise methodology and limitations.</b> Calculated per ASHRAE Handbook&mdash;HVAC Applications, Chapter 48, Noise and Vibration Control, using simplified/bucketed approximations of Tables 16, 19, 22, 26 and 28 rather than full tabulated interpolation. Fan sound power levels are placeholder values pending manufacturer-confirmed data and must be replaced before this result is relied upon. This screening result does not replace a detailed acoustic design or manufacturer selection software.</div>`;
 }
 window.calcAllNoise=function(){
  if(!rows.length){alert('Run the duct calculation first — add at least one duct section before calculating noise.');return}

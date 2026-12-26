@@ -96,7 +96,13 @@ footer.credit{text-align:center;font-size:11px;color:var(--text-muted);padding:1
 .help-modal p,.help-modal li{font-size:12.5px;color:var(--text-main);line-height:1.6;}
 .help-close{position:absolute;top:14px;right:16px;border:none;background:none;font-size:20px;cursor:pointer;color:var(--text-muted);}
 [hidden]{display:none!important}
-@media print{header,.header-actions,.help-link,.reports,.canvas-tools,.evidence input{display:none!important}}
+.flag.likely{background:#fdece9;color:var(--fail);}
+@media print{
+  header,.header-actions,.help-link,.reports,.canvas-tools,.evidence input{display:none!important}
+  body.print-scope-report #revisionCard,body.print-scope-report #repairCard{display:none!important}
+  body.print-scope-revision #reportCard,body.print-scope-revision #repairCard{display:none!important}
+  body.print-scope-repair #reportCard,body.print-scope-repair #revisionCard{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -130,7 +136,7 @@ footer.credit{text-align:center;font-size:11px;color:var(--text-muted);padding:1
     </div>
     <div class="row">
       <div class="field"><label>芯材厚度 d (mm)</label><input type="number" id="coreThk" step="1" value="100"></div>
-      <div class="field"><label>芯材抗压屈服强度 &sigma;_c (kPa)</label><input type="number" id="coreComp" step="1" value="150"></div>
+      <div class="field"><label>芯材抗压屈服强度 &sigma;_c (kPa)</label><input type="number" id="coreComp" step="1" value="150" data-imported="false"></div>
       <div class="field"><label>芯材抗剪强度 &tau;_c (kPa)</label><input type="number" id="coreShear" step="1" value="90"></div>
     </div>
   </div>
@@ -236,7 +242,12 @@ footer.credit{text-align:center;font-size:11px;color:var(--text-muted);padding:1
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="validationCard" hidden>
+    <h2 style="color:var(--fail);">输入无效 &mdash; 请先更正后再使用任何输出结果</h2>
+    <div id="validationList" style="font-size:12.5px;color:var(--fail);line-height:1.6;"></div>
+  </div>
+
+  <div class="card" id="reportCard">
     <h2>冲击分析报告</h2>
     <div class="banner warn" id="reportBanner" style="margin-bottom:14px;"></div>
     <div class="findings" id="findings"></div>
@@ -245,13 +256,13 @@ footer.credit{text-align:center;font-size:11px;color:var(--text-muted);padding:1
     <div id="provTable" style="font-size:12px;color:var(--text-muted);"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="revisionCard">
     <h2>RSA 24项核查报告 &mdash; 修订<span class="analytical-badge">仅限分析用途</span></h2>
-    <div class="sub">标记该房间在报告冲击事件后可能需要复核的 RSA 核查项。不能替代对受影响区域的现场检查。</div>
+    <div class="sub">标记该房间在报告冲击事件后可能需要复核的 RSA 核查项。不能替代对受影响区域的现场检查。本记录须经工程师明确复核后，方可得出任何恢复使用的结论。</div>
     <div class="report-list" id="revisionList"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="repairCard">
     <h2>冲击后修复记录</h2>
     <div class="sub">追踪针对上述标记项的修复工作，闭环至复核确认。</div>
     <div class="repair-log" id="repairLog"></div>
@@ -379,15 +390,25 @@ document.getElementById('importFile').addEventListener('change', e => {
   reader.onload = () => {
     try {
       const d = JSON.parse(reader.result);
+      if (d.schema !== 'airkey-hvac-project' || !d.rsa) {
+        alert('该文件不是可识别的 RSA 导出文件（缺少 schema/rsa 数据）。面板/芯材/几何字段未作更改。');
+        return;
+      }
       importedProject = d;
       document.getElementById('srcFileName').value = f.name;
-      if (d.project && d.project.name) document.getElementById('roomId').value = d.project.name;
-      const rsa = d.rsa || {};
-      if (rsa.wallHeight) document.getElementById('wallSpan').value = rsa.wallHeight;
+      const rsa = d.rsa;
+      const label = [d.project && d.project.name, rsa.roomId].filter(Boolean).join(' — ');
+      if (label) document.getElementById('roomId').value = label;
+      // 以下字段名取自 RSA 原始 collectState() 导出的 <input id>（rsa-engine/index.html），并非正式 schema —— 若 RSA 表单变更须重新核对。
+      if (rsa.roomHeight) document.getElementById('wallSpan').value = rsa.roomHeight;
       if (rsa.facingThickness) document.getElementById('facingThk').value = rsa.facingThickness;
+      if (rsa.facingModulus) document.getElementById('facingMod').value = rsa.facingModulus;
       if (rsa.coreThickness) document.getElementById('coreThk').value = rsa.coreThickness;
+      if (rsa.coreShearStrength) document.getElementById('coreShear').value = (+rsa.coreShearStrength * 1000).toFixed(0); // MPa -> kPa
+      // RSA 未提供芯材抗压屈服/压溃强度字段（仅有弹性模量）—— coreComp 仍需手动输入，在此标记以避免被误认为已导入且经过核实的数值。
+      document.getElementById('coreComp').dataset.imported = 'false';
     } catch (err) {
-      alert('Could not read this file as a project export: ' + err.message);
+      alert('无法将该文件作为项目导出文件读取：' + err.message);
     }
     recompute();
   };
@@ -413,8 +434,21 @@ function collectState() {
       impactHeight: +document.getElementById('impactHeight').value,
       patch: { w: +document.getElementById('patchW').value, h: +document.getElementById('patchH').value,
                bay: +document.getElementById('bayIndex').value, bays: +document.getElementById('bayCount').value },
+      wallSpan: +document.getElementById('wallSpan').value,
+      materials: {
+        facingThicknessMm: +document.getElementById('facingThk').value, facingModulusGPa: +document.getElementById('facingMod').value,
+        coreThicknessMm: +document.getElementById('coreThk').value,
+        coreCompressiveYieldKPa: +document.getElementById('coreComp').value, coreCompressiveYieldImported: document.getElementById('coreComp').dataset.imported === 'true',
+        coreShearStrengthKPa: +document.getElementById('coreShear').value
+      },
+      damage: { facing: document.getElementById('damageFacing').value, alignment: document.getElementById('damageAlign').value },
       pullDragReported: pulloutYes,
+      pullDirection: document.getElementById('pullDirection').value,
+      pulloutCapacityKN: document.getElementById('pulloutCap').value ? +document.getElementById('pulloutCap').value : null,
+      bondCapacityKPa: document.getElementById('bondCap').value ? +document.getElementById('bondCap').value : null,
+      mfrLocalCapacityKN: document.getElementById('mfrLocalCap').value ? +document.getElementById('mfrLocalCap').value : null,
       provenance: { ...prov },
+      sourceRsaSnapshot: importedProject,
       repairLog: [...document.querySelectorAll('.repair-row')].map(r => ({
         date: r.querySelector('[data-f=date]').value, action: r.querySelector('[data-f=action]').value,
         status: r.querySelector('[data-f=status]').value
@@ -511,11 +545,38 @@ function provBadge(key) {
   return '<span class="tag">' + label + '</span>';
 }
 
+function validateGeometry() {
+  const errors = [];
+  const L = +document.getElementById('wallSpan').value;
+  const x = +document.getElementById('impactHeight').value;
+  const bay = +document.getElementById('bayIndex').value;
+  const bays = +document.getElementById('bayCount').value;
+  if (!(L > 0)) errors.push('墙体跨度必须为正数。');
+  if (!(x >= 0)) errors.push('冲击点高度不能为负值。');
+  if (L > 0 && x > L) errors.push('冲击点高度 (' + x + ' m) 超出墙体跨度 (' + L + ' m) —— 请更正其中一项数值。');
+  if (!(bays >= 1)) errors.push('板跨数量至少为 1。');
+  if (bays >= 1 && (bay < 1 || bay > bays)) errors.push('受冲击板跨 (' + bay + ') 超出已声明范围 1–' + bays + '。');
+  return errors;
+}
+
 function recompute() {
   drawWall();
   const F = impactForceKN();
-  const L = +document.getElementById('wallSpan').value || 3;
-  const x = Math.min(L, Math.max(0, +document.getElementById('impactHeight').value || 0.75));
+  const errors = validateGeometry();
+  const validationCard = document.getElementById('validationCard');
+  if (errors.length) {
+    validationCard.hidden = false;
+    document.getElementById('validationList').innerHTML = errors.map(e => '&bull; ' + e).join('<br>');
+    document.getElementById('reportBanner').innerHTML = '<b>几何输入无效 —— 更正前下方任何输出均不可信赖。</b>';
+    document.getElementById('findings').innerHTML = '';
+    document.getElementById('provTable').innerHTML = '';
+    document.getElementById('revisionList').innerHTML = '';
+    return;
+  }
+  validationCard.hidden = true;
+
+  const L = +document.getElementById('wallSpan').value;
+  const x = +document.getElementById('impactHeight').value;
   const { R1, R2 } = singleBayReactions(F, L, x);
 
   const patchW = +document.getElementById('patchW').value || 0.3;
@@ -523,6 +584,9 @@ function recompute() {
   const bay = +document.getElementById('bayIndex').value || 1;
   const bays = +document.getElementById('bayCount').value || 6;
   const onEdge = bay === 1 || bay === bays;
+  const damageFacing = document.getElementById('damageFacing').value;
+  const damageAlign = document.getElementById('damageAlign').value;
+  const observedDamage = damageFacing === 'tear' || damageAlign === 'displaced';
 
   const mfrCap = parseFloat(document.getElementById('mfrLocalCap').value);
   const tier1 = !isNaN(mfrCap) && mfrCap > 0;
@@ -549,14 +613,19 @@ function recompute() {
     ' 本结果用于指导工程师本人的现场评估，不能替代该评估。';
 
   const findings = [];
-  const localFlag = flagFor(Math.max(crushRatio, shearRatio));
+  let localFlag = flagFor(Math.max(crushRatio, shearRatio));
+  let localBody = tier1
+      ? '已输入制造商局部荷载承载力（' + mfrCap.toFixed(0) + ' kN），与声明的冲击力（' + F.toFixed(0) + ' kN）对比。'
+      : '二级解析核查：芯材抗压承载力 ≈ ' + crushCap.toFixed(0) + ' kN（Steeves & Fleck 凹陷模型，接触区域按线荷载近似处理），芯材抗冲切承载力 ≈ ' + shearCap.toFixed(0) + ' kN（50° 扩散角' + (onEdge ? '，已折半 —— 该板跨位于边跨' : '') + '，Ardelmann & Naujoks）。面板穿孔尚无可引用方法，本引擎未对其进行评估。';
+  if (observedDamage) {
+    localFlag = { label: '可能性高', cls: 'likely' };
+    localBody = '<b>可见损坏将覆盖上述解析结论 —— 计算得出的低需求结果，绝不意味着已损坏板材是安全的。</b>' + localBody;
+  }
   findings.push({
-    dot: localFlag.cls === 'possible' ? 'warn' : 'ok',
+    dot: observedDamage ? 'alert' : (localFlag.cls === 'possible' ? 'warn' : 'ok'),
     title: '板跨 ' + bay + ' — 直接受冲击',
     flag: localFlag,
-    body: tier1
-      ? '已输入制造商局部荷载承载力（' + mfrCap.toFixed(0) + ' kN），与声明的冲击力（' + F.toFixed(0) + ' kN）对比。'
-      : '二级解析核查：芯材抗压承载力 ≈ ' + crushCap.toFixed(0) + ' kN（Steeves & Fleck 凹陷模型，接触区域按线荷载近似处理），芯材抗冲切承载力 ≈ ' + shearCap.toFixed(0) + ' kN（50° 扩散角' + (onEdge ? '，已折半 —— 该板跨位于边跨' : '') + '，Ardelmann & Naujoks）。面板穿孔尚无可引用方法，本引擎未对其进行评估。'
+    body: localBody
   });
   findings.push({
     dot: 'warn',
@@ -607,9 +676,14 @@ function renderRevision(bay, findings) {
   '<p style="font-size:11px;color:var(--text-muted);margin-top:10px;">本表按与受冲击板跨的结构连接关系对核查项分组，而非逐项对应 RSA 核查编号。请对照该房间的 RSA 24项报告，确定各组内的具体核查项。</p>';
 }
 
-document.getElementById('printReport').addEventListener('click', () => window.print());
-document.getElementById('printRevision').addEventListener('click', () => window.print());
-document.getElementById('printRepair').addEventListener('click', () => window.print());
+function printScoped(cls) {
+  document.body.classList.add(cls);
+  window.print();
+  document.body.classList.remove(cls);
+}
+document.getElementById('printReport').addEventListener('click', () => printScoped('print-scope-report'));
+document.getElementById('printRevision').addEventListener('click', () => printScoped('print-scope-revision'));
+document.getElementById('printRepair').addEventListener('click', () => printScoped('print-scope-repair'));
 function openHelpModal(){ document.getElementById('helpOverlay').classList.add('active'); }
 function closeHelpModal(){ document.getElementById('helpOverlay').classList.remove('active'); }
 document.getElementById('helpOverlay').addEventListener('click', e => { if (e.target.id === 'helpOverlay') closeHelpModal(); });

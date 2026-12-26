@@ -1794,6 +1794,7 @@
             setHeroCollapsed(!document.getElementById("hero").classList.contains("collapsed"));
         });
         document.getElementById("inputForm").addEventListener("input", saveDraft);
+        document.getElementById("inputForm").addEventListener("input", () => { if (document.getElementById("reportExportArea").classList.contains("active")) reportStale = true; });
         document.getElementById("inputForm").addEventListener("input", updateMaterialMechanicsLive);
         MM_DERIVED_FIELDS.forEach(id => {
             document.getElementById(id).addEventListener("input", () => { mmDirty.add(id); });
@@ -1905,6 +1906,7 @@
         plainFailures = [];
         plainResults = [];
         reportBlocked = false;
+        reportStale = false;
         anyReviseFailure = false;
 
         // Read Room Metadata
@@ -2145,7 +2147,7 @@
         // classification" instruction. q_tot itself (characteristic) is unchanged and still
         // drives every serviceability check (9, 10, 17, 24) and the Check 8 comparison.
         const q_tot_permanent = q_panels + q_mep + q_ffu;
-        const q_tot_variable = I2 + L_L;
+        const q_tot_variable = I2 + L_L_for_budget; // waived walkover (Check 8) must drop out of the factored demand too, not only the characteristic budget above
         const q_tot_demand = gbMode ? (1.2 * q_tot_permanent + 1.4 * q_tot_variable) : q_tot;
         const q_tot_for_posts = q_tot * (1 - divertedFraction);
         const q_tot_demand_for_posts = q_tot_demand * (1 - divertedFraction);
@@ -2666,6 +2668,7 @@
     let plainFailures = [];
     let plainResults = []; // { pass, text } for every check, in order — powers the full Executive Summary checklist
     let reportBlocked = false; // true when an input is out of the model's valid range (e.g. impact height beyond post span) — blocks export
+    let reportStale = false; // true once any input changes after an analysis has run -- blocks export until re-run, so a PDF/Word file can never show one room's edits with another's (or an earlier) report content
     let anyReviseFailure = false; // true if any non-REVIEW (i.e. standard REVISE) check failed -- distinguishes "REVISION REQUIRED" from "REVIEW REQUIRED" (Check 20-only) in the overall banner
 
     function setParamRow(prefix, valStr, limitStr, isPass, failLabel) {
@@ -2719,6 +2722,10 @@
             alert('导出已阻止：某项输入（核验20的撞击高度/撞击力）超出有效范围。请先修正后再重新运行分析并导出。');
             return;
         }
+        if (reportStale) {
+            alert('自本报告生成后输入已发生变更。请先重新运行分析，再导出，以确保导出文件与当前显示内容一致。');
+            return;
+        }
         const element = document.getElementById('reportExportArea');
         const roomId = document.getElementById('roomId').value;
         const opt = {
@@ -2758,6 +2765,10 @@
         }
         if (reportBlocked) {
             alert('导出已阻止：某项输入（核验20的撞击高度/撞击力）超出有效范围。请先修正后再重新运行分析并导出。');
+            return;
+        }
+        if (reportStale) {
+            alert('自本报告生成后输入已发生变更。请先重新运行分析，再导出，以确保导出文件与当前显示内容一致。');
             return;
         }
         if (typeof docx === 'undefined') {

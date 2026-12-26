@@ -370,7 +370,10 @@ function ncRating(lp){
   const curve=NC_CURVES[k];
   if(Math.max(...lp.map((v,i)=>v-curve[i]))<=0)return k;
  }
- return NC_KEYS[NC_KEYS.length-1];
+ return null; // 超出所有已支持曲线（含最高的 NC65）—— 不得将其静默视为满足 NC65
+}
+function ncLabel(rating){
+ return rating===null?'超出已支持 NC 范围 (>65)':('NC '+rating);
 }
 function getTargetNC(){
  let sel=document.getElementById('noiseTarget');
@@ -400,7 +403,7 @@ function calcSystemNoise(sys){
  let Lp=netLw.map((v,i)=>v-10*Math.log10(r)-5*Math.log10(V)-3*Math.log10(NOISE_BANDS[i])+12);
  let rating=ncRating(Lp);
  let target=getTargetNC();
- return{sys,Lw,ductTotal,fitTotal,endRefl,netLw,Lp,rating,target,pass:rating<=target};
+ return{sys,Lw,ductTotal,fitTotal,endRefl,netLw,Lp,rating,target,pass:rating!==null&&rating<=target};
 }
 function renderDutyFlag(sys){
  let el=document.querySelector(`[data-duty-flag="${sys}"]`);
@@ -459,7 +462,7 @@ window.renderNoisePanel=function(){
 function renderNoiseResults(results,target){
  document.getElementById('noiseResults').innerHTML=results.map(res=>{
   let tableRows=[['风机Lw(占位/已填报)',res.Lw],['管道衰减',res.ductTotal.map(v=>-v)],['弯头/支管效应',res.fitTotal.map(v=>-v)],['末端反射',res.endRefl.map(v=>-v)],['房间净Lw',res.netLw],['接收点Lp',res.Lp]];
-  return `<article class="panel" style="margin-top:14px"><div class="panel-head"><h3>${res.sys}</h3><span class="${res.pass?'ok':'bad'}">NC ${res.rating} &mdash; ${res.pass?'达到':'超出'}目标 NC ${target}</span></div><div class="scroll"><table><thead><tr><th>倍频带 Hz</th>${NOISE_BANDS.map(b=>`<th>${b}</th>`).join('')}</tr></thead><tbody>${tableRows.map(([label,vals])=>`<tr><td>${label}</td>${vals.map(v=>`<td>${fmt(v,1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></article>`;
+  return `<article class="panel" style="margin-top:14px"><div class="panel-head"><h3>${res.sys}</h3><span class="${res.pass?'ok':'bad'}">${ncLabel(res.rating)} &mdash; ${res.pass?'达到':'超出'}目标 NC ${target}</span></div><div class="scroll"><table><thead><tr><th>倍频带 Hz</th>${NOISE_BANDS.map(b=>`<th>${b}</th>`).join('')}</tr></thead><tbody>${tableRows.map(([label,vals])=>`<tr><td>${label}</td>${vals.map(v=>`<td>${fmt(v,1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></article>`;
  }).join('')||'<p class="note">暂无可计算的系统。请先添加管段并运行计算。</p>';
 }
 function renderNoiseReport(results,target){
@@ -468,7 +471,7 @@ function renderNoiseReport(results,target){
  let gbNote=gbMode==='gb'
   ?'<p class="note" style="margin-top:8px"><b>设计标准依据。</b> 本计算按中国国家标准模式输出，衰减方法与GB 50019《建筑通风与空调设计规范》及GB 50118《民用建筑隔声设计规范》所采用的室内噪声评价思路相对应；具体衰减数值仍采用下方ASHRAE简化分段近似模型，两者在数值上基本一致，尚未发现需要调整计算结果的GB专有数值差异。</p>'
   :'';
- el.innerHTML=`<p>目标房间标准：NC ${target}。以下结果采用ASHRAE第48章管道、配件及末端反射衰减数据的简化分段近似值，并结合在"噪声"标签中输入的各系统风机声功率级计算得出。</p>${gbNote}<div class="scroll"><table><thead><tr><th>系统</th><th>计算评级</th><th>目标</th><th>状态</th></tr></thead><tbody>${results.map(r=>`<tr><td>${r.sys}</td><td>NC ${r.rating}</td><td>NC ${target}</td><td>${r.pass?'通过':'超出目标'}</td></tr>`).join('')}</tbody></table></div><div class="note"><b>噪声计算方法与局限性。</b> 依据ASHRAE手册——暖通空调应用篇第48章《噪声与振动控制》计算，采用表16、19、22、26及28的简化分段近似值，而非完整查表插值。风机声功率级为占位值，待制造商确认数据后须予以替换，方可依据本结果作出判断。本筛选结果不能替代详细声学设计或制造商选型软件。</div>`;
+ el.innerHTML=`<p>目标房间标准：NC ${target}。以下结果采用ASHRAE第48章管道、配件及末端反射衰减数据的简化分段近似值，并结合在"噪声"标签中输入的各系统风机声功率级计算得出。</p>${gbNote}<div class="scroll"><table><thead><tr><th>系统</th><th>计算评级</th><th>目标</th><th>状态</th></tr></thead><tbody>${results.map(r=>`<tr><td>${r.sys}</td><td>${ncLabel(r.rating)}</td><td>NC ${target}</td><td>${r.pass?'通过':'超出目标'}</td></tr>`).join('')}</tbody></table></div><div class="note"><b>噪声计算方法与局限性。</b> 依据ASHRAE手册——暖通空调应用篇第48章《噪声与振动控制》计算，采用表16、19、22、26及28的简化分段近似值，而非完整查表插值。风机声功率级为占位值，待制造商确认数据后须予以替换，方可依据本结果作出判断。本筛选结果不能替代详细声学设计或制造商选型软件。</div>`;
 }
 window.calcAllNoise=function(){
  if(!rows.length){alert('请先运行管道计算——在计算噪声前请至少添加一个管段。');return}

@@ -96,7 +96,13 @@ footer.credit{text-align:center;font-size:11px;color:var(--text-muted);padding:1
 .help-modal p,.help-modal li{font-size:12.5px;color:var(--text-main);line-height:1.6;}
 .help-close{position:absolute;top:14px;right:16px;border:none;background:none;font-size:20px;cursor:pointer;color:var(--text-muted);}
 [hidden]{display:none!important}
-@media print{header,.header-actions,.help-link,.reports,.canvas-tools,.evidence input{display:none!important}}
+.flag.likely{background:#fdece9;color:var(--fail);}
+@media print{
+  header,.header-actions,.help-link,.reports,.canvas-tools,.evidence input{display:none!important}
+  body.print-scope-report #revisionCard,body.print-scope-report #repairCard{display:none!important}
+  body.print-scope-revision #reportCard,body.print-scope-revision #repairCard{display:none!important}
+  body.print-scope-repair #reportCard,body.print-scope-repair #revisionCard{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -130,7 +136,7 @@ footer.credit{text-align:center;font-size:11px;color:var(--text-muted);padding:1
     </div>
     <div class="row">
       <div class="field"><label>Core thickness d (mm)</label><input type="number" id="coreThk" step="1" value="100"></div>
-      <div class="field"><label>Core compressive yield &sigma;_c (kPa)</label><input type="number" id="coreComp" step="1" value="150"></div>
+      <div class="field"><label>Core compressive yield &sigma;_c (kPa)</label><input type="number" id="coreComp" step="1" value="150" data-imported="false"></div>
       <div class="field"><label>Core shear strength &tau;_c (kPa)</label><input type="number" id="coreShear" step="1" value="90"></div>
     </div>
   </div>
@@ -236,7 +242,12 @@ footer.credit{text-align:center;font-size:11px;color:var(--text-muted);padding:1
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="validationCard" hidden>
+    <h2 style="color:var(--fail);">Invalid inputs &mdash; correct before relying on any output</h2>
+    <div id="validationList" style="font-size:12.5px;color:var(--fail);line-height:1.6;"></div>
+  </div>
+
+  <div class="card" id="reportCard">
     <h2>Impact Analysis Report</h2>
     <div class="banner warn" id="reportBanner" style="margin-bottom:14px;"></div>
     <div class="findings" id="findings"></div>
@@ -245,13 +256,13 @@ footer.credit{text-align:center;font-size:11px;color:var(--text-muted);padding:1
     <div id="provTable" style="font-size:12px;color:var(--text-muted);"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="revisionCard">
     <h2>RSA 24-Point Report &mdash; revision<span class="analytical-badge">Analytical only</span></h2>
-    <div class="sub">Flags which RSA checks for this room may need re-verification after the reported impact. Not a substitute for a site inspection of the affected area.</div>
+    <div class="sub">Flags which RSA checks for this room may need re-verification after the reported impact. Not a substitute for a site inspection of the affected area. This record requires an engineer's explicit re-verification before any return-to-service conclusion is drawn.</div>
     <div class="report-list" id="revisionList"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="repairCard">
     <h2>Post-impact repair record</h2>
     <div class="sub">Tracks repair work against the flagged items above, closing the loop back to re-verification.</div>
     <div class="repair-log" id="repairLog"></div>
@@ -379,13 +390,25 @@ document.getElementById('importFile').addEventListener('change', e => {
   reader.onload = () => {
     try {
       const d = JSON.parse(reader.result);
+      if (d.schema !== 'airkey-hvac-project' || !d.rsa) {
+        alert('This file is not a recognized RSA export (missing schema/rsa data). Facing/core/geometry fields were not changed.');
+        return;
+      }
       importedProject = d;
       document.getElementById('srcFileName').value = f.name;
-      if (d.project && d.project.name) document.getElementById('roomId').value = d.project.name;
-      const rsa = d.rsa || {};
-      if (rsa.wallHeight) document.getElementById('wallSpan').value = rsa.wallHeight;
+      const rsa = d.rsa;
+      const label = [d.project && d.project.name, rsa.roomId].filter(Boolean).join(' — ');
+      if (label) document.getElementById('roomId').value = label;
+      // Field names below are RSA's own <input id> keys, taken from its raw collectState() dump
+      // (rsa-engine/index.html), not a documented schema — re-check against RSA if its form changes.
+      if (rsa.roomHeight) document.getElementById('wallSpan').value = rsa.roomHeight;
       if (rsa.facingThickness) document.getElementById('facingThk').value = rsa.facingThickness;
+      if (rsa.facingModulus) document.getElementById('facingMod').value = rsa.facingModulus;
       if (rsa.coreThickness) document.getElementById('coreThk').value = rsa.coreThickness;
+      if (rsa.coreShearStrength) document.getElementById('coreShear').value = (+rsa.coreShearStrength * 1000).toFixed(0); // MPa -> kPa
+      // RSA has no core compressive YIELD/crush strength field (only an elastic modulus) -- coreComp
+      // stays manual entry; flag this so it isn't mistaken for an imported, verified value.
+      document.getElementById('coreComp').dataset.imported = 'false';
     } catch (err) {
       alert('Could not read this file as a project export: ' + err.message);
     }
@@ -413,8 +436,21 @@ function collectState() {
       impactHeight: +document.getElementById('impactHeight').value,
       patch: { w: +document.getElementById('patchW').value, h: +document.getElementById('patchH').value,
                bay: +document.getElementById('bayIndex').value, bays: +document.getElementById('bayCount').value },
+      wallSpan: +document.getElementById('wallSpan').value,
+      materials: {
+        facingThicknessMm: +document.getElementById('facingThk').value, facingModulusGPa: +document.getElementById('facingMod').value,
+        coreThicknessMm: +document.getElementById('coreThk').value,
+        coreCompressiveYieldKPa: +document.getElementById('coreComp').value, coreCompressiveYieldImported: document.getElementById('coreComp').dataset.imported === 'true',
+        coreShearStrengthKPa: +document.getElementById('coreShear').value
+      },
+      damage: { facing: document.getElementById('damageFacing').value, alignment: document.getElementById('damageAlign').value },
       pullDragReported: pulloutYes,
+      pullDirection: document.getElementById('pullDirection').value,
+      pulloutCapacityKN: document.getElementById('pulloutCap').value ? +document.getElementById('pulloutCap').value : null,
+      bondCapacityKPa: document.getElementById('bondCap').value ? +document.getElementById('bondCap').value : null,
+      mfrLocalCapacityKN: document.getElementById('mfrLocalCap').value ? +document.getElementById('mfrLocalCap').value : null,
       provenance: { ...prov },
+      sourceRsaSnapshot: importedProject,
       repairLog: [...document.querySelectorAll('.repair-row')].map(r => ({
         date: r.querySelector('[data-f=date]').value, action: r.querySelector('[data-f=action]').value,
         status: r.querySelector('[data-f=status]').value
@@ -503,11 +539,38 @@ function provBadge(key) {
   return '<span class="tag">' + label + '</span>';
 }
 
+function validateGeometry() {
+  const errors = [];
+  const L = +document.getElementById('wallSpan').value;
+  const x = +document.getElementById('impactHeight').value;
+  const bay = +document.getElementById('bayIndex').value;
+  const bays = +document.getElementById('bayCount').value;
+  if (!(L > 0)) errors.push('Wall span must be a positive number.');
+  if (!(x >= 0)) errors.push('Impact height cannot be negative.');
+  if (L > 0 && x > L) errors.push('Impact height (' + x + ' m) exceeds the wall span (' + L + ' m) — correct one of these values.');
+  if (!(bays >= 1)) errors.push('Number of bays must be at least 1.');
+  if (bays >= 1 && (bay < 1 || bay > bays)) errors.push('Impacted bay (' + bay + ') is outside the declared range of 1–' + bays + ' bays.');
+  return errors;
+}
+
 function recompute() {
   drawWall();
   const F = impactForceKN();
-  const L = +document.getElementById('wallSpan').value || 3;
-  const x = Math.min(L, Math.max(0, +document.getElementById('impactHeight').value || 0.75));
+  const errors = validateGeometry();
+  const validationCard = document.getElementById('validationCard');
+  if (errors.length) {
+    validationCard.hidden = false;
+    document.getElementById('validationList').innerHTML = errors.map(e => '&bull; ' + e).join('<br>');
+    document.getElementById('reportBanner').innerHTML = '<b>Geometry is invalid — no output below can be relied upon until corrected.</b>';
+    document.getElementById('findings').innerHTML = '';
+    document.getElementById('provTable').innerHTML = '';
+    document.getElementById('revisionList').innerHTML = '';
+    return;
+  }
+  validationCard.hidden = true;
+
+  const L = +document.getElementById('wallSpan').value;
+  const x = +document.getElementById('impactHeight').value;
   const { R1, R2 } = singleBayReactions(F, L, x);
 
   const patchW = +document.getElementById('patchW').value || 0.3;
@@ -515,6 +578,9 @@ function recompute() {
   const bay = +document.getElementById('bayIndex').value || 1;
   const bays = +document.getElementById('bayCount').value || 6;
   const onEdge = bay === 1 || bay === bays;
+  const damageFacing = document.getElementById('damageFacing').value;
+  const damageAlign = document.getElementById('damageAlign').value;
+  const observedDamage = damageFacing === 'tear' || damageAlign === 'displaced';
 
   const mfrCap = parseFloat(document.getElementById('mfrLocalCap').value);
   const tier1 = !isNaN(mfrCap) && mfrCap > 0;
@@ -541,14 +607,19 @@ function recompute() {
     ' This is guidance for an engineer\u2019s own on-site assessment, not a substitute for it.';
 
   const findings = [];
-  const localFlag = flagFor(Math.max(crushRatio, shearRatio));
+  let localFlag = flagFor(Math.max(crushRatio, shearRatio));
+  let localBody = tier1
+      ? 'Manufacturer local-load capacity entered (' + mfrCap.toFixed(0) + ' kN) compared against the declared impact force (' + F.toFixed(0) + ' kN).'
+      : 'Tier 2 analytical check: core crush capacity ≈ ' + crushCap.toFixed(0) + ' kN (Steeves & Fleck indentation model, patch treated as a line load — approximation), core punching-shear capacity ≈ ' + shearCap.toFixed(0) + ' kN (50° dispersion' + (onEdge ? ', halved — patch is on an edge bay' : '') + ', Ardelmann & Naujoks). Facing puncture has no sourced method and is not evaluated here.';
+  if (observedDamage) {
+    localFlag = { label: 'Likely', cls: 'likely' };
+    localBody = '<b>Observed damage overrides the analytical indication above — a calculated low-demand result never implies a damaged panel is safe.</b> ' + localBody;
+  }
   findings.push({
-    dot: localFlag.cls === 'possible' ? 'warn' : 'ok',
+    dot: observedDamage ? 'alert' : (localFlag.cls === 'possible' ? 'warn' : 'ok'),
     title: 'Bay ' + bay + ' — directly impacted',
     flag: localFlag,
-    body: tier1
-      ? 'Manufacturer local-load capacity entered (' + mfrCap.toFixed(0) + ' kN) compared against the declared impact force (' + F.toFixed(0) + ' kN).'
-      : 'Tier 2 analytical check: core crush capacity ≈ ' + crushCap.toFixed(0) + ' kN (Steeves & Fleck indentation model, patch treated as a line load — approximation), core punching-shear capacity ≈ ' + shearCap.toFixed(0) + ' kN (50° dispersion' + (onEdge ? ', halved — patch is on an edge bay' : '') + ', Ardelmann & Naujoks). Facing puncture has no sourced method and is not evaluated here.'
+    body: localBody
   });
   findings.push({
     dot: 'warn',
@@ -599,9 +670,14 @@ function renderRevision(bay, findings) {
   '<p style="font-size:11px;color:var(--text-muted);margin-top:10px;">This groups checks by structural connection to the impacted bay rather than matching individual RSA check numbers. Cross-reference against your RSA 24-point report for this room to identify the exact checks within each group.</p>';
 }
 
-document.getElementById('printReport').addEventListener('click', () => window.print());
-document.getElementById('printRevision').addEventListener('click', () => window.print());
-document.getElementById('printRepair').addEventListener('click', () => window.print());
+function printScoped(cls) {
+  document.body.classList.add(cls);
+  window.print();
+  document.body.classList.remove(cls);
+}
+document.getElementById('printReport').addEventListener('click', () => printScoped('print-scope-report'));
+document.getElementById('printRevision').addEventListener('click', () => printScoped('print-scope-revision'));
+document.getElementById('printRepair').addEventListener('click', () => printScoped('print-scope-repair'));
 function openHelpModal(){ document.getElementById('helpOverlay').classList.add('active'); }
 function closeHelpModal(){ document.getElementById('helpOverlay').classList.remove('active'); }
 document.getElementById('helpOverlay').addEventListener('click', e => { if (e.target.id === 'helpOverlay') closeHelpModal(); });
