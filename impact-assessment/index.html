@@ -412,9 +412,26 @@ document.getElementById('importFile').addEventListener('change', e => {
       // (rsa-engine/index.html), not a documented schema — re-check against RSA if its form changes.
       document.getElementById('wallSpan').value = rsa.roomHeight;
       document.getElementById('facingThk').value = rsa.facingThickness;
-      if (rsa.facingModulus) document.getElementById('facingMod').value = rsa.facingModulus;
       document.getElementById('coreThk').value = rsa.coreThickness;
-      if (rsa.coreShearStrength) document.getElementById('coreShear').value = (+rsa.coreShearStrength * 1000).toFixed(0); // MPa -> kPa
+      // A missing optional property here must never leave the PREVIOUS room's value in
+      // place under the new room identity -- that silently recalculates ROOM-B's damage
+      // assessment against ROOM-A's material properties. Clear the field instead, so
+      // validateGeometry() below blocks calculation until the user types a confirmed
+      // manual value for this specific room.
+      if (rsa.facingModulus) {
+        document.getElementById('facingMod').value = rsa.facingModulus;
+        document.getElementById('facingMod').dataset.imported = 'true';
+      } else {
+        document.getElementById('facingMod').value = '';
+        document.getElementById('facingMod').dataset.imported = 'false';
+      }
+      if (rsa.coreShearStrength) {
+        document.getElementById('coreShear').value = (+rsa.coreShearStrength * 1000).toFixed(0); // MPa -> kPa
+        document.getElementById('coreShear').dataset.imported = 'true';
+      } else {
+        document.getElementById('coreShear').value = '';
+        document.getElementById('coreShear').dataset.imported = 'false';
+      }
       // RSA has no core compressive YIELD/crush strength field (only an elastic modulus) -- coreComp
       // stays manual entry; flag this so it isn't mistaken for an imported, verified value.
       document.getElementById('coreComp').dataset.imported = 'false';
@@ -567,10 +584,19 @@ function validateGeometry() {
   if (!blank('impactHeight') && !(x >= 0)) errors.push('Impact height cannot be negative.');
   if (!blank('wallSpan') && !blank('impactHeight') && L > 0 && x > L) errors.push('Impact height (' + x + ' m) exceeds the wall span (' + L + ' m) — correct one of these values.');
   if (!blank('bayCount') && !(bays >= 1)) errors.push('Number of bays must be at least 1.');
+  if (!blank('bayCount') && bays >= 1 && !Number.isInteger(bays)) errors.push('Number of bays (' + raw('bayCount') + ') must be a whole number, not a fraction — a fractional bay count treats the edge bay inconsistently in the edge-support calculation.');
   if (!blank('bayIndex') && !Number.isInteger(bay)) errors.push('Impacted bay (' + raw('bayIndex') + ') must be a whole number, not a fraction.');
-  if (!blank('bayIndex') && !blank('bayCount') && bays >= 1 && Number.isInteger(bay) && (bay < 1 || bay > bays)) errors.push('Impacted bay (' + bay + ') is outside the declared range of 1–' + bays + ' bays.');
+  if (!blank('bayIndex') && !blank('bayCount') && bays >= 1 && Number.isInteger(bays) && Number.isInteger(bay) && (bay < 1 || bay > bays)) errors.push('Impacted bay (' + bay + ') is outside the declared range of 1–' + bays + ' bays.');
   if (!blank('patchW') && !(patchW > 0)) errors.push('Patch width must be a positive number.');
   if (!blank('patchH') && !(patchH > 0)) errors.push('Patch height must be a positive number.');
+  // Material properties the engine reads for the crush/shear checks: a value imported from an
+  // RSA room file is accepted outright, but if the import omitted it, the field was cleared (see
+  // the import handler) rather than left holding a different room's stale value -- so a blank
+  // here means "confirm a manual value for THIS room", not "no input yet".
+  if (blank('facingMod')) errors.push('Facing modulus E_f was not provided by the imported room file — enter a confirmed manual value for this room before calculating.');
+  else if (!(+raw('facingMod') > 0)) errors.push('Facing modulus E_f must be a positive number.');
+  if (blank('coreShear')) errors.push('Core shear strength τ_c was not provided by the imported room file — enter a confirmed manual value for this room before calculating.');
+  else if (!(+raw('coreShear') > 0)) errors.push('Core shear strength τ_c must be a positive number.');
   return errors;
 }
 function fieldLabel(id) {

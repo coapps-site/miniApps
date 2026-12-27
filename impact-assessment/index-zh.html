@@ -409,9 +409,24 @@ document.getElementById('importFile').addEventListener('change', e => {
       // 以下字段名取自 RSA 原始 collectState() 导出的 <input id>（rsa-engine/index.html），并非正式 schema —— 若 RSA 表单变更须重新核对。
       document.getElementById('wallSpan').value = rsa.roomHeight;
       document.getElementById('facingThk').value = rsa.facingThickness;
-      if (rsa.facingModulus) document.getElementById('facingMod').value = rsa.facingModulus;
       document.getElementById('coreThk').value = rsa.coreThickness;
-      if (rsa.coreShearStrength) document.getElementById('coreShear').value = (+rsa.coreShearStrength * 1000).toFixed(0); // MPa -> kPa
+      // 导入文件缺少某个可选属性时，绝不能让"上一个房间"的数值在新房间身份下留存 ——
+      // 否则会在 ROOM-B 的身份下，用 ROOM-A 的材料属性静默重新计算损伤评估。
+      // 应清空该字段，使下方 validateGeometry() 在用户为本房间手动确认一个数值之前阻止计算。
+      if (rsa.facingModulus) {
+        document.getElementById('facingMod').value = rsa.facingModulus;
+        document.getElementById('facingMod').dataset.imported = 'true';
+      } else {
+        document.getElementById('facingMod').value = '';
+        document.getElementById('facingMod').dataset.imported = 'false';
+      }
+      if (rsa.coreShearStrength) {
+        document.getElementById('coreShear').value = (+rsa.coreShearStrength * 1000).toFixed(0); // MPa -> kPa
+        document.getElementById('coreShear').dataset.imported = 'true';
+      } else {
+        document.getElementById('coreShear').value = '';
+        document.getElementById('coreShear').dataset.imported = 'false';
+      }
       // RSA 未提供芯材抗压屈服/压溃强度字段（仅有弹性模量）—— coreComp 仍需手动输入，在此标记以避免被误认为已导入且经过核实的数值。
       document.getElementById('coreComp').dataset.imported = 'false';
     } catch (err) {
@@ -571,10 +586,18 @@ function validateGeometry() {
   if (!blank('impactHeight') && !(x >= 0)) errors.push('冲击点高度不能为负值。');
   if (!blank('wallSpan') && !blank('impactHeight') && L > 0 && x > L) errors.push('冲击点高度 (' + x + ' m) 超出墙体跨度 (' + L + ' m) —— 请更正其中一项数值。');
   if (!blank('bayCount') && !(bays >= 1)) errors.push('板跨数量至少为 1。');
+  if (!blank('bayCount') && bays >= 1 && !Number.isInteger(bays)) errors.push('板跨数量 (' + raw('bayCount') + ') 必须为整数，不能为小数 —— 小数板跨数量会使边缘支承计算中边跨的判定不一致。');
   if (!blank('bayIndex') && !Number.isInteger(bay)) errors.push('受冲击板跨 (' + raw('bayIndex') + ') 必须为整数，不能为小数。');
-  if (!blank('bayIndex') && !blank('bayCount') && bays >= 1 && Number.isInteger(bay) && (bay < 1 || bay > bays)) errors.push('受冲击板跨 (' + bay + ') 超出已声明范围 1–' + bays + '。');
+  if (!blank('bayIndex') && !blank('bayCount') && bays >= 1 && Number.isInteger(bays) && Number.isInteger(bay) && (bay < 1 || bay > bays)) errors.push('受冲击板跨 (' + bay + ') 超出已声明范围 1–' + bays + '。');
   if (!blank('patchW') && !(patchW > 0)) errors.push('接触区域宽度必须为正数。');
   if (!blank('patchH') && !(patchH > 0)) errors.push('接触区域高度必须为正数。');
+  // 引擎用于抗压/抗剪验算的材料属性：若数值来自 RSA 房间文件导入，则直接采用；
+  // 若导入时缺失该属性，字段会被清空（见导入处理逻辑），而不是保留另一房间的旧值 ——
+  // 因此此处为空白意味着"需为本房间手动确认一个数值"，而非"尚未输入"。
+  if (blank('facingMod')) errors.push('面板模量 E_f 未在导入的房间文件中提供 —— 请在计算前为本房间输入经确认的手动数值。');
+  else if (!(+raw('facingMod') > 0)) errors.push('面板模量 E_f 必须为正数。');
+  if (blank('coreShear')) errors.push('芯材抗剪强度 τ_c 未在导入的房间文件中提供 —— 请在计算前为本房间输入经确认的手动数值。');
+  else if (!(+raw('coreShear') > 0)) errors.push('芯材抗剪强度 τ_c 必须为正数。');
   return errors;
 }
 function fieldLabel(id) {
