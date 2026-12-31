@@ -4,11 +4,17 @@
 // delete caches under ITS OWN prefix, never every cache it doesn't recognize, or it silently
 // wipes out the launchers' offline installs whenever this engine's own cache version bumps.
 const CACHE_PREFIX = 'rsa-engine:';
-const CACHE_NAME = CACHE_PREFIX + 'v4';
+const CACHE_NAME = CACHE_PREFIX + 'v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
   './complex.html',
+  // The -zh pages are served from this same directory and registered by this same worker
+  // (there is no separate rsa-engine-zh/sw.js), but were missing from this list -- a first-time
+  // visitor to index-zh.html/complex-zh.html got a registered, "ready" service worker that had
+  // never actually cached either page, so the very first offline reload failed outright.
+  './index-zh.html',
+  './complex-zh.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
